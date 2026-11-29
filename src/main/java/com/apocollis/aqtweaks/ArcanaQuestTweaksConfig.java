@@ -53,6 +53,10 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("Configure mining/block breaking stamina consumption")
         public static final Mining mining = new Mining();
 
+        @Config.Name("Workstations")
+        @Config.Comment("Stamina cost for the Rustichromia hand crank and hitting the Embers Dawnstone Anvil with the Tinker Hammer. Billed like mining: by how long you keep at it.")
+        public static final Workstations workstations = new Workstations();
+
         @Config.Name("Regen Pace")
         @Config.Comment("State-based stamina refill: Resting, Moving and Active intervals on top of Elenai's regeneration (plan 20261122-0610).")
         public static final RegenPace regenPace = new RegenPace();
@@ -168,6 +172,25 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("Floor for the interval. Keeps a high amplifier from reaching instant (0 ticks).")
         @Config.RangeInt(min = 1, max = 100)
         public int replenishmentMinimum = 5;
+
+        @Config.Name("Enable Somnia Fatigue Regen Slowdown")
+        @Config.Comment("While the player has Somnia's Sleepiness, Exhaustion or Fading effect, every pace refills slower by the multiplier below (worst tier wins). Needs Enable State Regen.")
+        public boolean somniaSlowdown = true;
+
+        @Config.Name("Somnia Sleepiness Interval Multiplier")
+        @Config.Comment("Multiplies the refill interval (ticks per half-feather) under somnia:sleepy. 1.0 disables this tier.")
+        @Config.RangeDouble(min = 1.0D, max = 50.0D)
+        public double somniaSleepyMultiplier = 1.5D;
+
+        @Config.Name("Somnia Exhaustion Interval Multiplier")
+        @Config.Comment("Multiplies the refill interval under somnia:exhausted. 1.0 disables this tier.")
+        @Config.RangeDouble(min = 1.0D, max = 50.0D)
+        public double somniaExhaustedMultiplier = 3.0D;
+
+        @Config.Name("Somnia Fading Interval Multiplier")
+        @Config.Comment("Multiplies the refill interval under somnia:fading. 1.0 disables this tier.")
+        @Config.RangeDouble(min = 1.0D, max = 50.0D)
+        public double somniaFadingMultiplier = 8.0D;
     }
 
     public static class Sprinting {
@@ -483,6 +506,45 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("Usable stamina (in half-feathers, after the armor weight floor and counting Feathers-potion absorption) at or below which Mining Fatigue III is applied. 3 = a feather and a half.")
         @Config.RangeInt(min = 0)
         public int miningFatigueThreshold = 3;
+    }
+
+    public static class Workstations {
+        @Config.Name("Enable Hand Crank Cost")
+        @Config.Comment("Turning a Rustichromia hand crank (rustichromia:crank) by right-click or hold costs stamina. At empty stamina the crank does not turn.")
+        public boolean enableCrankCost = true;
+
+        @Config.Name("Hand Crank Cost")
+        @Config.Comment("Stamina (in half-feathers) billed at the start of each interval.")
+        @Config.RangeInt(min = 0, max = 20)
+        public int crankCost = 1;
+
+        @Config.Name("Hand Crank Interval Ticks")
+        @Config.Comment("Ticks between two payments while you keep cranking; the first is paid when you start.")
+        @Config.RangeInt(min = 1, max = 400)
+        public int crankIntervalTicks = 10;
+
+        @Config.Name("Enable Dawnstone Anvil Cost")
+        @Config.Comment("Hitting an Embers Dawnstone Anvil (embers:dawnstone_anvil) with the Tinker Hammer costs stamina. At empty stamina the hammer does not hit. Moving items in and out costs nothing.")
+        public boolean enableAnvilCost = true;
+
+        @Config.Name("Dawnstone Anvil Hit Cost")
+        @Config.Comment("Stamina (in half-feathers) billed at the start of each interval.")
+        @Config.RangeInt(min = 0, max = 20)
+        public int anvilCost = 1;
+
+        @Config.Name("Dawnstone Anvil Interval Ticks")
+        @Config.Comment("Ticks between two payments while you keep hammering; the first is paid when you start.")
+        @Config.RangeInt(min = 1, max = 400)
+        public int anvilIntervalTicks = 10;
+
+        @Config.Name("Workstation Session Gap Ticks")
+        @Config.Comment("A new session (with its start payment) begins when more than this many ticks passed since the last click. Holding right-click repeats about every 4 ticks.")
+        @Config.RangeInt(min = 1, max = 100)
+        public int sessionGapTicks = 10;
+
+        @Config.Name("Workstations Count As Active")
+        @Config.Comment("Cranking and hammering put the player in the Active regen pace (needs Enable State Regen).")
+        public boolean workstationsActive = true;
     }
 
     public static class Reskillable {
@@ -2058,29 +2120,6 @@ public class ArcanaQuestTweaksConfig {
             @Config.RangeInt(min = 20, max = 72000)
             public int deferTemplateRelightMaxAgeTicks = 6000;
 
-            @Config.Name("Populate Relight")
-            @Config.Comment("While a new chunk populates (trees, plants, structures, ores) on the server thread, record the per-block Chunk.relightBlock and World.checkLight calls and the opening full-chunk light check, and replay one relight per dirty column over later ticks (Chunk Steward pacing slice, nearest chunk first). The chunk is held unsent until its replay finishes. Reading a height from a pending column replays that column first. New chunks only. Uses the Defer Template Relight slice settings.")
-            public boolean populateRelight = true;
-
-            @Config.Name("Populate Relight RTG")
-            @Config.Comment("Also record populate light for RTG-Plus chunks. RTG's LatePopulatingChunk never calls Chunk.populate(IChunkGenerator), so Populate Relight does not see an RTG populate unless this hook wraps its doPopulate. Needs Populate Relight on. Default true.")
-            public boolean populateRelightRtg = true;
-
-            @Config.Name("Populate Relight Immediate Chunks")
-            @Config.Comment("A populated chunk within this many chunks of a player is replayed at once, so the chunk the player stands in is not held. -1 turns the immediate replay off. Default 1.")
-            @Config.RangeInt(min = -1, max = 8)
-            public int populateRelightImmediateChunks = 1;
-
-            @Config.Name("Populate Relight Near Chunks")
-            @Config.Comment("A queued chunk within this many chunks of a player drains first, with Defer Template Relight Near Slice Ms. Default 4.")
-            @Config.RangeInt(min = 0, max = 16)
-            public int populateRelightNearChunks = 4;
-
-            @Config.Name("Populate Relight Max Age Ticks")
-            @Config.Comment("A populated chunk still waiting for its light replay after this many ticks is replayed at once. Default 600 (30 seconds).")
-            @Config.RangeInt(min = 20, max = 72000)
-            public int populateRelightMaxAgeTicks = 600;
-
             @Config.Name("Pace Chunk Gap Recheck")
             @Config.Comment("Vanilla Chunk.onTick rechecks every flagged skylight column of a chunk in one call on the server; a big structure paste flags dozens of chunks and one tick ran 18 s. When on, the server rechecks one column per call (as the client does) and skips the call when the shared Chunk Steward slice is spent; the flags stay set and work resumes next tick. New chunks and pastes only.")
             public boolean paceChunkGapRecheck = true;
@@ -2112,6 +2151,15 @@ public class ArcanaQuestTweaksConfig {
         }
 
         public static class Compatibility {
+            @Config.Name("Enable Astral Illuminator Negative Y")
+            @Config.Comment("Astral Sorcery Cave Illuminator: search and place flares below Y 0 down to Minimum World Y, within Astral Illuminator Depth Limit of the tile. Off restores stock (layers 1 to tileY-7, nothing below Y 0).")
+            public boolean enableAstralIlluminatorNegativeY = true;
+
+            @Config.Name("Astral Illuminator Depth Limit")
+            @Config.Comment("How many blocks below the illuminator its search reaches (down to Minimum World Y at most), so a deeper cave needs a second illuminator lower down. 0 is stock: every layer from Y 1 up to 7 below the tile. Only used while Enable Astral Illuminator Negative Y is on.")
+            @Config.RangeInt(min = 0, max = 320)
+            public int astralIlluminatorDepthLimit = 60;
+
             @Config.Name("Enable CoFH World Negative Y")
             @Config.Comment("Should CoFH World features evaluate and place blocks below Y = 0 down to Minimum World Y?")
             public boolean enableCoFHNegativeY = true;
@@ -3069,9 +3117,9 @@ public class ArcanaQuestTweaksConfig {
         @Config.RangeInt(min = 0, max = 15)
         public int maxCaveSkyLight = 0;
 
-        @Config.Name("Overworld Only")
-        @Config.Comment("Only dimension 0. Nether/End lists are unchanged.")
-        public boolean overworldOnly = true;
+        @Config.Name("Layer Filter Dimensions")
+        @Config.Comment("Dimension ids where the cave/surface filter runs (surface-only mobs dropped in caves, underground-only mobs dropped on the surface; a cave is Y below Cave Max Y with sky light at or below Max Cave Sky Light). Default 0 (Overworld). Add an id to opt a dimension in. Only mobs on the spawn type lists are affected, and the cave test assumes a dimension with a sky, so check Nether/End-like dimensions before adding one. Pack size and mixed groups are not limited by dimension.")
+        public int[] layerFilterDimensions = new int[] {0};
 
         @Config.Name("Monster Only")
         @Config.Comment("Only EnumCreatureType.MONSTER. Animals, water, and ambient are unchanged.")

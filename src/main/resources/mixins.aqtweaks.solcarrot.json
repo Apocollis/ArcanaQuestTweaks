@@ -4,7 +4,9 @@
   "package": "com.apocollis.aqtweaks.mixin.solcarrot",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AccessorPage",
     "MixinGuiFoodBook",
-    "MixinFoodItemStacks"
+    "MixinFoodItemStacks",
+    "MixinStatListPage"
   ]
 }

@@ -95,6 +95,9 @@ public final class HomeEvents {
     public void onWorldTick(TickEvent.WorldTickEvent event) {
         if (event.phase == TickEvent.Phase.END && !event.world.isRemote) {
             HomeRegistry.tick(event.world);
+            if (event.world.provider.getDimension() == 0) {
+                HomeHotspots.tick();
+            }
         }
     }
 

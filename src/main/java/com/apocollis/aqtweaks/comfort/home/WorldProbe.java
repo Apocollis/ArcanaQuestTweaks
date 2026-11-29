@@ -30,6 +30,11 @@ final class WorldProbe implements HomeFiller.Probe {
     public boolean passable(int x, int y, int z) {
         cursor.setPos(x, y, z);
         IBlockState state = world.getBlockState(cursor);
+        // Ladders (and anything climbable) keep a thin collision slab in 1.12, but a shaft that holds one still
+        // connects the levels: count it as open space so a ladder never walls off the level above.
+        if (state.getBlock().isLadder(state, world, cursor, null)) {
+            return true;
+        }
         AxisAlignedBB box = state.getCollisionBoundingBox(world, cursor);
         return box == null || box == Block.NULL_AABB;
     }
@@ -39,6 +44,18 @@ final class WorldProbe implements HomeFiller.Probe {
         cursor.setPos(x, y, z);
         Block block = world.getBlockState(cursor).getBlock();
         return block instanceof BlockDoor || block instanceof BlockTrapDoor || block instanceof BlockFenceGate;
+    }
+
+    @Override
+    public String describe(int x, int y, int z) {
+        cursor.setPos(x, y, z);
+        IBlockState state = world.getBlockState(cursor);
+        Block block = state.getBlock();
+        String name = String.valueOf(block.getRegistryName());
+        if (block instanceof BlockTrapDoor) {
+            name += state.getValue(BlockTrapDoor.OPEN) ? " open" : " closed";
+        }
+        return name;
     }
 
     @Override

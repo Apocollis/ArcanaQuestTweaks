@@ -714,9 +714,15 @@ public class StaminaModule {
         MiningBilling.onStartDig(event.getEntityPlayer(), event.getPos());
     }
 
+    @SubscribeEvent(priority = net.minecraftforge.fml.common.eventhandler.EventPriority.HIGH)
+    public void onWorkstationClick(PlayerInteractEvent.RightClickBlock event) {
+        WorkstationBilling.onRightClick(event);
+    }
+
     @SubscribeEvent
     public void onMiningLogout(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent event) {
         MiningBilling.forget(event.player.getUniqueID());
+        WorkstationBilling.forget(event.player.getUniqueID());
     }
 
     @SubscribeEvent

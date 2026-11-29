@@ -111,7 +111,8 @@ That is **not** the full parent list. Soft parents that Tweaks mixins or events 
 
 **init (common)**
 
-- Always: `PipelineContext.registerPreparer/registerPopulateScope` (Chunk Steward API v3/v4), `Hazards.Handler`, `ParagonModule.init()`, `StaminaModule`, `GaiaDamageHandler` (Gaia JSON bases), `StunHandler`, `ComfortSystemHandler`, `HomeEvents`, `StructureTitleTracker`, `RestedBonuses`, `VillageLandHelper.Events`, `NetherHazards.register()`.
+- First: `FurnaceRecipeRepair.run()` (removes empty-input furnace recipes, restores Lycanites propolis and veswax; [recipes.md](recipes.md)).
+- Always: `PipelineContext.registerPreparer` (Chunk Steward API v3), `Hazards.Handler`, `ParagonModule.init()`, `StaminaModule`, `GaiaDamageHandler` (Gaia JSON bases), `StunHandler`, `ComfortSystemHandler`, `HomeEvents`, `StructureTitleTracker`, `RestedBonuses`, `VillageLandHelper.Events`, `NetherHazards.register()`.
 - If `thaumcraft`: `ThaumcraftModule`, `ThaumcraftModule.enableVisBatterySubtypes()`, `StudiousModule.init()`, `ThaumcraftFocusHooks` (plus `warnNerfedHealFocus()`), `DeepCrystalGenerator.register()`, `ThaumAdditionsModule.init()`; plus `ManaRepairModule.init()` if `botania` is also loaded.
 - If `bewitchment`: `BewitchmentRegistryHandler` (ritual wrap still no-ops unless Thaumcraft is also loaded; [bewitchment.md](bewitchment.md)).
 - If `astralsorcery`: `VillageAstralSmallShrineHandler.register()` (structure piece id `AQTSmallShrine`).
@@ -143,14 +144,14 @@ That is **not** the full parent list. Soft parents that Tweaks mixins or events 
 - `postInit`: disables `effortlessbuilding:reach_upgrade1..3` creative tabs if `disableReachUpgradeItems`, calls `QualityToolsModule.postInit()`, enables `SpawnLayerFilter.enableStructureExemption()` and registers `ConditionShadow`, `RuleShadow`, `SpawnRuleDecider`, `SpawnTraceHandler` when `incontrol` is loaded, and always registers `SpawnLayerFilter`.
 - `loadComplete`: `ChannelErrorLogger.installAll()` and `HazardGearAudit.run()`.
 - `serverStarting`: `/aqvillage`, `/aqnether` (`CommandNetherHazard`), `/aqaether` (`CommandAetherSquall`, if `aether_legacy`), `/aqley` (`CommandLeyRupture`, if `twilightforest`), `/aqlight` (`CommandAqLight`), `/aqspawntable` (`CommandAqSpawnTable`), `/aqcomfort`, `/aqhome`, `/aqclass` (`CommandAqClass`, if `reskillable` + `customstartinggear`), `/aqtomb` (`CommandAqTomb`, if `simpletomb`), `/aqaurorian` (`CommandAurorianWeather`, if `theaurorian`).
-- `serverStopping`: flushes `PasteRelightQueue.flushAll()`, `PopulateRelightQueue.flushAll()`, and `RtgLightFixQueue.flushAll()`.
+- `serverStopping`: flushes `PasteRelightQueue.flushAll()` and `RtgLightFixQueue.flushAll()`.
 
 ### MixinBooter: early vs late
 
 Vanilla `World`, `MobSpawnerBaseLogic`, `TileEntityLockableLoot`, `ItemStack`, `BlockCrops`, `ChunkProviderServer`, `PlayerInteractionManager`, client `Minecraft`, and `GuiIngameForge` are already loaded when late mixins prepare. Any new mixin on one of these goes in **`mixins.aqtweaks.early.json`**:
 
 - **Client:** `MixinMinecraftMouseGrab` (`displayGuiScreen`), `thaumcraft.MixinGuiIngameForgeRunicShield` (`GuiIngameForge.renderHealth`), `hud.MixinGuiIngameOffhandSide` (`GuiIngame.renderHotbar`, offhand slot to the right; [client.md](client.md#hotbar-side)), `somnia.MixinNetHandlerPlayClientBedSeat` (`NetHandlerPlayClient.handleSetPassengers`, one action-bar line on the bed seat; [somnia.md](somnia.md)). Common: `explosion.MixinExplosionBurstOwner` (`Explosion.getExplosivePlacedBy`, a Botania mana burst's shooter is credited; [reskillable.md](reskillable.md)).
-- **Common:** `MixinWorldRiftLight`, `MixinWorldFixedSkylight` (Aurorian sky-light fix), `MixinWorldCheckLight`, `lighting.MixinChunkBulkRelight`, `lighting.MixinChunkPopulateRelight`, `lighting.MixinChunkGapRecheck`, `lighting.MixinChunkPopulateLight`, `lighting.MixinTemplateBulkRelight`, `MixinBlockRiftLight`, `MixinMobSpawnerBaseLogic`, `MixinTileEntityLockableLoot`, `MixinItemStackQualityDurability`, `MixinItemStackDurability`, `MixinItemStackRarity`, `MixinItemRarity`, `MixinBlockCropsSeed`, `MixinEntityCreeperPowered`, `MixinChunkProviderServerHome` ([comfort.md](comfort.md#player-homes)), `MixinPlayerInteractionManagerMining` ([stamina.md](stamina.md#mining--herbalism)).
+- **Common:** `MixinWorldRiftLight`, `MixinWorldFixedSkylight` (Aurorian sky-light fix), `MixinWorldCheckLight`, `lighting.MixinChunkBulkRelight`, `lighting.MixinChunkGapRecheck`, `lighting.MixinChunkPopulateLight`, `lighting.MixinTemplateBulkRelight`, `MixinBlockRiftLight`, `MixinMobSpawnerBaseLogic`, `MixinTileEntityLockableLoot`, `MixinItemStackQualityDurability`, `MixinItemStackDurability`, `MixinItemStackRarity`, `MixinItemRarity`, `MixinBlockCropsSeed`, `MixinEntityCreeperPowered`, `MixinChunkProviderServerHome` ([comfort.md](comfort.md#player-homes)), `MixinPlayerInteractionManagerMining` ([stamina.md](stamina.md#mining--herbalism)).
 
 Charm village paste (`mixins.aqtweaks.charm.json`, `required: true`) is on the same jar `MixinConfigs` so Charm `ASMHooks` is mixed before Charm’s transformer defines it. MixinBooter 11 reads `MixinConfigs` from the jar manifest (set in `build.gradle`). Do not register these json files from `AQTweaksLateMixinLoader`. Missing either fails load. Charm is `@Mod required-after` (Curse / pack prerequisite).
 
@@ -167,7 +168,7 @@ Charm village paste (`mixins.aqtweaks.charm.json`, `required: true`) is on the s
 | `mixins.aqtweaks.elenaidodge.json` | false | Stamina feather colors + armor tooltip weight | Skip |
 | `mixins.aqtweaks.baubles.json` | false | MineMenu + Thaumcraft ring models | Skip |
 | `mixins.aqtweaks.toughnessbar.json` | false | Client HUD | Skip |
-| `mixins.aqtweaks.astral.json` | false | RTG shrines + Reskillable Astromancer altar | Skip |
+| `mixins.aqtweaks.astral.json` | false | RTG shrines + Reskillable Astromancer altar + Cave Illuminator below Y 0 ([depths.md](depths.md)) | Skip |
 | `mixins.aqtweaks.bewitchment.json` | false | RTG Cambion + circle/menhir/wickerman; Reskillable Witch drain/Hearth/Stitch | Skip |
 | `mixins.aqtweaks.mysticalworld.json` | false | RTG Mystical huts | Skip |
 | `mixins.aqtweaks.biomesoplenty.json` | false | RTG BOP water/quicksand village skip | Skip |
@@ -199,7 +200,7 @@ Charm village paste (`mixins.aqtweaks.charm.json`, `required: true`) is on the s
 | `mixins.aqtweaks.geographicraft.json` | false | Server: `MixinDimensionManager` redirects client-only `Biome.getBiomeName` ([server.md](server.md)). Queued only if `geographicraft` is loaded | Not queued |
 | `mixins.aqtweaks.dsurround.json` | false | Dynamic Surroundings fog & weather hooks. Queued only if `dsurround` is loaded | Not queued |
 | `mixins.aqtweaks.mdecore.json` | false | Server: `MixinTeleportHelper` fixes `/mde tpx` teleport crash and Nether bedrock displacement ([server.md](server.md)). Queued only if `mdecore` is loaded | Not queued |
-| `mixins.aqtweaks.solcarrot.json` | false | SolCarrot: client removes `ConfigInfoPage` and filters JEI-hidden foods from food book. Queued only if `solcarrot` is loaded | Not queued |
+| `mixins.aqtweaks.solcarrot.json` | false | SolCarrot: client removes `ConfigInfoPage`, filters JEI-hidden foods, and renders the Elenai feather icon + `x/10` on `StatListPage` ([stamina.md](stamina.md)). Queued only if `solcarrot` is loaded | Not queued |
 | `mixins.aqtweaks.reskillable.json` | false | Perk toggling in the skill screen: `MixinGuiSkillInfo` (client, `remap = false`, SRG `func_73864_a` click hook, icon and tooltip redirects). Queued only if `reskillable` is loaded | Not queued |
 | `mixins.aqtweaks.travelerstitles.json` | false | Structure titles: `MixinTitleRenderManagerStructure`. Queued only if `travelerstitles` is loaded | Not queued |
 | `mixins.aqtweaks.spartanweaponry.json` | false | Client `MixinHudQuiverAmmo`: quiver HUD right of the hotbar ([client.md](client.md#hotbar-side)). Queued only if `spartanweaponry` is loaded | Not queued |

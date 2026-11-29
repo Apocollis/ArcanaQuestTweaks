@@ -94,7 +94,7 @@ Replaces In Control's `potentialspawn.json` rule loop with the same rows built i
 Tweaks replaces In Control's `spawn.json` with three rule files under the pack directory (`spawn_conditions.json`, `spawn_modifiers.json`, `spawn_gear.json`; see [spawn-tables-format.md](spawn-tables-format.md) and [spawning-rollout.md](spawning-rollout.md)):
 
 - **Shadow mode (`Shadow Spawn Conditions`):** `ConditionShadow` + `RuleShadow` run after In Control's handlers to compare what `ConditionTable`, `ModifierTable`, and `GearTable` would decide against In Control's real outcomes (snapshotting mob stats, potions, and gear before In Control joins, paused automatically while `Spawn Rules Decide` is on).
-- **Stage 6 takeover (`Spawn Rules Decide`):** when enabled and all three rule files load cleanly, `SpawnRuleDecider` + `SpawnRuleApplier` take over conditions, stats/potions/angry modifiers, and gear loadouts in one switch (stamping `"aqtweaks:spawnrules"` once and skipping `"incontrol:onjoinaction"`). `MixinInControlSpawnRules` (`mixins.aqtweaks.incontrol.json`) skips In Control's `spawn.json` check/join handlers; potential spawns, `loot.json`, experience, and summon-aid rules stay untouched.
+- **Stage 6 takeover (`Spawn Rules Decide`):** when enabled and all three rule files load cleanly, `SpawnRuleDecider` + `SpawnRuleApplier` take over conditions, stats/potions/angry modifiers, and gear loadouts in one switch (stamping `"aqtweaks:spawnrules"` once and skipping `"incontrol:onjoinaction"`). The join allow/deny decision (`SpawnRuleDecider.decideJoin`) runs from `MixinInControlSpawnRules` at the start of In Control's `onEntityJoinWorldLast` (HIGHEST), before that handler calls `RuleCache.registerSpawn`; In Control's own rules run later (LOWEST) but its cache counts a mob once registered, so a `maxcount` such as the dragons' 1 saw the joining mob itself and always failed (2026-11-28 trace: no other entity loaded, class count 1). A denied join cancels before it is counted. The `joinDecide` event handler (`HIGH`) is only a fallback and skips an event already decided; stats, potions and gear (`join`) stay at `LOWEST`. For a watched mob the spawn trace writes a `decide` line at that moment: the decision, the entities of that class really in the world, whether the joining mob is already in the entity list, In Control's class count, and for each row naming the mob the first condition it fails (`maxcount` shows the count and limit it saw). The later `join` line says whether the rules decider or something else cancelled the join; its `table` part is a re-run after the join, not the decision. `MixinInControlSpawnRules` (`mixins.aqtweaks.incontrol.json`) skips In Control's `spawn.json` check/join handlers; potential spawns, `loot.json`, experience, and summon-aid rules stay untouched.
 - **Spawn trace (`SpawnTrace`, `SpawnTraceHandler`):** writes detailed per-event decisions, shadow diffs, and 60s tallies to `config/arcanaquesttweaks/spawn_trace.log` (rolls at 8 MB to `spawn_trace.old.log`), and auto-escalates up to 50 mismatching mob IDs to full line-by-line tracing.
 
 ## Live config (`aqtweaks_spawning.cfg`)
@@ -117,9 +117,9 @@ Tweaks replaces In Control's `spawn.json` with three rule files under the pack d
 | Spawn Structure File | `arcanaquest/mob_structurespawns.json` | reload on Tweaks cfg change |
 | Cave Max Y | 60 | yes |
 | Max Cave Sky Light | 0 | yes |
-| Overworld Only | true | yes |
+| Layer Filter Dimensions | `0` | yes (dimension ids where the cave/surface filter and the mixed-group layer skip run; add an id to opt a dimension in) |
 | Monster Only | true | yes |
-| Fill Pack Size | true | yes |
+| Fill Pack Size | true | yes (pack size and mixed groups apply in every dimension; only monsters when `Monster Only`) |
 | Max Extra Attempts | 24 | yes |
 | Pack Radius | 8 | yes |
 | Y Range | 8 | yes |

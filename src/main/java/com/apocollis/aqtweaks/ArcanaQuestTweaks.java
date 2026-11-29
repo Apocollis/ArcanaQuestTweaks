@@ -45,12 +45,17 @@ public class ArcanaQuestTweaks {
         // After every mod has registered its channels, so the logger covers elenaidodge2 and the rest.
         com.apocollis.aqtweaks.network.ChannelErrorLogger.installAll();
         com.apocollis.aqtweaks.weather.HazardGearAudit.run();
+        com.apocollis.aqtweaks.recipe.FurnaceRecipeRepair.sweep("load complete");
+    }
+
+    @Mod.EventHandler
+    public void serverAboutToStart(net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent event) {
+        com.apocollis.aqtweaks.recipe.FurnaceRecipeRepair.sweep("server about to start");
     }
 
     @Mod.EventHandler
     public void serverStopping(FMLServerStoppingEvent event) {
         com.apocollis.aqtweaks.world.PasteRelightQueue.flushAll();
-        com.apocollis.aqtweaks.world.PopulateRelightQueue.flushAll();
         com.apocollis.aqtweaks.world.RtgLightFixQueue.flushAll();
     }
 

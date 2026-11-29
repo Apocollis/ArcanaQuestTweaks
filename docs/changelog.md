@@ -2,6 +2,55 @@
 
 Stay on version **1.10** until a plan bumps `ArcanaQuestTweaks.VERSION`.
 
+## 2026-11-29 — Pack config: deeper spawn tuning
+
+DEVBOX config only (`incontrol/potentialspawn.json`, `arcanaquest/spawn_conditions.json`), no code change. New Y <= -30 potential-spawn rows for arachne, cobblestone golem and ignibus (Nether row removed); bone knight and flesh lich added below Y 0 in any biome; zoataur cave row Y 0 to 30; surface morock 20, zoataur 25. Depth rows answer `allow` so light is ignored in the depths, with a final catch-all for hostile mobs below -30. New deny rows keep natural depths and daytime hostile spawns out of player homes (`structure:Home`, spawn phase only).
+
+## 2026-11-28 — Dragon maxcount fix; Astral Cave Illuminator below Y 0
+
+- The join decision now runs at the start of In Control's `onEntityJoinWorldLast` (a mixin inject), before the mob is counted, so a `maxcount 1` row no longer counts the joining mob (dragon mobs were always denied). The earlier `LiveQuery` self-count adjustment is removed; the `HIGH` event handler is a fallback.
+- New `MixinTileIlluminator` and `IlluminatorLayers`: the Cave Illuminator searches the band `Astral Illuminator Depth Limit` (60) below it, down to Y -64, and places flares below Y 0. Cfg `Enable Astral Illuminator Negative Y`, `Astral Illuminator Depth Limit` in `aqtweaks_depths.cfg` Compatibility.
+
+## 2026-11-28 — Spawning: `Overworld Only` replaced by `Layer Filter Dimensions`
+
+- Pack size (`Fill Pack Size`, group-size overrides) and mixed groups now apply in every dimension. The cave/surface layer filter, and the mixed-group companion skip that mirrors it, run only in the dimensions listed in the new `Layer Filter Dimensions` (default `0`). `Overworld Only` is removed.
+
+## 2026-11-28 — Spawn Rules Decide no longer counts the joining mob against its own maxcount
+
+- `LiveQuery.count`: at join, a count condition no longer includes the joining mob when it is already in `world.loadedEntityList` (a `maxcount 1` row failed with 0 other mobs of the class alive).
+- Spawn trace: a `decide` line at join for watched mobs (decision, real entities of the class in the world, first failing condition per row with the `maxcount` count and limit) and the `join` line now says who cancelled.
+- `SpawnRuleDecider` split: the join allow/deny runs at `HIGH` (before In Control's `registerSpawn`), the stats/gear apply stays `LOWEST`. Before, a `maxcount 1` row (the dragon mobs) always saw count 1 and fell through to deny.
+
+## 2026-11-27 — Furnace recipes with an empty input are removed
+
+- Follow-up 2 (2026-11-28): CraftTweaker's init runs `foods.zs` before ours, so `run()` also fires from a `LOWEST` `RegistryEvent.Register<Item>` handler. (`before:crafttweaker` was tried and removed: it creates a mod-sort cycle and the game fails to start.)
+- Follow-up: the same sweep also runs from a client resource-reload listener (ahead of CraftTweaker's script reload), at load complete and at server about to start, and logs a `WARN` with the phase if an empty entry was back.
+- New `FurnaceRecipeRepair` (`CommonProxy.init`): removes every `FurnaceRecipes` entry whose input is an empty stack and restores the Lycanites `propolis` -> hardened clay and `veswax` -> 6 sugar recipes (0.5 xp). Lycanites registered them in preInit before its ItemBlocks existed, which left `tile.air` inputs and made CraftTweaker's `furnace.all` loop in `foods.zs` warn in chat on world load. See [recipes.md](recipes.md).
+
+## 2026-11-25 — SolCarrot Food Book Overview shows feather icon and `x/10`
+
+- `SolCarrotHelper` gained `MAX_FEATHERS = 10`, `feathersGained`, and `maxFeathers` to report whole stamina feathers earned from SolCarrot milestones (`0` to `10`). New client mixin `mixin/solcarrot/MixinStatListPage` (`mixins.aqtweaks.solcarrot.json`) replaces the Overview page's heart icon and `0/0` count (when SolCarrot `heartsPerMilestone` is 0) with Elenai Dodge 2's `9x9` blue full feather (`HudTextures.getIcons()`) and `x/10` above `Feathers Gained`. [stamina.md](stamina.md).
+
+## 2026-11-25 — Ladders no longer wall off the level above a home
+
+- Stamina cost for the Rustichromia hand crank and for hitting the Embers Dawnstone Anvil with the Tinker Hammer: billed like mining but faster (1 half-feather per 10 ticks, session start paid), click denied at empty stamina, counts as Active. New `Workstations` category. [stamina.md](stamina.md).
+- Stamina regen slows under Somnia fatigue: Sleepiness x1.5, Exhaustion x3, Fading x8 on the refill interval of every pace (new `Regen Pace` settings, worst tier wins, stacks with Moonfrost). [stamina.md](stamina.md), [somnia.md](somnia.md).
+- Infernal Furnace gated metals: added Infuscolium (ore, dust, nugget roll) and the dusts of astral silver, amordrine, black steel, celenegil, damascus steel, desichalkos, quicksilver, shadow steel, steel and tartarite. [thaumcraft.md](thaumcraft.md).
+- Home fill: a closed pocket judged inside a sub-fill that later failed (an attic behind a hatch, found first from a door to a big hall) is no longer marked as outside space, so the bed room's own hatch to it is no longer rejected as "far side is known outside space". [comfort.md](comfort.md).
+- `/aqhome portals` lists how each door, gate and trapdoor of the home was judged and why (diagnostic for a trapdoor hatch that cuts off the space beyond it); `/aqhome info` gains a "far side solid" counter. No behaviour change. [comfort.md](comfort.md).
+- `WorldProbe.passable` counts climbable blocks (`Block.isLadder`) as open space. A vanilla 1.12 ladder keeps a thin collision slab, so a shaft filled by a ladder was a wall and an attic reached only by it was not part of the home. Existing homes pick it up at the next rebuild or `/aqhome rescan`. [comfort.md](comfort.md).
+
+## 2026-11-24 — Player homes reported to Chunk Steward as hotspots (API 7)
+
+- New `comfort/home/HomeHotspots` reports every home chunk per dimension to Chunk Steward (`setHomeHotspots`) and stops its bed guessing (`setHomeHotspotsManaged`). New setting `home_register_chunksteward_hotspots` (default true) in `aqtweaks_comfort_settings.json`. `PipelineContext` gained an API 7 holder. `libs/ChunkSteward-1.1.jar` is the API 7 build. [comfort.md](comfort.md).
+
+## 2026-11-24 — Populate relight handed over to Chunk Steward (Part 2 removal)
+
+- **Plan `20261123-2330` Part 2:** removed Tweaks' populate relight recorder, replay queue, mixins, and API 4/5 scope bridge (`world/PopulateRelight`, `world/PopulateRelightQueue`, `rtg/PopulateScopeBridge`, `mixin/lighting/MixinChunkPopulateRelight`, `mixin/rtg/MixinRtgLatePopulate`, plus the `PopulateRelight` branches in `MixinWorldCheckLight`, `MixinChunkBulkRelight`, and `ArcanaQuestTweaks.serverStopping`) now that Chunk Steward Phase B (API 6 + `features.populateHold` / `features.separateLight`) handles populate light and hold itself. `RtgLightFixQueue` now queries `PipelineContext.chunkStewardLightPending` (`ChunkStewardAPI.isLightPending`) directly. `BulkTemplateRelight`, `PasteRelightQueue`, `GapRecheckPacer`, `RtgLightFixQueue`, and `NonRtgLightFixTrigger` remain.
+- **Obsolete config keys (ignored):** `Populate Relight`, `Populate Relight RTG`, `Populate Relight Immediate Chunks`, `Populate Relight Near Chunks`, and `Populate Relight Max Age Ticks` were removed from `aqtweaks_depths.cfg` (existing entries in saved config files are ignored). [depths.md](depths.md), [rtg.md](rtg.md).
+
+- **(Part 1, earlier today):** `PipelineContext.providesPopulateRelight()` stood Tweaks down when Chunk Steward API 6 reported `providesPopulateRelight()`, and `libs/ChunkSteward-1.1.jar` was updated to the API 6 build.
+
 ## 2026-11-23 — Bed rest: one action-bar line
 
 - **Plan `20261123-1745`:** resting on a bed while not tired showed Somnia's "You're not tired yet" and vanilla's "Press SHIFT to dismount" drawn over each other. It now shows one line, "You're not tired yet. Press SHIFT to get up.": new early client mixin `somnia.MixinNetHandlerPlayClientBedSeat` (replaces the vanilla hint on `EntityBedSeat` only) and `somnia/client/RestMessageHandler` (cancels Somnia's own action-bar line while `Rest on Beds When Not Tired` is on, except when armour blocks sleep). [somnia.md](somnia.md).

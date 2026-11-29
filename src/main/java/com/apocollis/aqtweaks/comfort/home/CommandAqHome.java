@@ -22,7 +22,7 @@ public final class CommandAqHome extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "/aqhome <info|rescan|list>";
+        return "/aqhome <info|rescan|list|portals>";
     }
 
     @Override
@@ -32,7 +32,7 @@ public final class CommandAqHome extends CommandBase {
 
     @Override
     public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args, BlockPos pos) {
-        return args.length == 1 ? getListOfStringsMatchingLastWord(args, Arrays.asList("info", "rescan", "list"))
+        return args.length == 1 ? getListOfStringsMatchingLastWord(args, Arrays.asList("info", "rescan", "list", "portals"))
                 : Collections.emptyList();
     }
 
@@ -66,6 +66,21 @@ public final class CommandAqHome extends CommandBase {
         }
         if ("info".equalsIgnoreCase(args[0])) {
             info(sender, area, player);
+            return;
+        }
+        if ("portals".equalsIgnoreCase(args[0])) {
+            if (area == null || area.region() == null) {
+                send(sender, TextFormatting.RED, "No built home here and none registered for you.");
+                return;
+            }
+            PortalStats stats = area.region().portals();
+            send(sender, TextFormatting.GOLD, stats.summary());
+            if (stats.verdicts.isEmpty()) {
+                send(sender, TextFormatting.GRAY, "No portal verdicts recorded (run /aqhome rescan first).");
+            }
+            for (String line : stats.verdicts) {
+                send(sender, TextFormatting.GRAY, line);
+            }
             return;
         }
         throw new CommandException(getUsage(sender));

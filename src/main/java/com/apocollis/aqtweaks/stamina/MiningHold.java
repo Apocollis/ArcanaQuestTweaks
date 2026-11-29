@@ -33,6 +33,12 @@ public final class MiningHold {
         return 0;
     }
 
+    /** True when {@link #touch} at tick {@code now} would ask for a payment; changes nothing. */
+    public static boolean wouldPay(Session s, long now, int sessionGap, int interval) {
+        boolean fresh = now - s.lastTouch > Math.max(1, sessionGap);
+        return fresh || now - s.lastPaid >= Math.max(1, interval);
+    }
+
     /** True for a block the hold timer bills (hardness above 0; 0 is a plant with a flat cost, below 0 unbreakable). */
     public static boolean billedByHold(float hardness) {
         return hardness > 0.0F;

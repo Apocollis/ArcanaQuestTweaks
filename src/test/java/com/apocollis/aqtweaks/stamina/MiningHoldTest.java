@@ -91,6 +91,25 @@ class MiningHoldTest {
     }
 
     @Test
+    void wouldPayPeeksWithoutChangingTheSession() {
+        MiningHold.Session s = new MiningHold.Session();
+        assertTrue(MiningHold.wouldPay(s, 100, 10, 15), "a fresh session pays");
+        assertTrue(MiningHold.wouldPay(s, 100, 10, 15), "peeking did not start the session");
+        assertEquals(1, MiningHold.touch(s, 100, 10, 15));
+        assertFalse(MiningHold.wouldPay(s, 104, 10, 15), "a repeat click inside the interval is free");
+        assertTrue(MiningHold.wouldPay(s, 115, 10, 15), "the next interval is due");
+    }
+
+    @Test
+    void twoSessionsAreIndependent() {
+        MiningHold.Session crank = new MiningHold.Session();
+        MiningHold.Session anvil = new MiningHold.Session();
+        assertEquals(1, MiningHold.touch(crank, 100, 10, 15));
+        assertEquals(1, MiningHold.touch(anvil, 101, 10, 15), "the anvil pays its own start");
+        assertEquals(0, MiningHold.touch(crank, 104, 10, 15));
+    }
+
+    @Test
     void fatigueFollowsUsableStaminaNotTheRawFeatherCount() {
         // Weight 8 armor: 8 feathers is an empty usable pool. The raw count (8) is above the threshold 3.
         assertTrue(MiningHold.fatigueDue(MiningHold.usable(8, 8, 0), 3));

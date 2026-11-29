@@ -21,6 +21,7 @@ public class ComfortSettings {
     public int scan_radius = 12;
     public int scan_dy = 2;
     public boolean home_enabled = true;
+    public boolean home_register_chunksteward_hotspots = true;
     public int home_max_cells = 4000;
     public int home_fill_cells_per_tick = 400;
     public int home_recheck_minutes = 10;

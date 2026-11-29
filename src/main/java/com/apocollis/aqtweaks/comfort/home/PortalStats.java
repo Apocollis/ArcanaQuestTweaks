@@ -24,6 +24,19 @@ public final class PortalStats {
     /** The far side was in an unloaded chunk or outside the world. */
     public int exteriorUnknown;
 
+    /** A wall with no verdict: the cell beyond the portal is solid (carpet, slab, chest, ...). */
+    public int exteriorSolidFar;
+
+    /** Capped list of portal verdicts with reasons, printed by {@code /aqhome portals}. Not saved. */
+    public final java.util.List<String> verdicts = new java.util.ArrayList<>();
+    public static final int MAX_VERDICTS = 32;
+
+    public void note(String line) {
+        if (verdicts.size() < MAX_VERDICTS) {
+            verdicts.add(line);
+        }
+    }
+
     public int interior() {
         return interiorRays + interiorFill + interiorKnown;
     }
@@ -43,6 +56,6 @@ public final class PortalStats {
         return "doors: " + interior() + " interior (rays " + interiorRays + ", fill " + interiorFill + ", known "
                 + interiorKnown + "), " + exterior() + " exterior (open air " + exteriorOpenAir + ", rays "
                 + exteriorRays + ", fill " + exteriorFill + ", limit " + exteriorLimit + ", unloaded "
-                + exteriorUnknown + ")";
+                + exteriorUnknown + "), far side solid " + exteriorSolidFar;
     }
 }

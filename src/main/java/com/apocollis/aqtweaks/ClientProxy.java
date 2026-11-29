@@ -18,6 +18,13 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void preInit(FMLPreInitializationEvent event) {
         super.preInit(event);
+        // Before CraftTweaker's own reload listener (added in its init), so the furnace list is clean when scripts run.
+        net.minecraft.client.resources.IResourceManager resourceManager =
+                net.minecraft.client.Minecraft.getMinecraft().getResourceManager();
+        if (resourceManager instanceof net.minecraft.client.resources.IReloadableResourceManager) {
+            ((net.minecraft.client.resources.IReloadableResourceManager) resourceManager).registerReloadListener(
+                    rm -> com.apocollis.aqtweaks.recipe.FurnaceRecipeRepair.sweep("resource reload"));
+        }
         RenderingRegistry.registerEntityRenderingHandler(EntityArcaneRift.class, RenderArcaneRift::new);
         RenderingRegistry.registerEntityRenderingHandler(
                 com.apocollis.aqtweaks.somnia.EntityBedSeat.class,

@@ -88,6 +88,13 @@ public final class StaminaRegenPace {
         markActive(player, Math.max(1, cfg.activeLingerTicks));
     }
 
+    /** A crank turn or anvil hit: Active for the linger window. */
+    public static void markWorkstation(EntityPlayer player) {
+        RegenPace cfg = ArcanaQuestTweaksConfig.StaminaModuleConfig.regenPace;
+        if (!cfg.enable || !ArcanaQuestTweaksConfig.StaminaModuleConfig.workstations.workstationsActive) return;
+        markActive(player, Math.max(1, cfg.activeLingerTicks));
+    }
+
     private static void markItemUse(EntityPlayer player) {
         if (!applies(player)) return;
         State st = state(player);
@@ -210,7 +217,30 @@ public final class StaminaRegenPace {
                 ? StaminaRegenMath.interval(pace, cardio, sprintLike, cfg.restingInterval, cfg.movingInterval,
                         cfg.activeInterval, vigorInterval(player), replenishmentInterval(player))
                 : elenaiBase();
+        if (cfg.enable) {
+            interval = StaminaRegenMath.scaleForFatigue(interval, somniaMultiplier(player, cfg));
+        }
         apply(player, pData, interval - elenaiBase(), pace);
+    }
+
+    private static final net.minecraft.util.ResourceLocation SLEEPY = new net.minecraft.util.ResourceLocation("somnia", "sleepy");
+    private static final net.minecraft.util.ResourceLocation EXHAUSTED = new net.minecraft.util.ResourceLocation("somnia", "exhausted");
+    private static final net.minecraft.util.ResourceLocation FADING = new net.minecraft.util.ResourceLocation("somnia", "fading");
+
+    /** The worst active Somnia fatigue tier's interval multiplier; 1.0 when none (or Somnia is absent). */
+    static double somniaMultiplier(EntityPlayer player, RegenPace cfg) {
+        if (!cfg.somniaSlowdown) return 1.0D;
+        double best = 1.0D;
+        best = Math.max(best, tierMultiplier(player, SLEEPY, cfg.somniaSleepyMultiplier));
+        best = Math.max(best, tierMultiplier(player, EXHAUSTED, cfg.somniaExhaustedMultiplier));
+        best = Math.max(best, tierMultiplier(player, FADING, cfg.somniaFadingMultiplier));
+        return best;
+    }
+
+    private static double tierMultiplier(EntityPlayer player, net.minecraft.util.ResourceLocation id, double multiplier) {
+        if (!(multiplier > 1.0D)) return 1.0D;
+        net.minecraft.potion.Potion potion = net.minecraftforge.fml.common.registry.ForgeRegistries.POTIONS.getValue(id);
+        return potion != null && player.isPotionActive(potion) ? multiplier : 1.0D;
     }
 
     private static void apply(EntityPlayerMP player, NBTTagCompound pData, int target, Pace pace) {

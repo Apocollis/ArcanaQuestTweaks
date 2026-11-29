@@ -32,6 +32,7 @@ public class CommonProxy {
         // Forge has already read the cfg files by now; pin the keys that are not tunable.
         com.apocollis.aqtweaks.ArcanaQuestTweaksConfig.normalizePinned();
         com.apocollis.aqtweaks.rarity.RarityModule.init();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(com.apocollis.aqtweaks.recipe.FurnaceRecipeRepair.class);
         ArcanaQuestTweaks.NETWORK.registerMessage(PacketSyncClimbingInput.Handler.class, PacketSyncClimbingInput.class, 0, Side.SERVER);
         ArcanaQuestTweaks.NETWORK.registerMessage(PacketLedgeClimb.Handler.class, PacketLedgeClimb.class, 1, Side.SERVER);
         ArcanaQuestTweaks.NETWORK.registerMessage(PacketSyncGrappleInput.Handler.class, PacketSyncGrappleInput.class, 2, Side.SERVER);
@@ -114,10 +115,10 @@ public class CommonProxy {
     }
 
     public void init(FMLInitializationEvent event) {
+        // Furnace recipes keyed on an empty stack (Lycanites propolis and veswax) break CraftTweaker's furnace.all.
+        com.apocollis.aqtweaks.recipe.FurnaceRecipeRepair.run();
         // Chunk Steward API v3: the village-plate preparer, registered once. Inert on a version 2 jar or without it.
         com.apocollis.aqtweaks.rtg.PipelineContext.registerPreparer();
-        // Chunk Steward API v4: record light work for staged populate, as for an unstaged one.
-        com.apocollis.aqtweaks.rtg.PipelineContext.registerPopulateScope();
         MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.hazard.Hazards.Handler());
         com.apocollis.aqtweaks.paragon.ParagonModule.init();
         MinecraftForge.EVENT_BUS.register(new StaminaModule());

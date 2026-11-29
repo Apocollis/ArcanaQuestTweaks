@@ -78,6 +78,8 @@ Configured via `config/arcanaquesttweaks/aqtweaks_somnia.cfg`.
 
 ## Cross-module integrations
 
+- **Stamina regen:** while the player has `somnia:sleepy`, `somnia:exhausted` or `somnia:fading`, `StaminaRegenPace` multiplies every refill interval (x1.5 / x3 / x8 by default). Spec and config: [stamina.md](stamina.md) (Regen pace).
+
 - **Comfort Rest Pose & Debuffs:** Mounting `EntityBedSeat` satisfies `isRiding()`, granting the Comfort `sitting` bonus (`+3.0`), while actually sleeping in bed grants `lying` (`+5.0`); Somnia's tiredness debuffs (`sleepy`, `exhausted`, `fading`) apply Comfort penalties ([comfort.md](comfort.md)).
 - **Player Homes:** Waking from a bed (`PlayerWakeUpEvent`) registers or refreshes the bed-anchored Home (`HomeEvents`, [comfort.md#player-homes](comfort.md#player-homes)).
 - **Warp Cleansing:** Sleeping at least `Sleep Minimum Hours` (`5` h / `5000` ticks) cleanses `-1` sticky warp and credits Case B `uncovered` sleep ticks (the extra skipped ticks minus 1) to `ComfortSystemHandler.applyAcceleratedWarpCleanse` for accelerated temporary warp cleansing ([thaumcraft.md](thaumcraft.md)).

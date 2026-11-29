@@ -108,7 +108,22 @@ public final class InfernalFurnaceHelper {
             metal("oreAstralStarmetal", null, "nuggetAstralStarmetal", "ingotAstralStarmetal",
                     "astralsorcery:itemcraftingcomponent:1", null, 0.7F, true, false,
                     new String[]{"astralsorcery:blockcustomore:1"},
-                    new String[0])
+                    new String[0]),
+            metal("oreInfuscolium", "dustInfuscolium", "nuggetInfuscolium", "ingotInfuscolium",
+                    "metallurgy:infuscolium_ingot", "metallurgy:infuscolium_nugget", 0.7F, false, false,
+                    new String[]{"metallurgy:infuscolium_ore"},
+                    new String[]{"metallurgy:infuscolium_dust"}),
+            // Alloys and Astral Silver: dust only (no ore, so no nugget or Rare Earth roll).
+            alloy("AstralSilver", "astral_silver"),
+            alloy("Amordrine", "amordrine"),
+            alloy("BlackSteel", "black_steel"),
+            alloy("Celenegil", "celenegil"),
+            alloy("DamascusSteel", "damascus_steel"),
+            alloy("Desichalkos", "desichalkos"),
+            alloy("Quicksilver", "quicksilver"),
+            alloy("ShadowSteel", "shadow_steel"),
+            alloy("Steel", "steel"),
+            alloy("Tartarite", "tartarite")
     };
 
     private InfernalFurnaceHelper() {}
@@ -350,6 +365,12 @@ public final class InfernalFurnaceHelper {
         }
         copy.setCount(1);
         return copy;
+    }
+
+    private static GatedMetal alloy(String suffix, String id) {
+        return new GatedMetal(null, "dust" + suffix, "nugget" + suffix, "ingot" + suffix,
+                "metallurgy:" + id + "_ingot", "metallurgy:" + id + "_nugget", 0.7F, false, false,
+                new String[0], new String[]{"metallurgy:" + id + "_dust"});
     }
 
     private static GatedMetal metal(String oreDict, String dustDict, String nuggetDict, String ingotDict,

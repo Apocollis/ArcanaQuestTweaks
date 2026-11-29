@@ -38,6 +38,19 @@ public final class HomeFiller {
          * included) is above the cell. Always false in dimensions without skylight.
          */
         boolean skyExposed(int x, int y, int z);
+
+        /** Short block description for diagnostics (registry name, open state). Empty by default. */
+        default String describe(int x, int y, int z) {
+            return "";
+        }
+    }
+
+    private String at(long key, int[] d) {
+        String dir = d == null ? "?" : d[1] == 1 ? "up" : d[1] == -1 ? "down" : "side";
+        int x = HomeRegion.unpackX(key);
+        int y = HomeRegion.unpackY(key);
+        int z = HomeRegion.unpackZ(key);
+        return probe.describe(x, y, z) + " (" + x + "," + y + "," + z + ") " + dir;
     }
 
     /** Tunables for the door test. */
@@ -69,6 +82,8 @@ public final class HomeFiller {
         final List<Long> cells = new ArrayList<>();
         final Map<Long, Byte> bnd = new HashMap<>();
         final List<Long> decided = new ArrayList<>();
+        /** Cells of nested sub-fills that closed inside this frame: enclosed pockets, not leaks. */
+        final Set<Long> closedPockets = new HashSet<>();
         final long portalKey;
         final int[] portalDir;
         final int cap;
@@ -301,6 +316,7 @@ public final class HomeFiller {
             }
             if (!probe.loaded(fx, fy, fz)) {
                 stats.exteriorUnknown++;
+                stats.note(at(key, d) + ": exterior, far side unloaded");
                 decide(f, key, d, false);
                 known = Boolean.FALSE;
             } else if (probe.portal(fx, fy, fz)) {
@@ -308,6 +324,8 @@ public final class HomeFiller {
                 known = Boolean.TRUE;
             } else if (!probe.passable(fx, fy, fz)) {
                 // entered along the panel or from the side of a frame: only a wall from here, no verdict
+                stats.exteriorSolidFar++;
+                stats.note(at(key, d) + ": wall, far side solid (" + probe.describe(fx, fy, fz) + ")");
                 putBoundary(f.bnd, key, roleFor(d));
                 return OK;
             } else if (visited.contains(HomeRegion.pack(fx, fy, fz))) {
@@ -318,6 +336,7 @@ public final class HomeFiller {
                 known = Boolean.TRUE;
             } else if (exteriorCells.contains(HomeRegion.pack(fx, fy, fz))) {
                 stats.exteriorFill++;
+                stats.note(at(key, d) + ": exterior, far side is known outside space");
                 decide(f, key, d, false);
                 known = Boolean.FALSE;
             } else {
@@ -343,12 +362,14 @@ public final class HomeFiller {
     private Boolean judge(Frame f, long key, int[] d, int fx, int fy, int fz) {
         if (doorsJudged >= doors.maxDoors) {
             stats.exteriorLimit++;
+            stats.note(at(key, d) + ": exterior, door limit " + doors.maxDoors);
             decide(f, key, d, false);
             return Boolean.FALSE;
         }
         doorsJudged++;
         if (probe.skyExposed(fx, fy, fz)) {
             stats.exteriorOpenAir++;
+            stats.note(at(key, d) + ": exterior, open air above far side (" + fx + "," + fy + "," + fz + ")");
             decide(f, key, d, false);
             return Boolean.FALSE;
         }
@@ -356,6 +377,7 @@ public final class HomeFiller {
         double fraction = r[1] == 0 ? 0.0 : r[0] / (double) r[1];
         if (fraction >= doors.exteriorFraction) {
             stats.exteriorRays++;
+            stats.note(at(key, d) + ": exterior, rays " + r[0] + "/" + r[1] + " escaped");
             decide(f, key, d, false);
             return Boolean.FALSE;
         }
@@ -367,6 +389,7 @@ public final class HomeFiller {
         }
         if (cap <= 0 || frames.size() >= MAX_DEPTH) {
             stats.exteriorLimit++;
+            stats.note(at(key, d) + ": exterior, no sub-fill budget or nesting limit");
             decide(f, key, d, false);
             return Boolean.FALSE;
         }
@@ -435,8 +458,11 @@ public final class HomeFiller {
         }
         if (!parent.main) {
             parent.cells.addAll(child.cells);
+            parent.closedPockets.addAll(child.cells);
         }
         parent.decided.addAll(child.decided);
+        stats.note(at(child.portalKey, child.portalDir) + ": interior, sub-fill closed with " + child.cells.size()
+                + " cells");
         if (child.tag == TAG_RAYS) {
             stats.interiorRays++;
         } else {
@@ -454,8 +480,10 @@ public final class HomeFiller {
         Frame parent = top();
         for (long c : child.cells) {
             visited.remove(c);
-            // door cells (the sub-fill looks back through its own door) are not outside space
-            if (!probe.portal(HomeRegion.unpackX(c), HomeRegion.unpackY(c), HomeRegion.unpackZ(c))) {
+            // door cells (the sub-fill looks back through its own door) are not outside space, and neither is a
+            // pocket that closed on its own inside this failed sub-fill (an attic behind a hatch): the failure
+            // says the space around it leaks, not that the pocket does
+            if (!child.closedPockets.contains(c) && !probe.portal(HomeRegion.unpackX(c), HomeRegion.unpackY(c), HomeRegion.unpackZ(c))) {
                 exteriorCells.add(c);
             }
         }
@@ -467,6 +495,8 @@ public final class HomeFiller {
         } else {
             stats.exteriorFill++;
         }
+        stats.note(at(child.portalKey, child.portalDir) + ": exterior, sub-fill failed: " + child.failReason
+                + " after " + child.cells.size() + " cells");
         decide(parent, child.portalKey, child.portalDir, false);
     }
 

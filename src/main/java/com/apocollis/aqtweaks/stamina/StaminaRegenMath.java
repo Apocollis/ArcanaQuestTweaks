@@ -40,6 +40,16 @@ public final class StaminaRegenMath {
         return Math.max(1, value);
     }
 
+    /**
+     * Slows the final refill interval by a Somnia fatigue multiplier. Never faster than {@code interval} (a
+     * multiplier below 1 counts as 1), rounded up so any slowdown costs at least a tick.
+     */
+    public static int scaleForFatigue(int interval, double multiplier) {
+        if (!(multiplier > 1.0D)) return interval;
+        double scaled = Math.ceil(interval * multiplier - 1.0E-9D);
+        return (int) Math.min(Integer.MAX_VALUE / 2, Math.max(interval, scaled));
+    }
+
     /** Ticks a melee swing keeps the player Active: the base combo grace plus the weapon's attack period. */
     public static int swingWindow(int comboBaseGrace, int attackPeriodTicks) {
         return Math.max(0, comboBaseGrace) + Math.max(1, attackPeriodTicks);

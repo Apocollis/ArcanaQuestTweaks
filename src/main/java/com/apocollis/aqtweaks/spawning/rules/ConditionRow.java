@@ -25,7 +25,7 @@ final class ConditionRow {
 
     private final Boolean hostile;
     private final Boolean spawner;
-    private final Set<String> mobs;
+    final Set<String> mobs;
     private final Float chance;
     private final Set<Integer> dimensions;
     private final Integer minTime;
@@ -116,71 +116,83 @@ final class ConditionRow {
     }
 
     private boolean matches(SpawnQuery q, boolean checkRoll) {
+        return firstFailure(q, checkRoll) == null;
+    }
+
+    /** The first test this row fails for the query (as the source condition), or null when the row matches. For the spawn trace. */
+    String firstFailure(SpawnQuery q) {
+        return firstFailure(q, true);
+    }
+
+    private String firstFailure(SpawnQuery q, boolean checkRoll) {
         if (hostile != null && q.hostile() != hostile) {
-            return false;
+            return "hostile != null && q.hostile() != hostile";
         }
         if (spawner != null) {
             Boolean actual = q.spawner();
             if (actual == null || actual.booleanValue() != spawner.booleanValue()) {
-                return false;
+                return "actual == null || actual.booleanValue() != spawner.booleanValue()";
             }
         }
         if (mobs != null && !mobs.contains(q.mobId())) {
-            return false;
+            return "mobs != null && !mobs.contains(q.mobId())";
         }
         if (checkRoll && chance != null && !(q.roll() < chance)) {
-            return false;
+            return "checkRoll && chance != null && !(q.roll() < chance)";
         }
         if (dimensions != null && !dimensions.contains(q.dimension())) {
-            return false;
+            return "dimensions != null && !dimensions.contains(q.dimension())";
         }
         int time = q.timeOfDay() % DAY_LENGTH;
         if (minTime != null && time < minTime) {
-            return false;
+            return "minTime != null && time < minTime";
         }
         if (maxTime != null && time > maxTime) {
-            return false;
+            return "maxTime != null && time > maxTime";
         }
         if (windows != null && !inWindow(time)) {
-            return false;
+            return "windows != null && !inWindow(time)";
         }
         if (minHeight != null && q.y() < minHeight) {
-            return false;
+            return "minHeight != null && q.y() < minHeight";
         }
         if (maxHeight != null && q.y() > maxHeight) {
-            return false;
+            return "maxHeight != null && q.y() > maxHeight";
         }
         if (weather != null && !(weather.startsWith("rain") ? q.raining() : q.thundering())) {
-            return false;
+            return "weather != null && !(weather.startsWith(\"rain\") ? q.raining() : q.thundering())";
         }
         if (minPlayerDist != null && q.anyPlayerWithin(minPlayerDist)) {
-            return false;
+            return "minPlayerDist != null && q.anyPlayerWithin(minPlayerDist)";
         }
         if (maxPlayerDist != null && !q.anyPlayerWithin(maxPlayerDist)) {
-            return false;
+            return "maxPlayerDist != null && !q.anyPlayerWithin(maxPlayerDist)";
         }
         if (seesSky != null && q.seesSky() != seesSky) {
-            return false;
+            return "seesSky != null && q.seesSky() != seesSky";
         }
         if (biomes != null && !biomes.contains(q.biomeId())) {
-            return false;
+            return "biomes != null && !biomes.contains(q.biomeId())";
         }
         if (stage != null && !q.hasStage(stage)) {
-            return false;
+            return "stage != null && !q.hasStage(stage)";
         }
         if (structure != null && !q.inStructure(structure)) {
-            return false;
+            return "structure != null && !q.inStructure(structure)";
         }
         if (notColliding != null && q.notColliding() != notColliding) {
-            return false;
+            return "notColliding != null && q.notColliding() != notColliding";
         }
         if (mods != null && !mods.contains(q.modId())) {
-            return false;
+            return "mods != null && !mods.contains(q.modId())";
         }
         if (minCount != null && q.count(minCount) < q.scaledAmount(minCount)) {
-            return false;
+            return "mincount: count " + q.count(minCount) + " < needed " + q.scaledAmount(minCount);
         }
-        return maxCount == null || q.count(maxCount) < q.scaledAmount(maxCount);
+        if (maxCount != null && !(q.count(maxCount) < q.scaledAmount(maxCount))) {
+            return "maxcount: count " + q.count(maxCount) + " is not below limit " + q.scaledAmount(maxCount);
+        }
+        return null;
     }
 
     private boolean inWindow(int time) {

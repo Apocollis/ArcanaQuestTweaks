@@ -110,6 +110,78 @@ class HomeFillerTest {
         assertFalse(region.contains(10, 1, 10));
     }
 
+    /** Two floors joined by a one-cell shaft (the floor hole above the room): the upper floor counts only if the shaft cell is open. */
+    private static Grid twoFloors() {
+        Grid grid = room();
+        // attic: floor at y4 (the roof) with a hole at (1,4,1); attic interior y5..7, roof y8
+        grid.shell(0, 4, 0, 6, 8, 6, true);
+        grid.remove(1, 4, 1);
+        return grid;
+    }
+
+    @Test
+    void anOpenShaftCellConnectsTheLevelAbove() {
+        // a ladder cell reports passable (WorldProbe treats isLadder blocks as open), so it is not placed as solid
+        HomeRegion region = fill(twoFloors(), 3, 1, 3, 4000);
+        assertTrue(region.contains(1, 4, 1), "the shaft cell is part of the home");
+        assertTrue(region.contains(3, 6, 3), "the level above is reached through the shaft");
+    }
+
+    @Test
+    void aSolidShaftCellCutsOffTheLevelAbove() {
+        Grid grid = twoFloors();
+        grid.put(1, 4, 1);
+        HomeRegion region = fill(grid, 3, 1, 3, 4000);
+        assertFalse(region.contains(3, 6, 3), "a wall in the shaft keeps the attic out");
+    }
+
+    @Test
+    void aCeilingHatchToAnEnclosedAtticJoinsTheHome() {
+        Grid grid = twoFloors();
+        grid.door(1, 4, 1);
+        HomeRegion region = fill(grid, 3, 1, 3, 4000);
+        assertTrue(region.contains(3, 6, 3), "the attic behind the hatch counts");
+        assertTrue(region.portals().verdicts.stream().anyMatch(v -> v.contains("interior")));
+    }
+
+    /**
+     * A small closed attic with a hatch down into the bed room and another down into a hall too big for the door
+     * budget. The hall's sub-fill judges the attic closed, then fails; the attic must not be left marked as outside
+     * space, or the bed room's own hatch is rejected.
+     */
+    @Test
+    void aClosedAtticJudgedInsideAFailedSubFillStillJoinsThroughItsOwnHatch() {
+        Grid grid = new Grid();
+        grid.shell(0, 0, 0, 6, 4, 6, true); // bed room x1..5, y1..3, z1..5
+        grid.put(3, 1, 3);
+        grid.shell(6, 0, 0, 16, 4, 10, true); // hall x7..15, y1..3, z1..9 (243 cells)
+        grid.door(6, 1, 3); // door from the room into the hall
+        grid.shell(3, 4, 0, 9, 7, 6, true); // attic x4..8, y5..6, z1..5 (50 cells)
+        grid.door(4, 4, 3); // hatch from the bed room
+        grid.door(8, 4, 3); // hatch from the hall
+        HomeFiller.DoorSettings settings = new HomeFiller.DoorSettings();
+        settings.probeCells = 200;
+        HomeFiller filler = new HomeFiller(grid, 3, 1, 3, 4000, 12, 6, 8, settings);
+        for (int i = 0; i < 1000 && !filler.step(400); i++) {
+            // keep stepping
+        }
+        HomeRegion region = filler.result();
+        assertFalse(region.isBox());
+        assertFalse(region.contains(10, 2, 5), "the oversized hall stays outside");
+        assertTrue(region.contains(6, 6, 3), "the attic joins through the hatch above the bed room");
+    }
+
+    @Test
+    void aSolidBlockAboveTheHatchIsReportedAsFarSideSolid() {
+        Grid grid = twoFloors();
+        grid.door(1, 4, 1);
+        grid.put(1, 5, 1);
+        HomeRegion region = fill(grid, 3, 1, 3, 4000);
+        assertFalse(region.contains(3, 6, 3));
+        assertEquals(1, region.portals().exteriorSolidFar);
+        assertTrue(region.portals().verdicts.stream().anyMatch(v -> v.contains("far side solid")));
+    }
+
     @Test
     void boundaryHoldsTheWallsAndTheBed() {
         HomeRegion region = fill(room(), 3, 1, 3, 4000);

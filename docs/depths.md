@@ -112,17 +112,7 @@ Big `Template` pastes (Dungeon Additions High City and similar) place every bloc
 
 ### Populate relight
 
-Every new chunk's populate (trees, plants, ores, structures) places blocks one at a time, and each placement runs `Chunk.relightBlock` and `World.checkLight`; the populate also opens with a full 256 column `Chunk.checkLight`. A 2026-10-27 capture spent 11.2 s of a 23.4 s populate in `relightBlock` (9.3 s of it in `TreeRTG.placeLeavesBlock`) and 4.7 s in the opening check.
-
-**Scope (`PopulateRelight`).** On the server thread, from the opening `checkLight()` call inside `Chunk.populate(IChunkGenerator)` to its return (begun at that call, not at the head, because Chunk Steward can cancel populate at the head and a cancel skips every return hook), `relightBlock` records the highest Y per column on the chunk it was called on and returns, `World.checkLight` records the position on the chunk that holds it, and the opening `Chunk.checkLight` only marks the chunk terrain-populated. A template paste keeps `BulkTemplateRelight`'s own recorder; the populate recorder takes what that one declines.
-
-**Held chunk.** At the outermost return each touched chunk's record goes to `PopulateRelightQueue`. A chunk with a record keeps `isLightPopulated` false (vanilla and Chunk Steward do not send it) and `Chunk.checkLight` is cancelled for it, so Somnia's per-tick `chunkLightCheck` cannot walk 256 columns on a stale height map. Reading a height (`Chunk.getHeightValue`, `getPrecipitationHeight`, so `World.getHeight` / `getPrecipitationHeight`) from a column with a pending record replays that one column first, so snow, ice and height based decorators later in the same populate see final heights.
-
-**Replay (`PopulateRelightQueue`).** Per chunk: one `relightBlock` per dirty column, then the recorded checks, then the real `Chunk.checkLight`. Chunks within `Populate Relight Immediate Chunks` of a player replay at populate return; the rest drain in the Chunk Steward slice (the `Defer Template Relight` slice settings), nearest first, floor of one chunk per tick, chunks within `Populate Relight Near Chunks` first with the near slice. Pending work runs before a chunk is saved (unload), when its world unloads or the server stops, and after `Populate Relight Max Age Ticks`.
-
-**RTG overhang repair waits.** `RtgLightFixQueue` (and the Atum trigger) do not repair a chunk while it or any neighbour has a pending populate record: the repair reads final heights and sky light, and a replay after it would redo the light and bring the overhang gaps back.
-
-Switch: `Populate Relight`. New chunks only.
+Populate relight, chunk hold, and per-chunk worker lighting moved to Chunk Steward (`features.populateHold` and `features.separateLight`, API 6; see Chunk Steward's `docs/staged-light.md`). `RtgLightFixQueue` still waits on Chunk Steward via `PipelineContext.chunkStewardLightPending` (`ChunkStewardAPI.isLightPending`). Tweaks keeps `BulkTemplateRelight`, `PasteRelightQueue`, and `GapRecheckPacer` for template pastes and gap rechecks.
 
 ### Chunk gap recheck pacing
 
@@ -214,10 +204,6 @@ Same `UpperTunnelNetwork` as -Y upper worms. Overworld only (`dimension == 0`).
 | Defer Template Relight Near Slice Ms | 40 | yes | Per-tick slice for a priority batch, capped by Chunk Steward headroom |
 | Defer Template Relight Immediate Chunks | 1 | yes | Columns this close to a player are relit in the paste tick; -1 turns it off |
 | Defer Template Relight Max Age Ticks | 6000 | yes | Flush a batch still pending after this many ticks |
-| Populate Relight | true | yes | Record per-block relight/checkLight during a server populate and replay one relight per dirty column over later ticks; the chunk is held unsent until then |
-| Populate Relight Immediate Chunks | 1 | yes | A populated chunk this close to a player is replayed at once (-1 off) |
-| Populate Relight Near Chunks | 4 | yes | A queued chunk this close to a player drains first with the near slice |
-| Populate Relight Max Age Ticks | 600 | yes | Replay a chunk still waiting after this many ticks |
 | Bulk Template Relight Min Volume | 4096 | yes | Template bounding-box volume (x*y*z) at or above which the bulk mode applies |
 | Verify Upper Tunnel Noise | false | yes | Dev-only: recompute every Upper Tunnel column with the original unskipped noise sampling and log the first `[AQ-VERIFY]` mismatch |
 | Verify HeightManager Cache | false | yes | Dev-only check: compare every `HeightCache` lookup against `HeightManager.contexts` and log the first mismatch |
@@ -249,7 +235,6 @@ Same `UpperTunnelNetwork` as -Y upper worms. Overworld only (`dimension == 0`).
 | `depths/SeamReinforcer.java` | Seam reinforce / water seal (Y 0-4) via `ChunkAccess`; called from `MixinChunkGeneratorRTG` at RETURN of `generateChunk` (`func_185932_a`), once per new chunk |
 | `mixin/MixinRenderGlobal.java` | Hide sky |
 | `world/PasteRelightQueue.java` | Deferred drain of the bulk replay (tick, unload, stop flushes) |
-| `world/PopulateRelight.java`, `world/PopulateRelightQueue.java`, `mixin/lighting/MixinChunkPopulateRelight.java` | Populate scope, per chunk records, held chunk, height-read replay, and the tick drain |
 | `world/BulkTemplateRelight.java`, `mixin/lighting/MixinChunkBulkRelight.java`, `mixin/lighting/MixinTemplateBulkRelight.java` | Bulk Template Relight (early json) |
 | `depths/UpperTunnelNetwork.java` | Shared tunnel / chamber / seam / shaft paths |
 | `depths/PrimerAccess.java` | Direct (remapped) primer/state reads + open-sky surface scan |
@@ -259,6 +244,10 @@ Same `UpperTunnelNetwork` as -Y upper worms. Overworld only (`dimension == 0`).
 | `depths/DepthsBiomeUtil.java` | Water/beach/ocean/river/coral/kelp for seam seal; chunk mask cache |
 | `depths/QuarkSpeleothemDecor.java` | Primer Quark speleothems in the lower cavern (`Loader.isModLoaded("quark")`) |
 | `ArcanaQuestTweaksConfig.DepthsModuleConfig` | `aqtweaks_depths.cfg` |
+
+## Astral Sorcery Cave Illuminator below Y 0
+
+`MixinTileIlluminator` (`mixins.aqtweaks.astral.json`, `required: false`, compile-hard against `astralsorcery-1.12.2-1.10.27.jar`). Stock `TileIlluminator.recalculate` scans layers Y 1 to `tileY - 7` (an illuminator at Y 7 or lower finds nothing), and `placeFlares` skips any spot below Y 0. With `Enable Astral Illuminator Negative Y` (Compatibility, default on) the flare floor is Minimum World Y (-64) and the search is the band from `Astral Illuminator Depth Limit` (default 60) below the tile, not below Minimum World Y, up to `tileY - 7`, with the stock discoverer (radius 64, step 4). So one illuminator lights about 53 blocks of depth (60 below, 7 dead band) and a deeper cave needs a second one lower down. `Depth Limit 0` restores the stock range. The layer math is `astral/IlluminatorLayers` (plain ints, unit tested).
 
 ## Design history (do not regress)
 
@@ -299,14 +288,6 @@ A Spark profile put Tweaks at ~56% of chunk generation: 34s primer carve, 18s su
 **Fix:** memoise (above), hoist `pillarMinDist` per column, and move primer reads into `PrimerAccess`. Cave shape is unchanged — all three are exact-equivalence rewrites, not approximations.
 
 A later pass moved the remaining `remap = false` hot-path Reflect (`CarverUtils.canReplaceBlock`, chunk seam get/set) into `BetterCavesReplaceable` / `ChunkAccess`, memoised bridge **cells** (including inactive), and cached water-biome masks per seed+dim+chunk XZ. Still exact-equivalence.
-
-## Config key reference (keys not named elsewhere in this file)
-
-Exact `@Config.Name` strings and code defaults, so the doc and the cfg cannot drift apart. The meaning of each group is in the sections above; the note is the first sentence of the in-game comment.
-
-| Key | Default | Section | Note |
-| --- | --- | --- | --- |
-| Populate Relight RTG | `true` | General | Also record populate light for RTG-Plus chunks. |
 
 ## Do not regress
 

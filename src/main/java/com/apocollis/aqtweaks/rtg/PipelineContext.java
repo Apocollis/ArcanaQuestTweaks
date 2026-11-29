@@ -25,7 +25,6 @@ public final class PipelineContext {
     private static final ThreadLocal<int[]> PREPARING = ThreadLocal.withInitial(() -> new int[1]);
 
     private static boolean registered;
-    private static boolean scopeRegistered;
 
     private PipelineContext() {}
 
@@ -33,7 +32,8 @@ public final class PipelineContext {
     private static final class Availability {
         static final int VERSION = detect();
         static final boolean API_V3 = VERSION >= 3;
-        static final boolean API_V4 = VERSION >= 4;
+        static final boolean API_V6 = VERSION >= 6;
+        static final boolean API_V7 = VERSION >= 7;
 
         private static int detect() {
             try {
@@ -62,11 +62,43 @@ public final class PipelineContext {
         }
     }
 
-    /** Version 4 methods; initialized only when the runtime API is version 4 or higher. */
-    private static final class ApiV4 {
-        static void registerScope() {
-            ChunkStewardAPI.registerPopulateScope(new PopulateScopeBridge());
+    /** Version 6 methods; initialized only when the runtime API is version 6 or higher. */
+    private static final class ApiV6 {
+        static boolean lightPending(net.minecraft.world.World world, int cx, int cz) {
+            return ChunkStewardAPI.isLightPending(world, cx, cz);
         }
+    }
+
+    /** {@link ChunkStewardAPI#isLightPending} when Chunk Steward API 6+ is present, else false. */
+    public static boolean chunkStewardLightPending(net.minecraft.world.World world, int cx, int cz) {
+        if (world == null || world.isRemote || !Availability.API_V6) return false;
+        return ApiV6.lightPending(world, cx, cz);
+    }
+
+    /** Version 7 methods (home hotspots); initialized only when the runtime API is version 7 or higher. */
+    private static final class ApiV7 {
+        static void managed(boolean managed) {
+            ChunkStewardAPI.setHomeHotspotsManaged(managed);
+        }
+
+        static void homes(int dimension, long[] chunks) {
+            ChunkStewardAPI.setHomeHotspots(dimension, chunks);
+        }
+    }
+
+    /** True when Chunk Steward with API version 7 (home hotspots) or higher is loaded. */
+    public static boolean apiV7() {
+        return Availability.API_V7;
+    }
+
+    /** Tells Chunk Steward whether the calling mod reports the home hotspots (API 7). No-op below version 7. */
+    public static void setHomeHotspotsManaged(boolean managed) {
+        if (Availability.API_V7) ApiV7.managed(managed);
+    }
+
+    /** Reports the complete set of home chunks of one dimension (API 7). No-op below version 7. */
+    public static void setHomeHotspots(int dimension, long[] chunks) {
+        if (Availability.API_V7) ApiV7.homes(dimension, chunks);
     }
 
     /** True when Chunk Steward with API version 3 or higher is loaded. */
@@ -98,13 +130,6 @@ public final class PipelineContext {
         if (registered || !Availability.API_V3) return;
         registered = true;
         Api.register();
-    }
-
-    /** Registers the light-recording scope for Chunk Steward staged populate (API version 4). Call from mod init. */
-    public static synchronized void registerPopulateScope() {
-        if (scopeRegistered || !Availability.API_V4) return;
-        scopeRegistered = true;
-        ApiV4.registerScope();
     }
 
     static void beginPrepare() {

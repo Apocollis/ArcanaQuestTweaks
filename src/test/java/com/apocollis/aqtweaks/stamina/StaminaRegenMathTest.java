@@ -88,6 +88,22 @@ class StaminaRegenMathTest {
     }
 
     @Test
+    void fatigueMultiplierSlowsEveryPaceAndRoundsUp() {
+        assertEquals(15, StaminaRegenMath.scaleForFatigue(10, 1.5));
+        assertEquals(45, StaminaRegenMath.scaleForFatigue(30, 1.5));
+        assertEquals(30, StaminaRegenMath.scaleForFatigue(10, 3.0));
+        assertEquals(240, StaminaRegenMath.scaleForFatigue(30, 8.0));
+        assertEquals(23, StaminaRegenMath.scaleForFatigue(15, 1.5), "22.5 rounds up");
+    }
+
+    @Test
+    void fatigueMultiplierNeverSpeedsUpRegen() {
+        assertEquals(20, StaminaRegenMath.scaleForFatigue(20, 1.0));
+        assertEquals(20, StaminaRegenMath.scaleForFatigue(20, 0.5));
+        assertEquals(20, StaminaRegenMath.scaleForFatigue(20, Double.NaN));
+    }
+
+    @Test
     void swingWindowIsBaseGracePlusAttackPeriod() {
         assertEquals(28, StaminaRegenMath.swingWindow(20, 8));
         assertEquals(34, StaminaRegenMath.swingWindow(20, 14));

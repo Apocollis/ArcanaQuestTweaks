@@ -39,9 +39,11 @@ public final class HomeRegistry {
         for (HomeRecord record : new ArrayList<>(saved.loaded)) {
             attach(record, null);
         }
+        HomeHotspots.markChanged();
     }
 
     public static void clear() {
+        HomeHotspots.onCleared();
         RECORDS.clear();
         AREAS.clear();
         saved = null;
@@ -93,6 +95,7 @@ public final class HomeRegistry {
         }
         attach(record, join);
         save();
+        HomeHotspots.markChanged();
         return record;
     }
 
@@ -102,6 +105,7 @@ public final class HomeRegistry {
         if (record != null) {
             detach(record);
             save();
+            HomeHotspots.markChanged();
         }
     }
 
@@ -277,6 +281,7 @@ public final class HomeRegistry {
             if (!(world.getBlockState(record.bed).getBlock() instanceof BlockBed)) {
                 detach(record);
                 save();
+                HomeHotspots.markChanged();
             }
         }
         if (area.records.isEmpty()) {

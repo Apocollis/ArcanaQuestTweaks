@@ -48,6 +48,70 @@ public final class SpawnRuleDecider {
         }
     }
 
+    /** The join event {@link #decideJoin} last handled, so the fallback handler does not decide the same event twice. */
+    private static EntityJoinWorldEvent lastDecided;
+
+    /** Fallback: decides the join here when In Control's {@code onEntityJoinWorldLast} did not do it first (see {@link #decideJoin}). */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public void joinDecide(EntityJoinWorldEvent event) {
+        decideJoin(event);
+    }
+
+    /**
+     * The allow/deny decision. {@code MixinInControlSpawnRules} calls this at the start of In Control's
+     * {@code onEntityJoinWorldLast} (priority HIGHEST), before it calls {@code RuleCache.registerSpawn}. In Control's cache
+     * counts the joining mob once registered, so a {@code maxcount} such as the dragons' 1 would otherwise see the mob
+     * itself and always fail. A cancelled join is then never counted either.
+     */
+    public static void decideJoin(EntityJoinWorldEvent event) {
+        if (event == lastDecided || !deciding() || !(event.getEntity() instanceof EntityLiving)
+                || event.getWorld().isRemote || event.isCanceled()) {
+            return;
+        }
+        lastDecided = event;
+        try {
+            LiveQuery.Join query = new LiveQuery.Join(event);
+            Decision decision = ConditionShadow.conditions().decide(ConditionTable.Phase.JOIN, query);
+            boolean deny = decision.result == com.apocollis.aqtweaks.spawning.rules.Decision.Result.DENY;
+            String mobId = SpawnTraceHandler.idOf(event.getEntity());
+            if (SpawnTrace.watching(mobId)) {
+                traceDecision(event, mobId, query, decision, deny);
+            }
+            if (deny) {
+                event.getEntity().getEntityData().setBoolean(DENIED_TAG, true);
+                event.setCanceled(true);
+            }
+        } catch (RuntimeException failure) {
+            failed(failure);
+        }
+    }
+
+    /** Entity tag set on a mob this decider cancelled, so the spawn trace can tell who cancelled a join. */
+    static final String DENIED_TAG = "aqtweaks:decider_denied";
+
+    /** Spawn trace only: what the rules saw at the moment of the decision, and which entities of this class are really in the world. */
+    private static void traceDecision(EntityJoinWorldEvent event, String mobId, LiveQuery.Join query, Decision decision,
+            boolean deny) {
+        StringBuilder alive = new StringBuilder();
+        int total = 0;
+        Class<?> clazz = event.getEntity().getClass();
+        for (net.minecraft.entity.Entity other : new java.util.ArrayList<>(event.getWorld().loadedEntityList)) {
+            if (other != event.getEntity() && other.getClass() == clazz) {
+                if (total++ < 8) {
+                    alive.append(' ').append(other.getUniqueID().toString(), 0, 8).append('@')
+                            .append(other.getPosition().getX()).append(',').append(other.getPosition().getY()).append(',')
+                            .append(other.getPosition().getZ()).append(other.isDead ? "(dead)" : "");
+                }
+            }
+        }
+        SpawnTrace.line("decide " + mobId + " at join: " + (deny ? "DENY" : "allow") + " " + decision
+                + " | other loaded entities of this class: " + total + alive
+                + " | In Control's count for its class: "
+                + mcjty.incontrol.InControl.setup.cache.getCount(event.getWorld(), clazz.asSubclass(net.minecraft.entity.Entity.class))
+                + " | " + ConditionShadow.conditions().explain(ConditionTable.Phase.JOIN, query, mobId));
+    }
+
+    /** Stats, potions and gear for a mob that was let in. Stays last so it sees what other mods did at join. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void join(EntityJoinWorldEvent event) {
         if (!deciding() || !(event.getEntity() instanceof EntityLiving) || event.getWorld().isRemote
@@ -56,11 +120,6 @@ public final class SpawnRuleDecider {
         }
         try {
             LiveQuery.Join query = new LiveQuery.Join(event);
-            Decision decision = ConditionShadow.conditions().decide(ConditionTable.Phase.JOIN, query);
-            if (decision.result == com.apocollis.aqtweaks.spawning.rules.Decision.Result.DENY) {
-                event.setCanceled(true);
-                return;
-            }
             NBTTagCompound data = event.getEntity().getEntityData();
             if (data.getBoolean(DONE_TAG) || data.getBoolean(IN_CONTROL_TAG)) {
                 return;

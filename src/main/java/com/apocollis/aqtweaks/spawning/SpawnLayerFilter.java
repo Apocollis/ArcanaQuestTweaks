@@ -27,6 +27,11 @@ public class SpawnLayerFilter {
 
     private static volatile boolean structureExemption;
 
+    /** True when the cave/surface filter runs in this dimension ({@code Layer Filter Dimensions}). */
+    public static boolean layerFilterApplies(int dimension) {
+        return LayerFilterDimensions.contains(dimension, SpawningModuleConfig.general.layerFilterDimensions);
+    }
+
     public static void enableStructureExemption() {
         structureExemption = true;
     }
@@ -41,7 +46,7 @@ public class SpawnLayerFilter {
         if (world == null || world.isRemote) {
             return;
         }
-        if (general.overworldOnly && world.provider.getDimension() != 0) {
+        if (!layerFilterApplies(world.provider.getDimension())) {
             return;
         }
         if (general.monsterOnly && event.getType() != EnumCreatureType.MONSTER) {
@@ -137,7 +142,7 @@ public class SpawnLayerFilter {
                 || world == null || pos == null || living == null) {
             return false;
         }
-        if (general.overworldOnly && world.provider.getDimension() != 0) {
+        if (!layerFilterApplies(world.provider.getDimension())) {
             return false;
         }
         if (general.monsterOnly && !(living instanceof IMob)) {

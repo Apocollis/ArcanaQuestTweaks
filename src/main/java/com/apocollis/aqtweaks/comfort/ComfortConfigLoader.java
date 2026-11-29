@@ -247,6 +247,7 @@ public class ComfortConfigLoader {
 
     private static void applyHomeSettings(ComfortSettings s) {
         HomeConfig.enabled = s.home_enabled;
+        HomeConfig.registerChunkStewardHotspots = s.home_register_chunksteward_hotspots;
         HomeConfig.maxCells = Math.max(100, s.home_max_cells);
         HomeConfig.fillCellsPerTick = Math.max(20, s.home_fill_cells_per_tick);
         HomeConfig.recheckMinutes = Math.max(1, s.home_recheck_minutes);

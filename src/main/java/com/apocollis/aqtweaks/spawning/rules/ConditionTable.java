@@ -57,6 +57,25 @@ public final class ConditionTable {
         return notes;
     }
 
+    /** For the spawn trace: for each row that names this mob (or names none), why it does or does not match, down to the first match. */
+    public List<String> explain(Phase phase, SpawnQuery query, String mobId) {
+        List<String> out = new ArrayList<String>();
+        for (ConditionRow row : rows) {
+            if (phase == Phase.JOIN && !row.bothPhases) {
+                continue;
+            }
+            if (row.mobs != null && !row.mobs.contains(mobId)) {
+                continue;
+            }
+            String failure = row.firstFailure(query);
+            out.add("row " + row.index + " " + row.result + ": " + (failure == null ? "MATCHES" : "fails " + failure));
+            if (failure == null) {
+                break;
+            }
+        }
+        return out;
+    }
+
     public Decision decide(Phase phase, SpawnQuery query) {
         boolean usedRandom = false;
         for (ConditionRow row : rows) {

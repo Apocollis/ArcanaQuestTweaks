@@ -23,10 +23,11 @@ Elenai counts regeneration on the **client**: a timer resets to `Regeneration Ra
 - **Replenishment (Elenai potion):** `MixinReplenishmentPotion` cancels the potion's own modifier. While active, only the Active state is capped at `Replenishment Active Interval` (15) minus `Replenishment Step Per Level` (5) per amplifier, floor `Replenishment Minimum Interval` (5): amplifier 0 / I / II = 15 / 10 / 5, higher stays at 5.
 - **Marathon Runner:** sprinting and jumping are Moving, not Active (never worse than Active would be with Replenishment); plain walking on the ground refills at the Resting rate. Sprint stays 1 per second, so net sprint stamina is 0. Sprint and jump costs are not reduced.
 - **Cardio Master:** Active uses the Moving interval (`min(Active, Moving)`). Needs Marathon Runner.
-- **Moonfrost** keeps its own additive slowdown. Hypothermia and hyperthermia do not touch regen (they cap max stamina).
+- **Somnia fatigue** (Sleepiness, Exhaustion, Fading: `somnia:sleepy`, `somnia:exhausted`, `somnia:fading`) multiplies the final interval of every pace after Vigor, Replenishment, Cardio Master and Marathon Runner have been applied (worst active tier wins; never faster than the base; rounded up). Defaults x1.5 / x3 / x8, so Fading Resting 10 becomes 80 and Active 30 becomes 240. Net sprint stamina with Marathon Runner is therefore negative at any tier. Rested Vigor and Replenishment still help because they lower the interval before it is multiplied. No Somnia import: the effects are read by registry id. Only active with `Enable State Regen`.
+- **Moonfrost** keeps its own additive slowdown (and stacks with the Somnia multiplier; no floor). Hypothermia and hyperthermia do not touch regen (they cap max stamina).
 - **Thirst-on-regen** is unchanged per feather; a full refill costs the same thirst in less time.
 - A faster state applies at once (the clamp mixin); a slower one applies from the next feather.
-- Config: `aqtweaks_stamina.cfg` category `Regen Pace` (`Enable State Regen`, the three intervals, linger, settle, speed threshold, item use linger, Combo Base Grace, Mining / Grapple / Melee Counts As Active, `Shield Hold Counts As` MOVING / ACTIVE / RESTING_ALLOWED, the three Replenishment values).
+- Config: `aqtweaks_stamina.cfg` category `Regen Pace` (`Enable State Regen`, `Enable Somnia Fatigue Regen Slowdown` true, `Somnia Sleepiness Interval Multiplier` 1.5, `Somnia Exhaustion Interval Multiplier` 3.0, `Somnia Fading Interval Multiplier` 8.0, `Resting Interval` 10, `Moving Interval` 20, `Active Interval` 30, `Active Linger Ticks` 15, `Rest Settle Ticks` 15, `Rest Speed Threshold` 0.003, `Item Use Linger Ticks` 20, `Combo Base Grace Ticks` 20, `Mining Counts As Active`, `Grapple Counts As Active`, `Melee Swing Counts As Active`, `Shield Hold Counts As` `MOVING` / `ACTIVE` / `RESTING_ALLOWED`, and the three Replenishment values).
 - Tests: `StaminaRegenMathTest`.
 
 ## Locked intent
@@ -140,11 +141,12 @@ Elenai stores no maximum: `Utils.getMaxDodges(player)` posts a `MaxFeathersEvent
 
 ### SOL Carrot (milestones & Food Book)
 
-- **Milestone sockets (`SolCarrotHelper`, `StaminaModule`):** `MaxFeathersEvent` adds `+min(milestones * 2, 20)` half-feathers capped at room. Because Elenai only evaluates `MaxFeathersEvent` on demand, `StaminaModule.onFoodFinished` (`LivingEntityUseItemEvent.Finish`, `EventPriority.LOW`, after AppleCore `FoodEvent.FoodEaten` inside `ItemFood.onItemUseFinish`) compares `SolCarrotHelper.milestonesAchieved(player)` against entity data `AQTSolCarrotMilestones` and calls `StaminaMaxSync.sync(player)` whenever it changed. When a new milestone is earned (`now > old`) and `AQTSolCarrotMilestones` already exists, `onFoodFinished` immediately fills the unlocked socket (`FeathersHelper.increaseFeathers(player, min(now * 2, 20) - min(old * 2, 20))`) so the newly unlocked feather starts full instead of empty.
+- **Milestone sockets (`SolCarrotHelper`, `StaminaModule`):** `MaxFeathersEvent` adds `+min(milestones * 2, 20)` half-feathers capped at room. `SolCarrotHelper.feathersGained` / `maxFeathers` (`MAX_FEATHERS = 10`) expose the same cap as whole feathers (`x/10`). Because Elenai only evaluates `MaxFeathersEvent` on demand, `StaminaModule.onFoodFinished` (`LivingEntityUseItemEvent.Finish`, `EventPriority.LOW`, after AppleCore `FoodEvent.FoodEaten` inside `ItemFood.onItemUseFinish`) compares `SolCarrotHelper.milestonesAchieved(player)` against entity data `AQTSolCarrotMilestones` and calls `StaminaMaxSync.sync(player)` whenever it changed. When a new milestone is earned (`now > old`) and `AQTSolCarrotMilestones` already exists, `onFoodFinished` immediately fills the unlocked socket (`FeathersHelper.increaseFeathers(player, min(now * 2, 20) - min(old * 2, 20))`) so the newly unlocked feather starts full instead of empty.
 - **Fallback & login seeding:** On login and respawn, `StaminaModule` seeds `AQTSolCarrotMilestones` if readable (syncing only if a previously stored count changed). If SolCarrot's capability is temporarily unreadable, `SolCarrotHelper.milestonesAchieved` returns `SolCarrotHelper.UNREADABLE` (`-1`, logged once) rather than `0`, so `onMaxFeathers` retains `AQTSolCarrotMilestones` instead of stripping earned sockets (while a genuine `0` reduces max feathers).
 - **Food Book cleanliness (`mixins.aqtweaks.solcarrot.json`, late client mixin gated on `solcarrot`):**
   - `MixinGuiFoodBook`: strips `ConfigInfoPage` at RETURN of `initPages` so foods are not partitioned by nutrition level and the book flows directly from stats into the food lists.
   - `MixinFoodItemStacks`: filters JEI-blacklisted items from `FoodItemStacks.getAllFoods()` at RETURN via `mezz.jei.Internal.getHelpers().getIngredientBlacklist()`, hiding disabled pack items from the Food Book.
+  - `MixinStatListPage` + `AccessorPage`: at RETURN of `StatListPage.<init>`, reads `Page.mainStack` via `AccessorPage`, replaces SolCarrot's red heart (`GuiFoodBook.heartImage`) and `0/0` count (when `heartsPerMilestone` is 0) with Elenai's `9x9` blue full feather (`HudTextures.getIcons()`, UV `(34, 0, 9, 9)`) and `SolCarrotHelper.feathersGained` / `maxFeathers` (`x/10`), then calls `mainStack.updateFrames()` to keep the row centered.
   - Pack `config/solcarrot.cfg`: `I:"Minimum Food Value"=0` lets 0-hunger drinks and teas count toward food diversity milestones.
 
 ## Files
@@ -154,7 +156,8 @@ Elenai stores no maximum: `Utils.getMaxDodges(player)` posts a `MaxFeathersEvent
 | `ArcanaQuestTweaksConfig.StaminaModuleConfig` | All knobs → `aqtweaks_stamina.cfg`. `DssSkillCosts.invalidate()` on any `aqtweaks` cfg change |
 | `stamina/StaminaModule.java` | Server spend/gate; SolCarrot milestone sync and immediate fill; starter & Reskillable stamina perk hooks |
 | `stamina/StaminaMaxSync.java` | Safe mid-game max-feathers clamp + `PacketTemperatureMax` sync (`never` calls `syncMaxFeathers`) |
-| `stamina/SolCarrotHelper.java` | Guarded SolCarrot milestone reader (`UNREADABLE = -1` fallback) |
+| `stamina/SolCarrotHelper.java` | Guarded SolCarrot milestone and whole-feather count helper (`UNREADABLE = -1`, `MAX_FEATHERS = 10`) |
+| `stamina/WorkstationBilling.java` | Server `RightClickBlock` (HIGH, via `StaminaModule`): hand crank and Tinker Hammer on the Dawnstone Anvil, billed with `MiningHold` sessions (one each), denied at empty stamina, marks the player Active (`StaminaRegenPace.markWorkstation`). Blocks and hammer matched by registry name, no mod import; skips creative, spectator, fake players and sneaking clicks with an item |
 | `stamina/MiningHold.java`, `stamina/MiningBilling.java` | Dig-session state machine and hold billing on `LeftClickBlock` + server dig ticks |
 | `stamina/StaminaPerks.java` | Perk spend reductions + Adrenaline |
 | `reskillable/ForagerBlocks.java`, `reskillable/StarterClassPerks.java`, `reskillable/StarterPerkMath.java` | Plant classification (`Forager`) and starter class perks (`Riposte`, `Steady Draw`, `Fleetfoot`, `Vein Rhythm`) |
@@ -169,6 +172,7 @@ Elenai stores no maximum: `Utils.getMaxDodges(player)` posts a `MaxFeathersEvent
 | `mixin/elenaidodge/MixinTooltipEventListener.java` | Client replace of `getWeight`. Local split of `weightValues`; static list unused |
 | `mixin/solcarrot/MixinGuiFoodBook.java` | Remove `ConfigInfoPage` nutrition partition from food book. `mixins.aqtweaks.solcarrot.json` |
 | `mixin/solcarrot/MixinFoodItemStacks.java` | Filter JEI-blacklisted items from `getAllFoods()`. `mixins.aqtweaks.solcarrot.json` |
+| `mixin/solcarrot/MixinStatListPage.java`, `mixin/solcarrot/AccessorPage.java` | Client replace of Overview heart icon and `0/0` count with Elenai blue feather and `x/10`. `mixins.aqtweaks.solcarrot.json` |
 | `stamina/GrappleClientInput.java` | Climb / descend / swing / motor / grounded from Grapple keys + controller |
 | `stamina/PacketSyncClimbingInput` | Channel **0** — climb jump held |
 | `stamina/PacketLedgeClimb` | Channel **1** — mantle request (empty payload) |
@@ -210,6 +214,8 @@ Tune in cfg unless noted. Interval `20` = once per second.
 | Climb slide down | | 0 | — | attached |
 | Ledge mantle | `enableLedgeClimb` | 2 grab, +1 at 15/23/31 | while airborne | Empty extra: drop. Lip = collision-list maxY (fences 1.5) |
 | Shield hold | `enableShieldCost` | 1 | 20 after first tick | Lower shield |
+| Hand crank (`rustichromia:crank`) | `Enable Hand Crank Cost` | `Hand Crank Cost` 1 | session start, then every `Hand Crank Interval Ticks` (10) | Click denied: the crank does not turn |
+| Dawnstone anvil hammer (`embers:tinker_hammer` on `embers:dawnstone_anvil`) | `Enable Dawnstone Anvil Cost` | `Dawnstone Anvil Hit Cost` 1 | session start, then every `Dawnstone Anvil Interval Ticks` (10) | Click denied: no hit; item in and out is free |
 | Mine (real block, hardness above 0) | `enableMiningCost` | `Mine Hold Cost` 1 | at the start of a dig session and every `Mine Hold Interval Ticks` (15); Mining / Gathering Efficiency 20 | Drain remaining usable; **block still breaks** |
 | Mine plant (hardness exactly 0) | | `Plant Break Cost` 1 | per break, flat | Same; **Forager** makes plants free |
 | Mining Fatigue III | | — | while **usable** stamina (feathers above the armor weight floor plus absorption) ≤ **3** | Duration **40**, amp 2, ambient; re-apply when remaining ≤ **20** |
@@ -439,6 +445,9 @@ All live unless noted. Nested Forge categories.
 | Enable Shield Stamina Cost | true | |
 | Shield interval / cost | 20 / 1 | |
 | Enable Mining Stamina Cost | true | Hold billing + plant cost + fatigue |
+| Enable Hand Crank Cost / Hand Crank Cost / Hand Crank Interval Ticks | true / 1 / 10 | Category `Workstations`: hand crank billing |
+| Enable Dawnstone Anvil Cost / Dawnstone Anvil Hit Cost / Dawnstone Anvil Interval Ticks | true / 1 / 10 | Category `Workstations`: Tinker Hammer on the Dawnstone Anvil |
+| Workstation Session Gap Ticks / Workstations Count As Active | 10 / true | Category `Workstations`: a pause longer than the gap starts a new paid session; billed clicks put the player in the Active regen pace |
 | Mine Hold Interval Ticks / Mine Hold Cost / Mine Session Gap Ticks | 10 / 1 / 10 | Real-block billing: one payment of the cost at the start of each interval; a quiet gap longer than the third starts a new session |
 | Plant Break Cost | 1 | Flat cost of a hardness 0 block; Forager makes it 0 |
 | Forager Free Blocks | (empty) | Extra plant registry names (wildcards) for Forager |

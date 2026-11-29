@@ -168,8 +168,9 @@ public final class SpawnTraceHandler {
             if (watched || differs) {
                 BlockPos pos = event.getEntity().getPosition();
                 SpawnTrace.line("join   " + id + " " + where(event.getWorld(), pos) + " context=" + context
-                        + " -> " + (event.isCanceled() ? "CANCELLED" : "joined") + (differs ? "  ** TABLE DIFFERS **" : "")
-                        + " | " + counts(event.getWorld(), event.getEntity()) + " | table " + describe(decision));
+                        + " -> " + (event.isCanceled() ? "CANCELLED" + (event.getEntity().getEntityData().getBoolean(SpawnRuleDecider.DENIED_TAG)
+                                ? " by the rules decider" : " by something else") : "joined") + (differs ? "  ** TABLE DIFFERS **" : "")
+                        + " | " + counts(event.getWorld(), event.getEntity()) + " | table (re-run after the join; the decision itself is the decide line) " + describe(decision));
             }
         } catch (RuntimeException failure) {
             SpawnTrace.line("join   " + id + " trace failed: " + failure);

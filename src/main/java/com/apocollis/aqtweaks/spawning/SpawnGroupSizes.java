@@ -60,9 +60,6 @@ public final class SpawnGroupSizes {
             return false;
         }
         var general = SpawningModuleConfig.general;
-        if (general.overworldOnly && world.provider.getDimension() != 0) {
-            return false;
-        }
         return !general.monsterOnly || living instanceof IMob;
     }
 

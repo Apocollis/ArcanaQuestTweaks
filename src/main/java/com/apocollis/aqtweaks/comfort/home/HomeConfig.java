@@ -4,6 +4,8 @@ package com.apocollis.aqtweaks.comfort.home;
 public final class HomeConfig {
 
     public static boolean enabled = true;
+    /** Report every home to Chunk Steward (API 7) as a stage 2 hotspot and stop its bed guessing. */
+    public static boolean registerChunkStewardHotspots = true;
     public static int maxCells = 4000;
     public static int fillCellsPerTick = 400;
     public static int recheckMinutes = 10;

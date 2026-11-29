@@ -26,6 +26,19 @@ public abstract class MixinInControlSpawnRules {
         }
     }
 
+    /**
+     * In Control's {@code onEntityJoinWorldLast} (HIGHEST) registers the joining mob in its count; its rules run later
+     * (LOWEST). Decide first, so a {@code maxcount} does not count the mob against itself, and skip the registration
+     * for a mob that is turned away.
+     */
+    @Inject(method = "onEntityJoinWorldLast", at = @At("HEAD"), cancellable = true)
+    private void aqtweaks$decideBeforeCounting(EntityJoinWorldEvent event, CallbackInfo ci) {
+        SpawnRuleDecider.decideJoin(event);
+        if (event.isCanceled()) {
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "onEntitySpawnEvent", at = @At("HEAD"), cancellable = true)
     private void aqtweaks$skipSpawnCheckRules(LivingSpawnEvent.CheckSpawn event, CallbackInfo ci) {
         if (SpawnRuleDecider.deciding()) {
