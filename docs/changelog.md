@@ -2,6 +2,26 @@
 
 Stay on version **1.10** until a plan bumps `ArcanaQuestTweaks.VERSION`.
 
+## 2026-11-30 — Crimson Praetor borrows Battlemage abilities
+
+New `thaumcraft/praetor` package and `aqtweaks_praetor.cfg`: the Crimson Praetor (`thaumcraft:cultistleader`) gets the Battlemage blink (strike, escape, reposition), Heal Self (no aura), a faked runic shield (20), two alternating ranged foci (Flux Bolt, Frost) at 8 to 24 blocks that replace its stock orb, and extra drops (four armor pieces at 75% with Broken, worn or plain condition, primordial grain, void seed, with Looting; two of its four equipped foci and one runic bauble, no Looting). Attached by a join event, so its id, body, spawns and rules are unchanged. `BattlemageBlink` now takes a `BlinkHost` interface (mages and the Praetor). Tests: `PraetorPlannerTest`, `PraetorDropRollerTest`. Docs: [cultist-battlemage.md](cultist-battlemage.md#crimson-praetor-thaumcraftcultistleader-thaumcraftpraetor).
+
+## 2026-11-30 — Crimson Praetor hazard escape
+
+A Praetor in lava, fire, on magma or cactus, or with its head under a liquid now teleports to the nearest safe spot at once (any target or none, no blink cooldown). Keys `Praetor Hazard Escape` and `Praetor Hazard Escape Radius`. See [cultist-battlemage.md](cultist-battlemage.md).
+
+## 2026-11-30 — Doubled spawner particles: client diagnostic
+
+The two-packet resend did not stop the doubled spawner particles in fresh Roguelike dungeons, so the cause is not (only) a full-chunk resend. New client command `/aqtiles [x y z]` counts the tile entities the client holds at a block (world list, tickable list, chunk map, identity hashes). New client flag `Chunk Resend Trace` (`aqtweaks_client.cfg`, category `chunk trace`, default false) logs `[aqtweaks chunk trace]` with a stack trace when a chunk is loaded over an existing one. See [rtg.md](rtg.md) (light-fix resend).
+
+## 2026-11-30 — Fix doubled spawner particles in fresh dungeons
+
+`RtgLightFixQueue.finishColumnRepair` now resends a repaired chunk as two non-full `SPacketChunkData` packets (sections 0-14 and 15) instead of one full-chunk packet. The 1.12.2 client built a second chunk for a full packet without unloading the old one, so tile entities (spawners) in chunks generated this session ticked twice, and a broken block left an orphan. Sky light still reaches the client. Test: `ChunkResendFiltersTest`. Docs: [rtg.md](rtg.md).
+
+## 2026-11-29 — Player spawn no longer starts in water
+
+New `MixinWorldProviderDrySpawn` (early json) on `WorldProvider.getRandomizedSpawnPoint`: a wet spawn (new world or respawn without a bed) moves to the nearest dry ground within `Dry World Spawn Radius` (Spawning config, default 64, 0 = off), loaded chunks only. Cause: vanilla counts water as ground when it randomises the spawn, and GeographiCraft only checks the biome name. No change to GeographiCraft's config. Docs: [server.md](server.md#dry-world-spawn). Test: `DrySpawnSearchTest`.
+
 ## 2026-11-29 — Pack config: deeper spawn tuning
 
 DEVBOX config only (`incontrol/potentialspawn.json`, `arcanaquest/spawn_conditions.json`), no code change. New Y <= -30 potential-spawn rows for arachne, cobblestone golem and ignibus (Nether row removed); bone knight and flesh lich added below Y 0 in any biome; zoataur cave row Y 0 to 30; surface morock 20, zoataur 25. Depth rows answer `allow` so light is ignored in the depths, with a final catch-all for hostile mobs below -30. New deny rows keep natural depths and daytime hostile spawns out of player homes (`structure:Home`, spawn phase only).

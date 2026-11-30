@@ -66,7 +66,13 @@ import java.util.UUID;
  * {@link #writeVariantNbt}, {@link #readVariantNbt}, {@link #variantStep}, {@link #variantPreCast},
  * {@link #handlesCasting} and {@link #variantCast}.
  */
-public class EntityCultistBattlemage extends EntityCultist implements IStunResistant {
+public class EntityCultistBattlemage extends EntityCultist implements IStunResistant, BlinkHost {
+
+    @Override
+    public net.minecraft.entity.EntityLiving blinkEntity() {
+        return this;
+    }
+
 
     private static final UUID MELEE_SCALE_ID = UUID.fromString("5c2f7b0e-8a31-4c64-9d57-0b7a3e1f6a42");
     private static final Logger LOG = LogManager.getLogger("AQTweaks-Battlemage");

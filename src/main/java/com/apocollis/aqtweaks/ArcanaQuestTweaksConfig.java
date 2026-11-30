@@ -861,6 +861,16 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("Thaumcraft runic shield rune overlay diagnostics.")
         public static final RunicHud runicHud = new RunicHud();
 
+        @Config.Name("Chunk Trace")
+        @Config.Comment("Diagnostic for doubled tile entities (doubled spawner particles). /aqtiles always works.")
+        public static final ChunkTrace chunkTrace = new ChunkTrace();
+
+        public static class ChunkTrace {
+            @Config.Name("Chunk Resend Trace")
+            @Config.Comment("Logs [aqtweaks chunk trace] with a stack trace whenever the client loads a chunk over one it already holds. Diagnostic only.")
+            public boolean enabled = false;
+        }
+
         public static class RunicHud {
             @Config.Name("Runic HUD Debug")
             @Config.Comment("Logs the client runic cap, per-slot charge and overlay state once every 5 seconds ([aqtweaks runic HUD]). Diagnostic only.")
@@ -3180,6 +3190,11 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("Ticks to wait after a failed cage spawn attempt. Does not change successful spawn delay (vanilla 200-800). 1 is the minimum to avoid every-tick retry.")
         @Config.RangeInt(min = 1, max = 200)
         public int cageFailRecheckDelay = 20;
+
+        @Config.Name("Dry World Spawn Radius")
+        @Config.Comment("When vanilla's randomised player spawn (new world, respawn without a bed) lands in or on water, move it to the nearest dry ground within this many blocks. Loaded chunks only; if none is found the vanilla point is kept. 0 turns it off. Surface dimensions only.")
+        @Config.RangeInt(min = 0, max = 256)
+        public int dryWorldSpawnRadius = 64;
     }
 
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_reskillable", category = "")
@@ -5102,6 +5117,168 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Subtitle Style")
         @Config.Comment("ICON (a symbol before the tier name) or CLEAN (text only). [default: ICON]")
         public String subtitleStyle = "ICON";
+    }
+
+    @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_praetor")
+    public static class PraetorConfig {
+        @Config.Name("Enable Praetor Abilities")
+        @Config.Comment("The Crimson Praetor (thaumcraft:cultistleader) borrows Battlemage abilities: blink, self heal, two alternating ranged foci, a faked runic shield and extra drops. Needs Thaumcraft. False leaves the stock Praetor.")
+        public static boolean enabled = true;
+
+        @Config.Name("Praetor Ranged Foci")
+        @Config.Comment("Battlemage library focus ids cast alternately in the cast band (cultist_battlemages.json). If none resolves the stock orb attack is kept.")
+        public static String[] rangedFoci = new String[] {"flux_bolt", "frost"};
+
+        @Config.Name("Praetor Cast Gap")
+        @Config.Comment("Ticks between two ranged casts.")
+        @Config.RangeInt(min = 5, max = 400)
+        public static int castGapTicks = 60;
+
+        @Config.Name("Praetor Cast Power")
+        @Config.Comment("Multiplies the power of the ranged foci (the Battlemage Focus Damage Scale also applies).")
+        @Config.RangeDouble(min = 0.1D, max = 10.0D)
+        public static double castPower = 1.0D;
+
+        @Config.Name("Praetor Cast Min Range")
+        @Config.Comment("Offensive bolts are cast only at players between this and Cast Max Range. Closer than this it walks in or blinks in for melee.")
+        @Config.RangeDouble(min = 2.0D, max = 40.0D)
+        public static double castMinRange = 8.0D;
+
+        @Config.Name("Praetor Cast Max Range")
+        @Config.Comment("Farther than this it uses a reposition blink back into the cast band.")
+        @Config.RangeDouble(min = 4.0D, max = 64.0D)
+        public static double castMaxRange = 24.0D;
+
+        @Config.Name("Praetor Strike Blink Chance")
+        @Config.Comment("Chance per 5 tick check, while the target is between melee reach and Cast Min Range and Blink is ready, to blink next to it instead of walking.")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double strikeBlinkChance = 0.35D;
+
+        @Config.Name("Praetor Blink Cooldown")
+        @Config.Comment("Ticks between two blinks.")
+        @Config.RangeInt(min = 20, max = 1200)
+        public static int blinkCooldownTicks = 100;
+
+        @Config.Name("Praetor Reposition Interval")
+        @Config.Comment("Minimum ticks since the last blink before a reposition blink (target beyond Cast Max Range).")
+        @Config.RangeInt(min = 20, max = 2400)
+        public static int repositionIntervalTicks = 200;
+
+        @Config.Name("Praetor Escape Health")
+        @Config.Comment("At or below this health fraction, with the shield down and a target closer than Cast Min Range, it blinks away.")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double escapeHealthFraction = 0.30D;
+
+        @Config.Name("Praetor Heal Health")
+        @Config.Comment("At or below this health fraction it casts Heal Self (one heal charge each).")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double healHealthFraction = 0.65D;
+
+        @Config.Name("Praetor Heal Charges")
+        @Config.RangeInt(min = 0, max = 20)
+        public static int healCharges = 4;
+
+        @Config.Name("Praetor Heal Regen Ticks")
+        @Config.Comment("Ticks for one heal charge to come back.")
+        @Config.RangeInt(min = 10, max = 2400)
+        public static int healRegenTicks = 100;
+
+        @Config.Name("Praetor Shield Enabled")
+        public static boolean shieldEnabled = true;
+
+        @Config.Name("Praetor Shield Max")
+        @Config.Comment("Faked runic shield (vanilla absorption), full at spawn, recharging like the Battlemage shield. 0 turns it off.")
+        @Config.RangeDouble(min = 0.0D, max = 500.0D)
+        public static double shieldMax = 20.0D;
+
+        @Config.Name("Praetor Drops Enabled")
+        @Config.Comment("Extra drops on a player kill: armor pieces, primordial grain, void seed. The stock rare loot bag is unchanged.")
+        public static boolean dropsEnabled = true;
+
+        @Config.Name("Praetor Armor Piece Chance")
+        @Config.Comment("Chance for each of the four armor pieces (helm, chest, legs, Crimson Boots) to drop.")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double pieceChance = 0.75D;
+
+        @Config.Name("Praetor Looting Piece Bonus")
+        @Config.Comment("Added to Armor Piece Chance per Looting level (capped at 1).")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double lootingPieceBonus = 0.05D;
+
+        @Config.Name("Praetor Broken Share")
+        @Config.Comment("Share of dropped pieces that are Broken (dark gray quality, Broken Remaining Points durability left).")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double brokenShare = 0.50D;
+
+        @Config.Name("Praetor Worn Share")
+        @Config.Comment("Share that carry the gray wear quality at Worn Min to Worn Max percent durability. The rest drop plain at Plain Percent.")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double wornShare = 0.25D;
+
+        @Config.Name("Praetor Broken Remaining Points")
+        @Config.RangeInt(min = 1, max = 5000)
+        public static int brokenRemainingPoints = 10;
+
+        @Config.Name("Praetor Worn Min Percent")
+        @Config.RangeInt(min = 1, max = 100)
+        public static int wornMinPercent = 11;
+
+        @Config.Name("Praetor Worn Max Percent")
+        @Config.RangeInt(min = 1, max = 100)
+        public static int wornMaxPercent = 25;
+
+        @Config.Name("Praetor Plain Percent")
+        @Config.RangeInt(min = 1, max = 100)
+        public static int plainPercent = 50;
+
+        @Config.Name("Praetor Void Seed Min")
+        @Config.RangeInt(min = 0, max = 64)
+        public static int voidSeedMin = 2;
+
+        @Config.Name("Praetor Void Seed Max")
+        @Config.RangeInt(min = 0, max = 64)
+        public static int voidSeedMax = 4;
+
+        @Config.Name("Praetor Looting Seed Max Bonus")
+        @Config.Comment("Added to Void Seed Max per Looting level.")
+        @Config.RangeInt(min = 0, max = 16)
+        public static int lootingSeedMaxBonus = 1;
+
+        @Config.Name("Praetor Hazard Escape")
+        @Config.Comment("In lava, fire, on magma or cactus, or with its head under a liquid, the Praetor teleports to the nearest safe standing spot at once (any target or none). Ignores and does not start the blink cooldown.")
+        public static boolean hazardEscape = true;
+
+        @Config.Name("Praetor Hazard Escape Radius")
+        @Config.Comment("How far, in blocks, the hazard escape searches for a safe spot (up to 16).")
+        @Config.RangeDouble(min = 2.0D, max = 16.0D)
+        public static double hazardEscapeRadius = 12.0D;
+
+        @Config.Name("Praetor Drop Foci")
+        @Config.Comment("The Praetor's equipped foci (library ids); Praetor Foci Dropped of them drop at random, no Looting. Foci not in the library are skipped.")
+        public static String[] dropFoci = new String[] {"blink", "frost", "heal_self", "flux_bolt"};
+
+        @Config.Name("Praetor Foci Dropped")
+        @Config.RangeInt(min = 0, max = 8)
+        public static int fociDropped = 2;
+
+        @Config.Name("Praetor Bauble Drop Chance")
+        @Config.Comment("Chance for one runic shielding bauble from the Battlemage bauble list. No Looting.")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double baubleDropChance = 1.0D;
+
+        @Config.Name("Praetor Bauble List Tier")
+        @Config.Comment("Which Battlemage tier's baubleDrops list to use: 1 (ring, amulet) or 2 (ring, amulet, girdle).")
+        @Config.RangeInt(min = 1, max = 2)
+        public static int baubleListTier = 2;
+
+        @Config.Name("Praetor Primordial Grain Count")
+        @Config.RangeInt(min = 0, max = 16)
+        public static int grainCount = 1;
+
+        @Config.Name("Praetor Looting Grain Chance")
+        @Config.Comment("Chance per Looting level of one extra primordial grain.")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double lootingGrainChance = 0.10D;
     }
 
     @Mod.EventBusSubscriber(modid = ArcanaQuestTweaks.MODID)

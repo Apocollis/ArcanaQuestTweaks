@@ -170,7 +170,7 @@ Related but separate: `MixinChunkGeneratorRTG.java` fills Deepslate below Y=0 fo
 
 `[AQ-PERF]` (when stage timers are on): `rtg.lightFix.latency.t0` / `.t1` / `.t2` print the wait in ticks in the millisecond field (1 tick recorded as 1 ms). `rtg.lightFix.pending.t0` / `.t1` / `.t2` print the queue size the same way. `rtg.lightFix.budget` is milliseconds spent, with `granted=` the visible-tier cap. `.run` detail is `t0`, `t1`, or `t2`.
 
-When `RTG Light Hack Fix` is on and a fix entry repaired at least one column, that chunk's data is sent once to players who already have the chunk. The direct repair writes sky light on the server and sends no block-change packet, so without this send the client keeps the light from when the chunk first arrived. Wool mode already notifies the client and does not send the extra packet. `/aqlight fix direct` does not send it either. One packet per repaired chunk, shared by RTG and Atum because both use this repair.
+When `RTG Light Hack Fix` is on and a fix entry repaired at least one column, that chunk's data is sent once to players who already have the chunk, as **two non-full `SPacketChunkData` packets** (section filters `0x7FFF` and `0x8000`). A full-chunk packet (filter 65535) must not be used: the 1.12.2 client builds a second `Chunk` without unloading the first, so every tile entity (spawners, chests) exists twice and a broken block leaves an orphan ticking (doubled spawner particles in fresh Roguelike dungeons). The direct repair writes sky light on the server and sends no block-change packet, so without this send the client keeps the light from when the chunk first arrived. Wool mode already notifies the client and does not send the extra packet. `/aqlight fix direct` does not send it either. One packet per repaired chunk, shared by RTG and Atum because both use this repair.
 
 ## Current flatten algorithm
 
@@ -327,7 +327,7 @@ Teleport is **on the generated ground** at that column (`world.getHeight`, skip 
 | RTG Light Fix Max Age Ticks | 6000 | yes | Flush a queued chunk after this age |
 | Non-RTG Light Fix Enable | true | yes | Run RTG's own column light fix, through the same paced queue and with the same repair, on chunks in the dimensions below that RTG does not generate |
 | Non-RTG Light Fix Dimensions | `17` | yes | Dimension ids that get the fix (default Atum). RTG-generated dimensions are skipped automatically |
-| RTG Light Hack Fix | `true` | yes | True (default): repair a failing column with `World.checkLightFor(SKY, pos)` instead of wool, then send that chunk once to players who already have it. False: RTG's wool place-and-remove, which already notifies the client |
+| RTG Light Hack Fix | `true` | yes | True (default): repair a failing column with `World.checkLightFor(SKY, pos)` instead of wool, then send that chunk once, as two non-full packets, to players who already have it. False: RTG's wool place-and-remove, which already notifies the client |
 | RTG Light Fix Adaptive Slice | true | yes | View-ordered drain sized from tick headroom. Off restores distance order and the fixed slices |
 | RTG Light Fix Reserve Ms | 4 | yes | Headroom left unused by the adaptive drain |
 | RTG Light Fix View Cone Degrees | 140 | yes | Total width of the forward cone for the visible tier |
@@ -679,3 +679,7 @@ Exact `@Config.Name` strings and code defaults, so the doc and the cfg cannot dr
 | Key | Default | Section | Note |
 | --- | --- | --- | --- |
 | Enable Cambion River Walk In | `true` | Surface | If a Bewitchment Cambion house attempts to generate over a river or water, walk it inland and retest outline up to two times before placing as is. |
+
+## Doubled tile entity diagnostic (client)
+
+Fresh Roguelike dungeons showed doubled spawner particles even after the light-fix resend became two non-full packets. To tell a client-side duplicate tile entity from a chunk replaced without unloading: run `/aqtiles` while looking at a spawner (or `/aqtiles x y z`); it prints the count in `loadedTileEntityList`, in the tickable list, the chunk-map entry and identity hashes. With `Chunk Resend Trace=true` (`aqtweaks_client.cfg`, category `chunk trace`, default false) the client logs `[aqtweaks chunk trace]` and a stack trace whenever a chunk is loaded over an existing one. Code: `client/ClientChunkTrace`. Diagnostic only.

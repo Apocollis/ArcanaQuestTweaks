@@ -51,6 +51,7 @@ public class ClientProxy extends CommonProxy {
     public void init(FMLInitializationEvent event) {
         super.init(event);
         MinecraftForge.EVENT_BUS.register(new StaminaModuleClient());
+        com.apocollis.aqtweaks.client.ClientChunkTrace.register();
         if (net.minecraftforge.fml.common.Loader.isModLoaded("dynamicswordskills")) {
             DssSkillsGuiClient.register();
         }

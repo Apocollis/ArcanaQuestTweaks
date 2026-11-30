@@ -26,6 +26,12 @@ The name only feeds the log string. It is not compared, looked up or branched on
 
 `mixins.aqtweaks.geographicraft.json` (`required: false`, `defaultRequire: 1`, common array). `AQTweaksLateMixinLoader.shouldMixinConfigQueue` queues it only when `Loader.isModLoaded("geographicraft")`. GeographiCraft is not compile-hard and not in `libs/`.
 
+## Dry world spawn
+
+Vanilla `WorldProvider.getRandomizedSpawnPoint` (new player, respawn without a bed) offsets the world spawn by the spawn radius and takes `getTopSolidOrLiquidBlock`, so water counts as ground and a shore or pond spawn lands the player in the water. GeographiCraft's `salvageSpawn` only checks the biome name of the world-spawn column, not water, so it does not catch this.
+
+`mixin/MixinWorldProviderDrySpawn` (`mixins.aqtweaks.early.json`, `@Inject` RETURN, cancellable) calls `spawning/DrySpawnHooks.adjust`. If the result is in or on a liquid in a surface (sky-light, non-Nether) dimension, `DrySpawnSearch.nearest` (pure, unit tested) searches expanding square rings, up to `Dry World Spawn Radius` (Spawning config, default 64, 0 = off), for the nearest column whose top block is solid, not liquid, leaves, cactus or fire with two clear cells above. Loaded chunks only (never loads one); if none is found the vanilla point is kept. Both outcomes log one `AQTweaks-Spawn` line. Tests: `DrySpawnSearchTest`.
+
 ## MDECore `/mde tpx` cross-dimension teleport
 
 ### How the parent works
@@ -52,6 +58,7 @@ Furthermore, `sendPlayerToSpawnInCurrentWorld` moves the player to the dimension
 | `mixins.aqtweaks.geographicraft.json` | Optional late json |
 | `mixin/mdecore/MixinTeleportHelper.java` | Replace manual transfer with `changeDimension` and cancel Nether spawn move |
 | `mixins.aqtweaks.mdecore.json` | Optional late json |
+| `mixin/MixinWorldProviderDrySpawn.java`, `spawning/DrySpawnHooks.java`, `spawning/DrySpawnSearch.java` | Dry world spawn (early json) |
 | `AQTweaksLateMixinLoader.java` | Lists the json; `shouldMixinConfigQueue` gates it on `mdecore` (and `geographicraft`, `atum`, `dsurround`) |
 | `zone/rong/mixinbooter/ILateMixinLoader.java` | Compile stub; declares the `shouldMixinConfigQueue(String)` default so the override compiles |
 

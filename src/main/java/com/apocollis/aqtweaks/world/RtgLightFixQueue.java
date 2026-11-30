@@ -134,7 +134,8 @@ public final class RtgLightFixQueue {
     /**
      * After that entry returns: if it repaired at least one column in direct mode, send the chunk once to players
      * who already have it. Players who have not received the chunk yet get the repaired light in the first packet.
-     * The full-chunk packet is what a relog sends; a block-change packet does not carry sky light.
+     * Two non-full chunk packets (sections 0-14 and 15) carry the sky light; a block-change packet does not, and a full
+     * chunk would make the client build a second chunk whose tile entities duplicate the old ones.
      */
     public static void finishColumnRepair(World world, ChunkPos pos) {
         ArrayDeque<Integer> stack = REPAIRED.get();
@@ -146,7 +147,12 @@ public final class RtgLightFixQueue {
         if (chunk == null) return;
         PlayerChunkMapEntry entry = ((WorldServer) world).getPlayerChunkMap().getEntry(pos.x, pos.z);
         if (entry == null) return;
-        entry.sendPacket(new SPacketChunkData(chunk, 65535));
+        // Never a full chunk (filter 65535): the client would build a second Chunk without unloading the first and every
+        // tile entity (spawners) would tick twice. Non-full packets still carry block data, sky light and tile tags and the
+        // client updates what it already has.
+        for (int filter : ChunkResendFilters.lightResend()) {
+            entry.sendPacket(new SPacketChunkData(chunk, filter));
+        }
     }
 
     /** True when the chunk is waiting in this queue (used by {@code /aqlight}). */

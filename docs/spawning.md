@@ -131,6 +131,7 @@ Tweaks replaces In Control's `spawn.json` with three rule files under the pack d
 | Spawn Parties File | `arcanaquest/mob_spawnparties.json` | reload on Tweaks cfg change |
 | Hostile Mob Cap | 200 | yes |
 | Cage Fail Recheck Delay | 20 | yes |
+| Dry World Spawn Radius | 64 | yes (0 = off; moves a wet vanilla player spawn to the nearest dry ground, see [server.md](server.md#dry-world-spawn)) |
 
 JSON layer / parties / structure files: edit needs **restart** (or a Tweaks cfg save to trigger reload). Override map rebuilds on Tweaks cfg change. Master off → vanilla 70 cap, no filter, no fill, no parties, no cage fail delay.
 

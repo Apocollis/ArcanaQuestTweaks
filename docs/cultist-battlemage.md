@@ -167,6 +167,8 @@ Every mixin acts only on a non-player caster or a Battlemage owner; player casts
 
 ## Verify (in game)
 
+Crimson Praetor checks are in "Crimson Praetor" below.
+
 1. `/summon aqtweaks:cultist_battlemage`: a Crimson Cultist body with a blade in the main hand and the caster in the off hand, no log errors from `AQTweaks-Battlemage` (`[battlemage library] N foci ready, 2 tiers, 2 variants`).
 2. It engages a player, holds 8 to 14 blocks, strafes, and its gauntlet orb changes colour as it switches foci (Frost, Flux Bolt, Entropic Cloud beyond 14 blocks).
 3. A Flux Bolt reaches a player 16 blocks away; Tier 2 Prismatic Bolt and Enervate split-target bolts apply their effects.
@@ -381,3 +383,55 @@ Global settings live in `aqtweaks_battlemage.cfg` (see "Config" above): the swit
 * **Blink and rift:** `BattlemageBlink`, `BlinkPicker`, `BattlemageRift`, `RiftPicker`, `ReachabilityRule`, `ReachabilityProbe`, `UnstickSearch`.
 * **Escorts and the Swarm Mage:** `EscortSpawner`, `EscortRelease`, `EscortReleasedData`, `EntityEscortPortal`, `AllyHealPlanner`.
 * **Drops and gear:** `BattlemageDrops`, `BattlemageDropEvents`, `DropRules`, `GearAttributes`.
+
+## Crimson Praetor (`thaumcraft:cultistleader`, `thaumcraft/praetor`)
+
+Built 2026-11-30, not verified in game. Plan: `.plans/20261130-1100-crimson-praetor-battlemage-abilities.md`. The stock Thaumcraft boss (150 health, 5 damage, melee plus an orb that `AILongRangeAttack` only fires from 16 to 24 blocks) keeps its id, body, spawns, rules and its stock rare loot bag. A Forge `EntityJoinWorldEvent` handler (`PraetorEvents`, recognised by registry id, Thaumcraft code isolated in `PraetorRouter`) attaches the following once per instance (no mixin, nothing saved). It is a tankier, much less caster-focused alternative to the Battlemages. All numbers: `config/arcanaquesttweaks/aqtweaks_praetor.cfg` (`PraetorConfig`); `Enable Praetor Abilities` false leaves the stock Praetor.
+
+* **Brain (`AIPraetorCombat`, mutex 0, a check every 5 ticks, `PraetorPlanner` pure).** It owns no movement: the stock melee task keeps walking and hitting. Per check, one move plus an independent shot:
+  1. **Heal Self** at or below 65% health, from 4 charges, one back per 100 ticks (`HealBudget`, library focus `heal_self`). No Healing Aura.
+  2. **Escape blink** at or below 30% health, shield down, a target closer than the cast band (`blinkAway`).
+  3. **Strike blink** (35% per check) when blink is ready, the target is in sight and between melee reach (3.5) and the cast minimum (8): blinks to 1.2 to 2 blocks from it and the stock melee does the rest.
+  4. **Reposition blink** when the target is beyond the cast maximum (24) and 200 ticks have passed since the last blink: to a ring 10 to 20 blocks out.
+  5. **Shot** at a player 8 to 24 blocks away with line of sight, every 60 ticks, alternating **Flux Bolt** then **Frost** (`Praetor Ranged Foci`, library focus ids, each on its own natural cooldown, power x1.0). It fires even while meleeing: if the melee target is closer than 8 it picks the nearest other player in the band. Flux Bolt's bolt reaches about 16 blocks (library range); Frost, a projectile, covers the rest.
+  The stock orb task is removed only when a configured focus resolves; if none does the stock orb stays and one warning is logged. A Stun stops every action.
+* **Blink** is the Battlemage blink: `BattlemageBlink` and `BlinkPicker` now take a small `BlinkHost` (entity, shared cooldown, `noteBlink`) that the mages and the Praetor both implement. Cooldown `Praetor Blink Cooldown` (100 ticks).
+* **Faked runic shield** (`PraetorShield`, `ShieldModel`): vanilla absorption, `Praetor Shield Max` 20, full at the first attach (a reloaded Praetor keeps its saved value), +1 per 40 ticks, 40 ticks of wait after it reaches 0, only damage lowers it, rune burst and charge sound on a hit while it is up. No stagger (a bruiser keeps swinging). The Battlemage shield class is unchanged; the Praetor has its own small copy because the original is typed to the mage entity.
+* **Hazard escape** (`PraetorHazard` pure, `PraetorRouter.hazardEscape`): every 5 ticks, with or without a target, a Praetor in lava or fire, in or on magma or cactus, or with its head under any liquid teleports to the nearest safe standing spot (`BattlemageBlink.unstick`, the stuck-in-a-wall search: floor, box fits, no liquid or hazard) within `Praetor Hazard Escape Radius`. It ignores and does not start the blink cooldown, Stun and health. Burning alone is not a trigger (a teleport does not put it out). Retries after 10 ticks if no spot is found and logs one warning per Praetor.
+* **Drops** (`PraetorDrops`, `PraetorDropRoller` pure), player kills only: four armor pieces (`thaumcraft:crimson_praetor_helm`, `_chest`, `_legs`, `thaumcraft:crimson_boots`) each at 75%, and per piece 50% Broken (`dark_gray`, 10 durability points left), 25% worn (`gray` wear quality plus the wear flag, 11 to 25% durability left) and 25% plain (no quality tag set by us, about 50% durability); one `thaumicwonders:primordial_grain`, 2 to 4 `thaumcraft:void_seed`, **two of its equipped foci** (`Praetor Drop Foci`: blink, frost, heal self, flux bolt; two distinct picked uniformly, cloned from the library like the mages' foci drops, no Looting) and **one runic bauble** from the Battlemage `baubleDrops` list (`Praetor Bauble List Tier`, default 2: ring 5, amulet 3, girdle 2; no Looting). **Looting:** +0.05 piece chance per level (cap 1), +1 to the void seed maximum per level, +10% per level for a second grain; the condition split does not change. Quality Tools may still roll a quality on a plain piece when it is picked up (it stamps untagged quality items); check in game.
+* **Files:** `PraetorEvents`, `PraetorRouter`, `AIPraetorCombat`, `PraetorPlanner`, `PraetorState`, `PraetorCasting`, `PraetorShield`, `PraetorDrops`, `PraetorDropRoller`; shared `battlemage/BlinkHost`. Tests: `PraetorPlannerTest`, `PraetorDropRollerTest`.
+* **Verify:** `/summon thaumcraft:cultistleader`: it blinks in from 4 to 8 blocks and meleeing; at 8 to 24 blocks it alternates a Flux bolt and a Frost bolt every 3 seconds, also while fighting another player; at 30% health with the shield down and a player close it blinks away; at 65% it heals (4 times, one per 5 seconds); hits show the rune burst and the 20 point shield refills; beyond 24 blocks it blinks into range. Kill it yourself: the rare loot bag, one primordial grain, 2 to 4 void seed and about three armor pieces (most Broken or worn); Looting III raises the counts. Summon each Battlemage variant to confirm the blink refactor changed nothing.
+
+### Praetor config keys (`aqtweaks_praetor.cfg`)
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| Enable Praetor Abilities | true | Master switch (the stock Praetor when false) |
+| Praetor Ranged Foci | `flux_bolt`, `frost` | Library focus ids cast in turn |
+| Praetor Cast Gap | 60 | Ticks between two shots |
+| Praetor Cast Power | 1.0 | Focus power multiplier |
+| Praetor Cast Min Range / Praetor Cast Max Range | 8 / 24 | Shot band; closer: walk or blink in, farther: reposition blink |
+| Praetor Strike Blink Chance | 0.35 | Per 5 tick check between melee reach and the cast minimum |
+| Praetor Blink Cooldown | 100 | Ticks between blinks |
+| Praetor Reposition Interval | 200 | Ticks since the last blink before a reposition blink |
+| Praetor Escape Health | 0.30 | Escape blink at or below this health fraction, shield down |
+| Praetor Heal Health | 0.65 | Heal Self at or below this health fraction |
+| Praetor Heal Charges / Praetor Heal Regen Ticks | 4 / 100 | Heal budget |
+| Praetor Shield Enabled / Praetor Shield Max | true / 20 | Faked runic shield |
+| Praetor Drops Enabled | true | Extra drops on a player kill |
+| Praetor Armor Piece Chance | 0.75 | Each of the four pieces |
+| Praetor Looting Piece Bonus | 0.05 | Added per Looting level, cap 1 |
+| Praetor Broken Share / Praetor Worn Share | 0.50 / 0.25 | Condition split; the rest drop plain |
+| Praetor Broken Remaining Points | 10 | Durability points left on a Broken piece |
+| Praetor Worn Min Percent / Praetor Worn Max Percent | 11 / 25 | Durability left on a worn (gray) piece |
+| Praetor Plain Percent | 50 | Durability left on a plain piece |
+| Praetor Void Seed Min / Praetor Void Seed Max | 2 / 4 | Void seed count |
+| Praetor Looting Seed Max Bonus | 1 | Added to the void seed maximum per Looting level |
+| Praetor Primordial Grain Count | 1 | Always dropped |
+| Praetor Looting Grain Chance | 0.10 | Per Looting level, one extra grain |
+| Praetor Hazard Escape | `true` | Teleport out of lava, fire, magma, cactus or deep liquid |
+| Praetor Hazard Escape Radius | `12` | Search radius for the safe spot (2 to 16) |
+| Praetor Drop Foci | `blink`, `frost`, `heal_self`, `flux_bolt` | Equipped foci eligible to drop |
+| Praetor Foci Dropped | 2 | How many of them drop (distinct, random, no Looting) |
+| Praetor Bauble Drop Chance | 1.0 | One runic bauble from the list, no Looting |
+| Praetor Bauble List Tier | 2 | Battlemage tier whose bauble list is used (1: ring, amulet; 2: plus girdle) |

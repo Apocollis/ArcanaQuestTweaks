@@ -135,7 +135,7 @@ public final class BattlemageDrops {
     }
 
     /** The authored item and tag of a loadout focus, rebuilt from its CraftTweaker line. */
-    static ItemStack focusStack(FocusDef def) {
+    public static ItemStack focusStack(FocusDef def) {
         CtFocusLine line = CtFocusLine.parse(def.nbt);
         if (line == null) {
             return ItemStack.EMPTY;
@@ -156,7 +156,7 @@ public final class BattlemageDrops {
         return stack;
     }
 
-    private static ItemStack build(DropEntry d) {
+    public static ItemStack build(DropEntry d) {
         Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(d.item));
         if (item == null) {
             LOG.warn("Battlemage drop {} is not a registered item", d.item);

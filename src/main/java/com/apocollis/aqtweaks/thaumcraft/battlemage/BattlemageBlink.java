@@ -5,6 +5,7 @@ import com.apocollis.aqtweaks.potion.Stun;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.SoundEvents;
@@ -40,7 +41,7 @@ import java.util.Random;
  * <p>One cooldown bucket for every blink mode ({@link AiTuning#blinkCooldownTicks}), kept on the entity. This part builds
  * the {@code TOWARD_ALLY} mode used by the Swarm Mage. <b>Extension point for the Bombardier's reposition blink:</b> add a
  * method that builds a {@link BlinkPicker.Request} for the new mode (with its {@link BlinkPicker.Penalty} list) and calls
- * {@link #blinkTo(EntityCultistBattlemage, BlinkPicker.Request, AiTuning)}.
+ * {@link #blinkTo(BlinkHost, BlinkPicker.Request, AiTuning)}.
  */
 public final class BattlemageBlink {
 
@@ -54,7 +55,8 @@ public final class BattlemageBlink {
     private BattlemageBlink() {}
 
     /** Blinks the mage to a spot 1 to 2 blocks (tuning) from {@code ally}. @return true when it teleported */
-    public static boolean blinkToAlly(EntityCultistBattlemage mage, EntityLivingBase ally, AiTuning ai) {
+    public static boolean blinkToAlly(BlinkHost host, EntityLivingBase ally, AiTuning ai) {
+        EntityLiving mage = host.blinkEntity();
         BlinkPicker.Request req = new BlinkPicker.Request();
         req.mode = BlinkPicker.Mode.TOWARD_ALLY;
         req.centerX = ally.posX;
@@ -62,7 +64,7 @@ public final class BattlemageBlink {
         req.centerZ = ally.posZ;
         req.minRadius = ai.blinkAllyMinDistance;
         req.maxRadius = ai.blinkAllyMaxDistance;
-        return blinkTo(mage, req, ai);
+        return blinkTo(host, req, ai);
     }
 
     /**
@@ -71,7 +73,8 @@ public final class BattlemageBlink {
      * own clouds (hard reject) and out of enemy clouds and mines when it can (soft cost: if every spot is inside some enemy
      * cloud the least bad one is taken). @return true when it teleported
      */
-    public static boolean blinkToBand(EntityCultistBattlemage mage, EntityLivingBase target, AiTuning ai) {
+    public static boolean blinkToBand(BlinkHost host, EntityLivingBase target, AiTuning ai) {
+        EntityLiving mage = host.blinkEntity();
         BlinkPicker.Request req = new BlinkPicker.Request();
         req.mode = BlinkPicker.Mode.REPOSITION_BAND;
         req.centerX = target.posX;
@@ -83,7 +86,7 @@ public final class BattlemageBlink {
         req.preferRadius = (req.minRadius + req.maxRadius) * 0.5D;
         req.penalties.add(cloudAvoidance(mage, target, ai));
         req.penalties.add(new LosPenalty(mage.world, target, LOS_COST, true));
-        return blinkTo(mage, req, ai);
+        return blinkTo(host, req, ai);
     }
 
     /**
@@ -91,7 +94,8 @@ public final class BattlemageBlink {
      * no firing line exists. Sight to the target is preferred, own clouds are never landed in, enemy clouds are avoided.
      * @return true when it teleported
      */
-    public static boolean blinkToRange(EntityCultistBattlemage mage, EntityLivingBase target, AiTuning ai, double min, double max) {
+    public static boolean blinkToRange(BlinkHost host, EntityLivingBase target, AiTuning ai, double min, double max) {
+        EntityLiving mage = host.blinkEntity();
         if (!BattlemageConfig.blinkEnabled) {
             return false;
         }
@@ -105,14 +109,15 @@ public final class BattlemageBlink {
         req.preferRadius = (req.minRadius + req.maxRadius) * 0.5D;
         req.penalties.add(cloudAvoidance(mage, target, ai));
         req.penalties.add(new LosPenalty(mage.world, target, LOS_COST, true));
-        return blinkTo(mage, req, ai);
+        return blinkTo(host, req, ai);
     }
 
     /**
      * The strict defensive blink (plan 3.10): lands {@code awayBandMin} to {@code awayBandMax} from the player, hidden from
      * it when it can be, out of clouds. The caller has already checked the four conditions. @return true when it teleported
      */
-    public static boolean blinkAway(EntityCultistBattlemage mage, EntityLivingBase target, AiTuning ai) {
+    public static boolean blinkAway(BlinkHost host, EntityLivingBase target, AiTuning ai) {
+        EntityLiving mage = host.blinkEntity();
         if (!BattlemageConfig.blinkEnabled) {
             return false;
         }
@@ -126,7 +131,7 @@ public final class BattlemageBlink {
         req.preferRadius = (req.minRadius + req.maxRadius) * 0.5D;
         req.penalties.add(cloudAvoidance(mage, target, ai));
         req.penalties.add(new LosPenalty(mage.world, target, AWAY_EXPOSED_COST, false));
-        return blinkTo(mage, req, ai);
+        return blinkTo(host, req, ai);
     }
 
     /** Score cost of a landing spot with no line of sight to the target. */
@@ -138,7 +143,7 @@ public final class BattlemageBlink {
      * Builds the cloud zones around the target (the ring lies within the band of it): clouds this mage cast are own zones,
      * every other cloud whose owner is not a cultist, and every mine, is an enemy zone.
      */
-    private static CloudAvoidance cloudAvoidance(EntityCultistBattlemage mage, EntityLivingBase target, AiTuning ai) {
+    private static CloudAvoidance cloudAvoidance(EntityLiving mage, EntityLivingBase target, AiTuning ai) {
         CloudAvoidance avoid = new CloudAvoidance(ai.cloudAvoidMargin, ai.enemyCloudCost);
         double reach = Math.max(ai.blinkBandMaxDistance, ai.aoeMinRange) + 8.0D;
         AxisAlignedBB box = target.getEntityBoundingBox().grow(reach);
@@ -204,7 +209,7 @@ public final class BattlemageBlink {
      * mod cancels the teleport event the move is made directly: an unstick is not an action to be vetoed.
      * @return true when the mage moved
      */
-    public static boolean unstick(EntityCultistBattlemage mage, double radius) {
+    public static boolean unstick(EntityLiving mage, double radius) {
         World w = mage.world;
         if (w.isRemote || !mage.isEntityAlive()) {
             return false;
@@ -235,7 +240,7 @@ public final class BattlemageBlink {
     }
 
     /** An exact feet cell the mage may stand in: solid floor right below, the box fits, no liquid or hazard. */
-    static double[] standingSpot(EntityCultistBattlemage mage, int x, int y, int z) {
+    static double[] standingSpot(EntityLiving mage, int x, int y, int z) {
         World w = mage.world;
         BlockPos feet = new BlockPos(x, y, z);
         if (!w.isBlockLoaded(feet)) {
@@ -262,8 +267,9 @@ public final class BattlemageBlink {
      * The shared blink: fills in the mage's position, travel cap and sample count, ranks candidates, walks the list through
      * the world checks (at most three valid spots) and teleports. Sets the shared cooldown on success, a short retry on failure.
      */
-    public static boolean blinkTo(EntityCultistBattlemage mage, BlinkPicker.Request req, AiTuning ai) {
-        if (mage.world.isRemote || !BattlemageConfig.blinkEnabled || !mage.blinkReady() || Stun.isStunned(mage) || !mage.isEntityAlive()) {
+    public static boolean blinkTo(BlinkHost host, BlinkPicker.Request req, AiTuning ai) {
+        EntityLiving mage = host.blinkEntity();
+        if (mage.world.isRemote || !BattlemageConfig.blinkEnabled || !host.blinkReady() || Stun.isStunned(mage) || !mage.isEntityAlive()) {
             return false;
         }
         req.fromX = mage.posX;
@@ -283,12 +289,12 @@ public final class BattlemageBlink {
             }
             attempts++;
             if (teleport(mage, spot[0], spot[1], spot[2])) {
-                mage.setBlinkReadyAt(mage.ticksExisted + mage.effectiveBlinkCooldown(ai));
-                mage.noteBlink();
+                host.setBlinkReadyAt(mage.ticksExisted + host.effectiveBlinkCooldown(ai));
+                host.noteBlink();
                 return true;
             }
         }
-        mage.setBlinkReadyAt(mage.ticksExisted + FAILED_RETRY_TICKS);
+        host.setBlinkReadyAt(mage.ticksExisted + FAILED_RETRY_TICKS);
         return false;
     }
 
@@ -296,7 +302,7 @@ public final class BattlemageBlink {
      * Walks a candidate down to solid ground (at most 4 blocks, one block up allowed) and checks the mage's box fits there
      * with no collision, no liquid and no fire, lava, magma or cactus. @return the feet position, or null when the spot is no good
      */
-    static double[] groundSpot(EntityCultistBattlemage mage, double x, double y, double z) {
+    static double[] groundSpot(EntityLiving mage, double x, double y, double z) {
         World w = mage.world;
         int bx = (int) Math.floor(x);
         int bz = (int) Math.floor(z);
@@ -333,7 +339,7 @@ public final class BattlemageBlink {
     }
 
     /** The cue and the move, as in plan 3.10 point 2. @return false when a mod cancelled it or the move did not happen */
-    static boolean teleport(EntityCultistBattlemage mage, double x, double y, double z) {
+    static boolean teleport(EntityLiving mage, double x, double y, double z) {
         World w = mage.world;
         Random r = mage.getRNG();
         double ox = mage.posX;

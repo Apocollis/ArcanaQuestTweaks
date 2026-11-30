@@ -30,6 +30,7 @@
     "MixinBlockCropsSeed",
     "MixinEntityCreeperPowered",
     "MixinChunkProviderServerHome",
-    "MixinPlayerInteractionManagerMining"
+    "MixinPlayerInteractionManagerMining",
+    "MixinWorldProviderDrySpawn"
   ]
 }
