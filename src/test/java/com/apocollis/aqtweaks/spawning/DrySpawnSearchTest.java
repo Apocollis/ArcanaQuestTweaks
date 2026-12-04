@@ -35,4 +35,19 @@ class DrySpawnSearchTest {
     void zeroRadiusDisablesSearch() {
         assertNull(DrySpawnSearch.nearest(0, 0, -1, (x, z) -> 64));
     }
+
+    @org.junit.jupiter.api.Test
+    void gridByDistanceIsNearestFirstAndBounded() {
+        int[][] g = DrySpawnSearch.gridByDistance(100, -50, 64, 16);
+        org.junit.jupiter.api.Assertions.assertEquals(81, g.length);
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new int[] {100, -50}, g[0]);
+        long prev = -1;
+        for (int[] p : g) {
+            long d = (long) (p[0] - 100) * (p[0] - 100) + (long) (p[1] + 50) * (p[1] + 50);
+            org.junit.jupiter.api.Assertions.assertTrue(d >= prev);
+            org.junit.jupiter.api.Assertions.assertTrue(Math.abs(p[0] - 100) <= 64 && Math.abs(p[1] + 50) <= 64);
+            prev = d;
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(0, DrySpawnSearch.gridByDistance(0, 0, 0, 16).length);
+    }
 }

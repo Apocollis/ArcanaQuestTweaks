@@ -159,6 +159,18 @@ public final class LibraryParser {
             ai.cloudAvoidMargin = Math.max(0.0D, d(bl, "cloudAvoidMargin", ai.cloudAvoidMargin));
             ai.enemyCloudCost = Math.max(0.0D, d(bl, "enemyCloudCost", ai.enemyCloudCost));
         }
+        if (o.has("bypass") && o.get("bypass").isJsonObject()) {
+            JsonObject by = o.getAsJsonObject("bypass");
+            ai.bypassEnabled = b(by, "enabled", ai.bypassEnabled);
+            ai.bypassLookAhead = Math.max(1, i(by, "lookAhead", ai.bypassLookAhead));
+            ai.bypassMaxTravel = Math.max(ai.bypassLookAhead, i(by, "maxTravel", ai.bypassMaxTravel));
+            ai.bypassDropBlocks = Math.max(1, i(by, "dropBlocks", ai.bypassDropBlocks));
+            ai.bypassMaxWallThickness = Math.max(0, i(by, "maxWallThickness", ai.bypassMaxWallThickness));
+            ai.bypassMaxGap = Math.max(1, i(by, "maxGap", ai.bypassMaxGap));
+            ai.bypassCooldownFactor = Math.max(0.1D, Math.min(1.0D, d(by, "cooldownFactor", ai.bypassCooldownFactor)));
+            ai.bypassHoldTicks = Math.max(1, i(by, "holdTicks", ai.bypassHoldTicks));
+            ai.bypassCheckIntervalTicks = Math.max(1, i(by, "checkIntervalTicks", ai.bypassCheckIntervalTicks));
+        }
         if (o.has("close") && o.get("close").isJsonObject()) {
             JsonObject c = o.getAsJsonObject("close");
             ai.closeMeleeMin = Math.max(1, i(c, "meleeMin", ai.closeMeleeMin));

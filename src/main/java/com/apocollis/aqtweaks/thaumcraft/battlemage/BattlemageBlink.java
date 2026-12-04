@@ -54,6 +54,24 @@ public final class BattlemageBlink {
 
     private BattlemageBlink() {}
 
+    /**
+     * Blinks to a chosen landing spot past a hazard or obstacle (the bypass). A small disc around the spot is sampled so the
+     * ordinary ground checks can pick a nearby valid cell; sets {@code bypassCooldownFactor} of the normal cooldown.
+     * @return true when it teleported
+     */
+    public static boolean blinkBypass(BlinkHost host, double x, double y, double z, AiTuning ai) {
+        BlinkPicker.Request req = new BlinkPicker.Request();
+        req.mode = BlinkPicker.Mode.BYPASS;
+        req.centerX = x;
+        req.centerY = y;
+        req.centerZ = z;
+        req.minRadius = 0.0D;
+        req.maxRadius = 1.5D;
+        req.preferRadius = 0.0D;
+        req.cooldownFactor = ai.bypassCooldownFactor;
+        return blinkTo(host, req, ai);
+    }
+
     /** Blinks the mage to a spot 1 to 2 blocks (tuning) from {@code ally}. @return true when it teleported */
     public static boolean blinkToAlly(BlinkHost host, EntityLivingBase ally, AiTuning ai) {
         EntityLiving mage = host.blinkEntity();
@@ -289,7 +307,7 @@ public final class BattlemageBlink {
             }
             attempts++;
             if (teleport(mage, spot[0], spot[1], spot[2])) {
-                host.setBlinkReadyAt(mage.ticksExisted + host.effectiveBlinkCooldown(ai));
+                host.setBlinkReadyAt(mage.ticksExisted + Math.max(1, (int) Math.round(host.effectiveBlinkCooldown(ai) * req.cooldownFactor)));
                 host.noteBlink();
                 return true;
             }

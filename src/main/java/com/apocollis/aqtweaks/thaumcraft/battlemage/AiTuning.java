@@ -99,6 +99,24 @@ public final class AiTuning implements Cloneable {
     public int repositionBlinkIntervalTicks = 200;
     /** Chance, rolled each interval, that it does. 0 turns it off. */
     public double repositionBlinkChance = 0.4D;
+    /** Bypass blink (2026-12-04): blink past a hazard, short wall, liquid stretch or gap instead of walking into it. */
+    public boolean bypassEnabled = true;
+    /** A hazard on the route within this many blocks triggers a bypass. */
+    public int bypassLookAhead = 4;
+    /** The bypass lands at most this many blocks ahead (also how far an obstacle toward a blocked target is looked for). */
+    public int bypassMaxTravel = 16;
+    /** A column with no ground within this many blocks below counts as a gap. */
+    public int bypassDropBlocks = 4;
+    /** Walls up to this thick are blinked past; thicker ones stay with the Rift. */
+    public int bypassMaxWallThickness = 3;
+    /** The widest gap, liquid stretch or hazard run that is blinked past. */
+    public int bypassMaxGap = 12;
+    /** A bypass blink sets this fraction of the normal blink cooldown. */
+    public double bypassCooldownFactor = 0.5D;
+    /** How long a hold (no blink available) lasts before the normal checks resume; re-applied every tick while the path still runs into the hazard. */
+    public int bypassHoldTicks = 20;
+    /** Ticks between two bypass checks. */
+    public int bypassCheckIntervalTicks = 5;
     /** Candidate points sampled per blink. */
     public int blinkSamples = 16;
     /** A blink never travels farther than this from where the mage stands. */

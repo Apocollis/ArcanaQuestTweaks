@@ -44,4 +44,38 @@ public final class DrySpawnSearch {
         }
         return null;
     }
+
+    /**
+     * Grid points around a centre, nearest first, for the far search: every {@code step} blocks out to {@code radius}
+     * (Chebyshev), ordered by squared distance. Pure.
+     */
+    public static int[][] gridByDistance(int cx, int cz, int radius, int step) {
+        if (radius <= 0 || step <= 0) {
+            return new int[0][];
+        }
+        int n = radius / step;
+        int side = 2 * n + 1;
+        long[] keys = new long[side * side];
+        int[][] pts = new int[side * side][];
+        int i = 0;
+        for (int gx = -n; gx <= n; gx++) {
+            for (int gz = -n; gz <= n; gz++) {
+                int dx = gx * step;
+                int dz = gz * step;
+                pts[i] = new int[] {cx + dx, cz + dz};
+                keys[i] = (long) dx * dx + (long) dz * dz;
+                i++;
+            }
+        }
+        Integer[] order = new Integer[pts.length];
+        for (int k = 0; k < order.length; k++) {
+            order[k] = k;
+        }
+        java.util.Arrays.sort(order, (a, b) -> Long.compare(keys[a], keys[b]));
+        int[][] out = new int[pts.length][];
+        for (int k = 0; k < order.length; k++) {
+            out[k] = pts[order[k]];
+        }
+        return out;
+    }
 }

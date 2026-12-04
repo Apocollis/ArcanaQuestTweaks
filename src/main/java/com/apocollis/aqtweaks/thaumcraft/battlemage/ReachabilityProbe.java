@@ -22,7 +22,7 @@ final class ReachabilityProbe {
     /** The cached verdict, refreshed when the interval has passed and the global cap allows. */
     boolean blocked(EntityCultistBattlemage mage, EntityLivingBase target, AiTuning ai) {
         int now = mage.ticksExisted;
-        if (now - lastProbeTick >= ai.riftPathProbeIntervalTicks && takeProbe(mage.world.getTotalWorldTime())) {
+        if (now - lastProbeTick >= ai.riftPathProbeIntervalTicks && tryTakeProbe(mage.world.getTotalWorldTime())) {
             lastProbeTick = now;
             Path path = mage.getNavigator().getPathToEntityLiving(target);
             double straight = mage.getDistance(target);
@@ -42,7 +42,7 @@ final class ReachabilityProbe {
         lastProbeTick = -1000;
     }
 
-    private static boolean takeProbe(long worldTime) {
+    static boolean tryTakeProbe(long worldTime) {
         if (worldTime != capTick) {
             capTick = worldTime;
             capUsed = 0;

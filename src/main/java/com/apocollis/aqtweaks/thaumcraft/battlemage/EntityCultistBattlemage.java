@@ -82,6 +82,8 @@ public class EntityCultistBattlemage extends EntityCultist implements IStunResis
     private boolean initialised;
     private long nextCastTick;
     private long blinkReadyAt;
+    private final BypassController bypass = new BypassController();
+    private boolean bypassApproaching;
     private String lastFocusId;
     private CastBudget budget;
     private AiTuning ai;
@@ -309,6 +311,11 @@ public class EntityCultistBattlemage extends EntityCultist implements IStunResis
         return stunGate.adjust(this.ticksExisted, ticks, t.stunDurationScale, t.stunImmunityTicks);
     }
 
+    /** Set by the combat AI each move step: true while the mage is walking in on its target (bypass blink context). */
+    public void setBypassApproaching(boolean approaching) {
+        this.bypassApproaching = approaching;
+    }
+
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
@@ -331,6 +338,10 @@ public class EntityCultistBattlemage extends EntityCultist implements IStunResis
             checkStuck(t);
             miniboss(t);
             capGroundSpeed();
+            if (indexOfFocus("blink") >= 0) {
+                bypass.tick(this, this.getAttackTarget(), t, bypassApproaching,
+                        this.getHealth() / Math.max(1.0F, this.getMaxHealth()), t.awayHpFraction);
+            }
             onVariantTick();
         }
     }

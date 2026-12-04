@@ -33,7 +33,12 @@ public final class BlinkPicker {
          * The strict defensive escape (plan 3.10): the ring is centred on the target and lies far out, so every candidate is
          * farther from the player than the mage is now; scored like the band, with an exposure penalty added by the caller.
          */
-        AWAY
+        AWAY,
+        /**
+         * Land at a chosen spot beyond a hazard or obstacle (2026-12-04): the ring is a small disc around the landing
+         * point ({@code center}), scored by closeness to it and a short hop.
+         */
+        BYPASS
     }
 
     /** An extra scoring term (for example a cloud-avoidance cost). */
@@ -56,6 +61,8 @@ public final class BlinkPicker {
         /** Candidates farther than this from {@code from} are dropped. */
         public double maxTravel = 24.0D;
         public int samples = 16;
+        /** Fraction of the normal blink cooldown this blink sets (1 = full; the bypass uses less). */
+        public double cooldownFactor = 1.0D;
         public final List<Penalty> penalties = new ArrayList<>();
     }
 
@@ -129,6 +136,8 @@ public final class BlinkPicker {
             case REPOSITION_BAND:
                 // The middle of the band is the best firing distance; a shorter hop is slightly better than a long one.
                 return -Math.abs(radius - prefer) * 0.6D - travel * 0.04D;
+            case BYPASS:
+                return -radius * 1.0D - travel * 0.02D;
             case TOWARD_ALLY:
             default:
                 // Close to the preferred radius (inside the Healing Aura's reach) and a short hop for the mage.

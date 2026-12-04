@@ -450,6 +450,7 @@ public final class AIBattlemageCombat extends EntityAIBase {
                 ? BandSteering.Move.RETREAT
                 : (closingIn && los && dist > t.meleeTriggerRange ? BandSteering.Move.APPROACH
                 : BandSteering.decide(dist, t.idealMin + widen, t.idealMax + widen, los));
+        mage.setBypassApproaching(move == BandSteering.Move.APPROACH);
         boolean repath = tick - lastPathTick >= t.repositionIntervalTicks;
         switch (move) {
             case APPROACH:

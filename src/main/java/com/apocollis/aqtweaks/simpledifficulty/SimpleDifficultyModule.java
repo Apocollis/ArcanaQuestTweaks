@@ -57,6 +57,8 @@ public class SimpleDifficultyModule {
         if (!insulationRegistered) {
             insulationRegistered = true;
             TemperatureRegistry.registerDynamicModifier(new DynamicModifierInsulation());
+            // After insulation: the wet drop is scaled from the already-insulated temperature.
+            TemperatureRegistry.registerDynamicModifier(new DynamicModifierWetScaling());
         }
     }
 

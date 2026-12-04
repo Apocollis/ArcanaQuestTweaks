@@ -64,7 +64,26 @@ final class PraetorRouter {
             if (PraetorConfig.hazardEscape && living instanceof EntityLiving && living.ticksExisted % PraetorHazard.CHECK_INTERVAL == 0) {
                 hazardEscape((EntityLiving) living, s);
             }
+            if (PraetorConfig.bypassBlink && living instanceof EntityLiving) {
+                bypass((EntityLiving) living, s);
+            }
         }
+    }
+
+    /** Blink past a hazard, short wall, liquid stretch or gap on the way to the target instead of walking into it. */
+    private static void bypass(EntityLiving e, PraetorState s) {
+        EntityLivingBase target = e.getAttackTarget();
+        if (!e.isEntityAlive()) {
+            return;
+        }
+        boolean approaching = false;
+        if (target != null) {
+            double dist = e.getDistance(target);
+            boolean los = e.getEntitySenses().canSee(target);
+            approaching = !los || dist < PraetorConfig.castMinRange || dist > PraetorConfig.castMaxRange;
+        }
+        double hp = e.getMaxHealth() > 0.0F ? e.getHealth() / e.getMaxHealth() : 1.0D;
+        s.bypass.tick(s, target, s.ai, approaching, hp, PraetorConfig.escapeHealthFraction);
     }
 
     /** In lava, fire, magma, cactus or with the head under a liquid: teleport to the nearest safe spot, ignoring the blink cooldown. */
@@ -88,6 +107,7 @@ final class PraetorRouter {
         }
         if (BattlemageBlink.unstick(e, PraetorConfig.hazardEscapeRadius)) {
             s.hazardRetryAt = 0;
+            s.bypass.noteEscape(e.ticksExisted);
         } else {
             s.hazardRetryAt = e.ticksExisted + PraetorHazard.RETRY_TICKS;
             if (!s.hazardWarned) {

@@ -2,6 +2,16 @@
 
 Stay on version **1.10** until a plan bumps `ArcanaQuestTweaks.VERSION`.
 
+## 2026-12-04 — Bypass blink works without a target
+
+- A Praetor walked into a Liquid Death pit again and again because the bypass only ran with an attack target (a wandering Praetor has none) and, with no blink, only cleared its path once, which the stock AI undid the next tick. `BypassController` now checks for a hazard or drop on its path or along its movement with or without a target, holds the mage still while its path runs into one and Blink is unavailable, and runs every tick for 10 s after a hazard escape. The Battlemage is ticked from `EntityCultistBattlemage.onLivingUpdate`, the Praetor every tick. Reach is 16 blocks (`bypass.maxTravel`), crossable runs up to 12 (`bypass.maxGap`), `bypass.holdTicks` 20, new `Bypass Debug Log`. Docs: [cultist-battlemage.md](cultist-battlemage.md).
+
+## 2026-12-04 — Bypass blink, far dry spawn, wet scaling
+
+- **Bypass blink (Battlemage and Praetor):** new `BypassController`, `PathAhead` (pure, `PathAheadTest`), `BlinkPicker.Mode.BYPASS`, `BattlemageBlink.blinkBypass` and an `ai.bypass` tuning block (`AiTuning`, `LibraryParser`). A mage blinks past a hazard on its path (lava, fire, magma, cactus, any non-water liquid) or, while closing on a target it cannot walk to, past a short wall (up to 3 thick), a stretch of water or a gap, instead of walking into it. A bypass sets half the normal blink cooldown, is not used below the escape health (the last blink stays for the escape), and with no blink or landing a path through a hazard is dropped. Thick walls stay with the Rift. Praetor switch: `Praetor Bypass Blink`. Docs: [cultist-battlemage.md](cultist-battlemage.md).
+- **Far dry spawn:** `DrySpawnHooks` stage 2 for an ocean start with no land within 64 blocks: `DrySpawnSearch.gridByDistance` plus the biome provider find land up to `Dry World Spawn Far Radius` (1536), at most 48 chunks are loaded to confirm dry ground, and the world spawn moves with the player. Docs: [server.md](server.md#dry-world-spawn).
+- **Wet scaling:** `DynamicModifierWetScaling` and `WetScaling` (pure, `WetScalingTest`): water and rain scale from -2 (dry 11 to 14) through -8 (dry 2 or colder) and to the flat -6 from dry 18 up (dry 20 reads 14 wet). Fluid blocks and any value other than `WetValue` are never touched. Keys under `Simple Difficulty Integration`. Docs: [temperature.md](temperature.md).
+
 ## 2026-12-03 — Backpacks no longer equip on right click
 
 - `BackpackRightClickGuard` (new `backpacks` package, registered when `wearablebackpacks` is loaded) cancels `PlayerInteractEvent.RightClickItem` at HIGH priority for `wearablebackpacks:backpack`. Baubles' right-click equip put the backpack in the bauble slot without creating its inventory data (`BackpackCapability.data` stayed null), so opening it crashed the server (`ContainerBackpack.<init>`). Placing on a block and the sneak-break equip are unchanged. Config `aqtweaks_backpacks.cfg` `Block Right Click Equip` (default on). Docs: [backpacks.md](backpacks.md).

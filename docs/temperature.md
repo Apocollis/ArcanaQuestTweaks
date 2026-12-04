@@ -14,6 +14,7 @@ Scope boundaries:
 ## Files
 
 - `simpledifficulty/DynamicModifierInsulation.java` — the `ITemperatureDynamicModifier`
+- `simpledifficulty/DynamicModifierWetScaling.java`, `simpledifficulty/WetScaling.java` — wet drop scaled by dry temperature (pure curve in `WetScaling`, unit tested by `WetScalingTest`)
 - `simpledifficulty/SimpleDifficultyModule.java` — constructor registers it once; also the canteen right-click, thermia attack, player tick and max-feather hooks (see [stamina.md](stamina.md))
 - `simpledifficulty/SimpleDifficultyHelper.java` — load-gated reads of thirst, temperature and lit campfires so other modules do not import Simple Difficulty
 - `simpledifficulty/PacketTemperatureMax.java` — client sync of the stamina maximum; sent by `stamina/StaminaMaxSync`
@@ -48,7 +49,7 @@ Scope boundaries:
 | `AltitudeMultiplier` | 2 | Altitude is about -1 at sea level |
 | Serene Seasons | on | Midwinter -4, midsummer +4 |
 
-`fluidTemperatures.json` has only `hot_spring_water`, so vanilla water falls through to `Material.WATER`.
+`fluidTemperatures.json` (69 entries in the pack: metals, `hot_spring_water` +3, `tamoonwater` -3, `ooze` -8, `astralsorcery.liquidstarlight` -6 and more) never has a `water` entry, so vanilla water falls through to `Material.WATER`.
 
 ## Indoor insulation
 
@@ -127,9 +128,24 @@ The lift moves **every** sample one block up while riding, not only wetness: alt
 
 Vanilla access inside this `remap = false` mixin is direct (`getBlockState`, `getMaterial`, `Material.WATER`, `getCollisionBoundingBox`, `up`, `getRidingEntity`); `remapJar` maps the body. Only the annotation strings need SRG.
 
+## Wet scaling
+
+`DynamicModifierWetScaling` (`getName()` → `"AQTweaksWetScaling"`) is registered right after the insulation modifier in the `SimpleDifficultyModule` constructor, behind the same static guard. Simple Difficulty applies one flat `WetValue` (-6) for plain water and rain, which drops a neutral biome (dry 11) to 5, `FREEZING`. This modifier replaces that flat value with a curve of the **dry** temperature (`currentTemp - wetInfluence`, so indoor insulation is already in it):
+
+| Dry temperature | Wet drop | Result |
+| --- | --- | --- |
+| 11 to 14 (neutral band) | -2 | 11 → 9 (`COLD`), never `FREEZING` |
+| below 11, down to 2 | -2 easing to -8 (quadratic) | dry 9 → about -2.3; dry 2 or colder → -8 |
+| above 14, up to 18 | -2 easing to -6 (linear) | dry 15 → -3, 16 → -4, 17 → -5 |
+| 18 and above | -6 | same as the flat value: dry 20 → 14 |
+
+**Only plain water and rain are scaled.** The modifier reads the `Wet` modifier's own value and leaves a sample alone when it is zero or positive, when it is not exactly the configured `WetValue`, or when the block at the position is an `IFluidBlock`. Every `fluidTemperatures.json` entry (hot springs, `tamoonwater` -3, ooze, Liquid Starlight, metals) therefore keeps its fixed number at any dry temperature, even one that happens to equal -6. `applyDynamicPlayerInfluence` is a pass-through so the thermometers, the world readout and the player target agree. The boat lift (`MixinWorldUtil`) makes `Wet` return 0 on clear ocean water, so boats stay unaffected.
+
+Cost: one extra `Wet.getWorldInfluence` call per sample (a block and rain check), no scans. Keys (all in `aqtweaks_stamina.cfg` → `Simple Difficulty Integration`): `Wet Scaling Enabled` (true), `Wet Scaling Neutral Min/Max/Value` (11 / 14 / -2), `Wet Scaling Cold Threshold/Value/Curve Power` (2 / -8 / 2), `Wet Scaling Hot Threshold/Value/Curve Power` (18 / -6 / 1). Read on both sides, not synced.
+
 ## Config (`aqtweaks_stamina.cfg` → `Simple Difficulty Integration`)
 
-These seven keys live in the stamina cfg file because they sit on `StaminaModuleConfig.simpleDifficulty`, which predates this module. Moving them would rename keys and reset tuned values in existing instance files, so they stay put.
+These keys (the seven insulation keys, then the ten wet-scaling keys) live in the stamina cfg file because they sit on `StaminaModuleConfig.simpleDifficulty`, which predates this module. Moving them would rename keys and reset tuned values in existing instance files, so they stay put.
 
 | Key | Default | Notes |
 | --- | --- | --- |
@@ -140,6 +156,16 @@ These seven keys live in the stamina cfg file because they sit on `StaminaModule
 | Indoor Insulation Ceiling Max Height | 16 | Glass/opaque scan depth; only run when the position can still see sky |
 | Greenhouse Glass Target Temperature | 14.0 | Top of `NORMAL`; `HOT` starts at 15, so above 14 is deliberately dangerous |
 | Greenhouse Glass Max Height | 7 | Keep equal to Serene Seasons `greenhouse_glass_max_height` |
+| Wet Scaling Enabled | true | Scale the flat wet drop (water and rain only) by the dry temperature; see *Wet scaling* |
+| Wet Scaling Neutral Min | 11.0 | Bottom of the neutral dry-temperature band |
+| Wet Scaling Neutral Max | 14.0 | Top of the neutral band |
+| Wet Scaling Neutral Value | -2.0 | Wet drop inside the neutral band (11 → 9, `COLD`, never `FREEZING`) |
+| Wet Scaling Cold Threshold | 2.0 | Dry temperature at or below which the cold value applies |
+| Wet Scaling Cold Value | -8.0 | Wet drop at or below the cold threshold |
+| Wet Scaling Cold Curve Power | 2.0 | 1 linear, 2 quadratic ramp from neutral to cold |
+| Wet Scaling Hot Threshold | 18.0 | Dry temperature at or above which the hot value applies |
+| Wet Scaling Hot Value | -6.0 | Wet drop when hot; equals the flat `WetValue`, so dry 20 reads 14 wet |
+| Wet Scaling Hot Curve Power | 1.0 | 1 linear ramp from neutral to hot |
 
 Read on both sides and **not** synced. See the SMP note under *Indoor insulation*.
 
@@ -199,3 +225,4 @@ Lifting the sample whenever the block above was not water pushed it inside the s
 - Insulation registers once in the `SimpleDifficultyModule` **constructor** behind a static guard, never from `CommonProxy`.
 - The modifier is **one shared instance** (single static registry map). Keep the two `isRemote`-selected memos and the `volatile` greenhouse fields with value-before-flag ordering. A single memo map is a single-player data race.
 - The boat lift requires the block above to be non-water **and** passable. `MixinWorldUtil` and `DynamicModifierInsulation` both call vanilla directly.
+- `DynamicModifierWetScaling` registers after the insulation modifier, scales only the unmodified `WetValue` on a non-`IFluidBlock` position, and never touches positive or fluid-override values. Keep `applyDynamicPlayerInfluence` a pass-through.

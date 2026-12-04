@@ -3,6 +3,7 @@ package com.apocollis.aqtweaks.thaumcraft.praetor;
 import com.apocollis.aqtweaks.ArcanaQuestTweaksConfig.PraetorConfig;
 import com.apocollis.aqtweaks.thaumcraft.battlemage.AiTuning;
 import com.apocollis.aqtweaks.thaumcraft.battlemage.BlinkHost;
+import com.apocollis.aqtweaks.thaumcraft.battlemage.BypassController;
 import com.apocollis.aqtweaks.thaumcraft.battlemage.HealBudget;
 import com.apocollis.aqtweaks.thaumcraft.battlemage.ShieldModel;
 import net.minecraft.entity.EntityLiving;
@@ -17,6 +18,8 @@ final class PraetorState implements BlinkHost {
     final HealBudget heal;
     final ShieldModel shield;
     final Map<String, Long> focusReadyAt = new HashMap<>();
+    final BypassController bypass = new BypassController();
+    final AiTuning ai;
     long blinkReadyAt;
     long lastBlinkTick;
     long nextCastTick;
@@ -26,6 +29,7 @@ final class PraetorState implements BlinkHost {
 
     PraetorState(EntityLiving entity, AiTuning ai) {
         this.entity = entity;
+        this.ai = ai;
         this.heal = new HealBudget(PraetorConfig.healCharges, PraetorConfig.healRegenTicks);
         this.shield = new ShieldModel(ai.shieldRechargeIntervalTicks, ai.shieldBreakWaitTicks, ai.shieldResumeFraction);
     }

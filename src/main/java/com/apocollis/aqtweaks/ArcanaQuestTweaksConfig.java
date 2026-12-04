@@ -768,6 +768,55 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("How far up to look for greenhouse glass, ignoring blocks in between. Keep this equal to Serene Seasons' greenhouse_glass_max_height in config/sereneseasons/cropfertility.cfg so warmth and crop fertility agree.")
         @Config.RangeInt(min = 1, max = 16)
         public int greenhouseGlassMaxHeight = 7;
+
+        @Config.Name("Wet Scaling Enabled")
+        @Config.Comment("Scale Simple Difficulty's flat Wet drop (water and rain only) by the dry temperature: gentle near neutral, harsher in the cold, the full flat value when hot. Fluid overrides in fluidTemperatures.json are never scaled.")
+        public boolean wetScalingEnabled = true;
+
+        @Config.Name("Wet Scaling Neutral Min")
+        @Config.Comment("Lowest dry temperature of the neutral band, where the wet drop is the neutral value.")
+        @Config.RangeDouble(min = 0.0, max = 25.0)
+        public double wetScalingNeutralMin = 11.0;
+
+        @Config.Name("Wet Scaling Neutral Max")
+        @Config.Comment("Highest dry temperature of the neutral band, where the wet drop is the neutral value.")
+        @Config.RangeDouble(min = 0.0, max = 25.0)
+        public double wetScalingNeutralMax = 14.0;
+
+        @Config.Name("Wet Scaling Neutral Value")
+        @Config.Comment("Temperature change from getting wet inside the neutral band (negative cools).")
+        @Config.RangeDouble(min = -25.0, max = 25.0)
+        public double wetScalingNeutralValue = -2.0;
+
+        @Config.Name("Wet Scaling Cold Threshold")
+        @Config.Comment("Dry temperature at or below which the wet drop is the cold value.")
+        @Config.RangeDouble(min = 0.0, max = 25.0)
+        public double wetScalingColdThreshold = 2.0;
+
+        @Config.Name("Wet Scaling Cold Value")
+        @Config.Comment("Wet drop at or below the cold threshold.")
+        @Config.RangeDouble(min = -25.0, max = 25.0)
+        public double wetScalingColdValue = -8.0;
+
+        @Config.Name("Wet Scaling Cold Curve Power")
+        @Config.Comment("Ramp shape between the neutral band and the cold threshold: 1 is linear, 2 is quadratic (mild near neutral, steeper in the cold).")
+        @Config.RangeDouble(min = 0.1, max = 6.0)
+        public double wetScalingColdCurvePower = 2.0;
+
+        @Config.Name("Wet Scaling Hot Threshold")
+        @Config.Comment("Dry temperature at or above which the wet drop is the hot value (dry 20 then reads 14 when wet at the default).")
+        @Config.RangeDouble(min = 0.0, max = 40.0)
+        public double wetScalingHotThreshold = 18.0;
+
+        @Config.Name("Wet Scaling Hot Value")
+        @Config.Comment("Wet drop at or above the hot threshold. -6 matches Simple Difficulty's flat WetValue.")
+        @Config.RangeDouble(min = -25.0, max = 25.0)
+        public double wetScalingHotValue = -6.0;
+
+        @Config.Name("Wet Scaling Hot Curve Power")
+        @Config.Comment("Ramp shape between the neutral band and the hot threshold: 1 is linear.")
+        @Config.RangeDouble(min = 0.1, max = 6.0)
+        public double wetScalingHotCurvePower = 1.0;
     }
 
     public static class LedgeClimb {
@@ -1748,6 +1797,10 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Battlemage Blink Enabled")
         @Config.Comment("Allows every Battlemage teleport (defensive, reposition, toward an ally). The stuck-in-a-wall escape is not affected.")
         public static boolean blinkEnabled = true;
+
+        @Config.Name("Bypass Debug Log")
+        @Config.Comment("Logs one AQTweaks-Bypass line per bypass decision (Battlemage and Praetor): the trigger, the outcome or why no blink was made. Off by default.")
+        public static boolean bypassDebugLog = false;
 
         @Config.Name("Battlemage Rift Enabled")
         @Config.Comment("Allows the Battlemage to tunnel through a wall with a Rift (to escape, or to reach a player behind a wall).")
@@ -3200,6 +3253,11 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("When vanilla's randomised player spawn (new world, respawn without a bed) lands in or on water, move it to the nearest dry ground within this many blocks. Loaded chunks only; if none is found the vanilla point is kept. 0 turns it off. Surface dimensions only.")
         @Config.RangeInt(min = 0, max = 256)
         public int dryWorldSpawnRadius = 64;
+
+        @Config.Name("Dry World Spawn Far Radius")
+        @Config.Comment("When the near search finds no dry ground (a spawn in the middle of an ocean), look this many blocks out for land using the biome provider, load at most 48 chunks to confirm real dry ground, and move the player and the world spawn there. 0 turns the far search off. Surface dimensions only.")
+        @Config.RangeInt(min = 0, max = 4096)
+        public int dryWorldSpawnFarRadius = 1536;
     }
 
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_reskillable", category = "")
@@ -5165,6 +5223,10 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("Chance per 5 tick check, while the target is between melee reach and Cast Min Range and Blink is ready, to blink next to it instead of walking.")
         @Config.RangeDouble(min = 0.0D, max = 1.0D)
         public static double strikeBlinkChance = 0.35D;
+
+        @Config.Name("Praetor Bypass Blink")
+        @Config.Comment("The Praetor blinks past a hazard, short wall, liquid stretch or gap on its way to a target instead of walking into it (uses the shared ai.bypass tuning; costs half the normal blink cooldown; not used below the escape health fraction).")
+        public static boolean bypassBlink = true;
 
         @Config.Name("Praetor Blink Cooldown")
         @Config.Comment("Ticks between two blinks.")
