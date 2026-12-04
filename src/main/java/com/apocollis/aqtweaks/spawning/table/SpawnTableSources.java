@@ -65,6 +65,49 @@ public final class SpawnTableSources {
         }
     }
 
+    /** One mob of a height tier; a null field falls back to the tier, then to the mob's own tier params. */
+    public static final class TierMob {
+        public final String mob;
+        public final Integer weight;
+        public final int weightBonus;
+        public final Integer groupMin;
+        public final Integer groupMax;
+        public final Integer maxCount;
+
+        TierMob(String mob, Integer weight, int weightBonus, Integer groupMin, Integer groupMax, Integer maxCount) {
+            this.mob = mob;
+            this.weight = weight;
+            this.weightBonus = weightBonus;
+            this.groupMin = groupMin;
+            this.groupMax = groupMax;
+            this.maxCount = maxCount;
+        }
+    }
+
+    /** One band of {@code mob_heighttiers.json}: a height range and the mobs that spawn in it. */
+    public static final class HeightTier {
+        public final String name;
+        public final Integer minHeight;
+        public final Integer maxHeight;
+        /** A position that sees the sky counts as in the band whatever its Y (only the min height is skipped). */
+        public final boolean includeSurface;
+        /** The tier's rows use every biome instead of the mob's own biome categories. */
+        public final boolean overrideBiome;
+        public final int weightBonus;
+        public final List<TierMob> mobs;
+
+        HeightTier(String name, Integer minHeight, Integer maxHeight, boolean includeSurface, boolean overrideBiome,
+                   int weightBonus, List<TierMob> mobs) {
+            this.name = name;
+            this.minHeight = minHeight;
+            this.maxHeight = maxHeight;
+            this.includeSurface = includeSurface;
+            this.overrideBiome = overrideBiome;
+            this.weightBonus = weightBonus;
+            this.mobs = mobs;
+        }
+    }
+
     private static final Pattern CFG_LINE = Pattern.compile("I:([a-zA-Z]+)_([a-zA-Z_]+)\\s*=\\s*(\\d+)");
 
     final Set<String> disabled;
@@ -81,12 +124,16 @@ public final class SpawnTableSources {
     final Set<String> underground;
     final Map<String, List<String>> structures;
     final List<DepthsEntry> depths;
+    /** The bands of the optional {@code mob_heighttiers.json}, in file order; empty when the file is absent. */
+    final List<HeightTier> heightTiers;
 
     private SpawnTableSources(Set<String> disabled, Map<String, List<String>> tiers,
                               Map<String, TierParams> tierParams, Map<String, List<String>> biomeTypes,
                               Map<String, List<String>> extraSpawns, Map<String, List<String>> biomeMappings,
                               Map<String, List<Integer>> biomeDimensions, Set<String> waterMobs, Set<String> surface, Set<String> underground,
-                              Map<String, List<String>> structures, List<DepthsEntry> depths) {
+                              Map<String, List<String>> structures, List<DepthsEntry> depths,
+                              List<HeightTier> heightTiers) {
+        this.heightTiers = heightTiers;
         this.disabled = disabled;
         this.tiers = tiers;
         this.tierParams = tierParams;
@@ -150,8 +197,45 @@ public final class SpawnTableSources {
                 dimensions.put(entry.getKey(), ids);
             }
         }
+        List<HeightTier> heightTiers = readHeightTiers(optionalJson(files, "mob_heighttiers.json"));
         return new SpawnTableSources(disabled, tiers, params, biomeTypes, extraSpawns, biomeMappings, dimensions,
-                water, surface, underground, structures, depths);
+                water, surface, underground, structures, depths, heightTiers);
+    }
+
+    private static List<HeightTier> readHeightTiers(JsonElement json) {
+        List<HeightTier> out = new ArrayList<HeightTier>();
+        if (json == null || !json.isJsonObject()) {
+            return out;
+        }
+        for (Map.Entry<String, JsonElement> entry : json.getAsJsonObject().entrySet()) {
+            if (!entry.getValue().isJsonObject()) {
+                continue;
+            }
+            JsonObject tier = entry.getValue().getAsJsonObject();
+            List<TierMob> mobs = new ArrayList<TierMob>();
+            if (tier.has("mobs") && tier.get("mobs").isJsonArray()) {
+                for (JsonElement element : tier.get("mobs").getAsJsonArray()) {
+                    if (element.isJsonPrimitive()) {
+                        mobs.add(new TierMob(element.getAsString(), null, 0, null, null, null));
+                    } else if (element.isJsonObject() && element.getAsJsonObject().has("mob")) {
+                        JsonObject config = element.getAsJsonObject();
+                        Integer bonus = intOrNull(config, "weightbonus");
+                        mobs.add(new TierMob(config.get("mob").getAsString(), intOrNull(config, "weight"),
+                                bonus == null ? 0 : bonus, intOrNull(config, "groupcountmin"),
+                                intOrNull(config, "groupcountmax"), intOrNull(config, "maxcount")));
+                    }
+                }
+            }
+            Integer bonus = intOrNull(tier, "weightbonus");
+            out.add(new HeightTier(entry.getKey(), intOrNull(tier, "minheight"), intOrNull(tier, "maxheight"),
+                    boolOr(tier, "include_surface"), boolOr(tier, "override_biome"), bonus == null ? 0 : bonus,
+                    mobs));
+        }
+        return out;
+    }
+
+    private static boolean boolOr(JsonObject object, String key) {
+        return object.has(key) && !object.get(key).isJsonNull() && object.get(key).getAsBoolean();
     }
 
     private static Map<String, TierParams> defaultTierParams() {

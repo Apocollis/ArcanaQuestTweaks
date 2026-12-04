@@ -10,11 +10,12 @@ final class PraetorHazard {
     private PraetorHazard() {}
 
     /**
+     * @param feetInBadFluid feet in a liquid other than water (Liquid Death, modded fluids; lava only when not fire immune) or in a quicksand-type block
      * @param fireImmune fire, lava and magma do not hurt it
      * @return true when the Praetor should teleport out of where it stands
      */
-    static boolean inHazard(boolean inLava, boolean inFire, boolean onMagmaOrCactus, boolean headInLiquid, boolean fireImmune) {
-        if (headInLiquid) {
+    static boolean inHazard(boolean inLava, boolean inFire, boolean onMagmaOrCactus, boolean headInLiquid, boolean feetInBadFluid, boolean fireImmune) {
+        if (headInLiquid || feetInBadFluid) {
             return true;
         }
         if (onMagmaOrCactus) {

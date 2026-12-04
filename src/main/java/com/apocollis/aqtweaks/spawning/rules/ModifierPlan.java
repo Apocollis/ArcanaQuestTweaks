@@ -45,6 +45,12 @@ public final class ModifierPlan {
         return change == null ? base : base * change[0] + change[1];
     }
 
+    /** The {@code [multiply, add]} pair the plan applies to a stat, or null when it does not set it. */
+    public double[] change(String stat) {
+        double[] change = stats.get(stat);
+        return change == null ? null : change.clone();
+    }
+
     /** Potions as {@code id,duration,amplifier}, in row order, without repeats. */
     public List<String> potions() {
         return potions;

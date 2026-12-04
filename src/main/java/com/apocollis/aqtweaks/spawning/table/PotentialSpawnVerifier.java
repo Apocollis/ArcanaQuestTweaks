@@ -26,7 +26,7 @@ public final class PotentialSpawnVerifier {
     private static final String OTHER_BIOME = "(no biome)";
     private static final int MAX_REPORTED = 25;
     private static final Set<String> HANDLED = new HashSet<String>(Arrays.asList(
-            "dimension", "biomereg", "creaturetype", "structure", "maxheight", "block", "maxcount", "mobs",
+            "dimension", "biomereg", "creaturetype", "structure", "maxheight", "minheight", "block", "maxcount", "mobs",
             "remove"));
 
     /** The result of a comparison. */
@@ -227,6 +227,9 @@ public final class PotentialSpawnVerifier {
         }
         if (json.has("maxheight")) {
             conditions.append(" maxheight=").append(json.get("maxheight").getAsInt());
+        }
+        if (json.has("minheight")) {
+            conditions.append(" minheight=").append(json.get("minheight").getAsInt());
         }
         if (json.has("block")) {
             conditions.append(" block=").append(sortedIds(json.get("block")));

@@ -2,13 +2,39 @@
 
 Stay on version **1.10** until a plan bumps `ArcanaQuestTweaks.VERSION`.
 
+## 2026-12-03 — Backpacks no longer equip on right click
+
+- `BackpackRightClickGuard` (new `backpacks` package, registered when `wearablebackpacks` is loaded) cancels `PlayerInteractEvent.RightClickItem` at HIGH priority for `wearablebackpacks:backpack`. Baubles' right-click equip put the backpack in the bauble slot without creating its inventory data (`BackpackCapability.data` stayed null), so opening it crashed the server (`ContainerBackpack.<init>`). Placing on a block and the sneak-break equip are unchanged. Config `aqtweaks_backpacks.cfg` `Block Right Click Equip` (default on). Docs: [backpacks.md](backpacks.md).
+
+## 2026-11-30 — Height tiers for potential spawns and Lycanites stat preservation
+
+- **Lycanites stat preservation:** `SpawnRuleApplier` now persists applied stat `[multiply, add]` pairs into `"aqtweaks:statmods"` on `mob.getEntityData()`. New `LycanitesAttributeHooks` + `MixinBaseCreatureEntity` (`mixins.aqtweaks.lycanitesmobs.json`, `@At("RETURN")` on `BaseCreatureEntity.applyDynamicAttributes`, gated on `lycanitesmobs` loaded) re-apply saved modifiers after Lycanites resets `creatureStats` on tick-1 `onFirstSpawn`, level/variant updates, and chunk reloads.
+- **Height tiers (`mob_heighttiers.json`):** `SpawnTableSources`, `SpawnTableBuilder`, `SpawnRuleSpec`, `PotentialSpawnTable`, and `PotentialSpawnVerifier` now support optional `mob_heighttiers.json` (`minheight`, `maxheight`, `include_surface`, `override_biome`, tier `weightbonus`, and per-mob overrides). When absent, output stays identical to the 159-row parity test (`HeightTierTest` covers the new behavior).
+- **DEVBOX pack configs:** Added `mob_heighttiers.json` (`T0`..`T4` curve and overrides for `goblin_feral`, `zoataur`, `minotaur`, `lycanitesmobs:beholder`, `arachne`, `flesh_lich`, `bone_knight`, `cobblestone_golem`, `ancient_golem`, `magma_cube`, `lobber`, `ignibus`), added `zoataur` and `magma_cube` to `"underground"` in `mob_overworldspawntype.json`, and aligned `spawn_conditions.json`, `spawn_modifiers.json`, and `mob_spawnrules.cfg` (Tier 4 `Y <= -30`, updated T2/T3 multipliers and Y bands, `flesh_lich`/`bone_knight` `elite`-gated above Y 0 with Deadly Y <= 0 bypass kept). Docs: [spawning.md](spawning.md), [spawn-tables-format.md](spawn-tables-format.md).
+
 ## 2026-11-30 — Crimson Praetor borrows Battlemage abilities
 
 New `thaumcraft/praetor` package and `aqtweaks_praetor.cfg`: the Crimson Praetor (`thaumcraft:cultistleader`) gets the Battlemage blink (strike, escape, reposition), Heal Self (no aura), a faked runic shield (20), two alternating ranged foci (Flux Bolt, Frost) at 8 to 24 blocks that replace its stock orb, and extra drops (four armor pieces at 75% with Broken, worn or plain condition, primordial grain, void seed, with Looting; two of its four equipped foci and one runic bauble, no Looting). Attached by a join event, so its id, body, spawns and rules are unchanged. `BattlemageBlink` now takes a `BlinkHost` interface (mages and the Praetor). Tests: `PraetorPlannerTest`, `PraetorDropRollerTest`. Docs: [cultist-battlemage.md](cultist-battlemage.md#crimson-praetor-thaumcraftcultistleader-thaumcraftpraetor).
 
+## 2026-11-30 — Depths Update ores in the Ore Dictionary
+
+New pack script `scripts/crafttweaker/depthsupdate_oredict.zs` (DEVBOX, ships with the pack scripts) adds the Depths Update deepslate ores and `copper_ore` to `oreCoal`, `oreIron`, `oreGold`, `oreRedstone`, `oreLapis`, `oreDiamond`, `oreEmerald` and `oreCopper`. Prospectus picks now detect them and Dynamic Raw Ores drops its raw iron, gold and copper for them (they had no `ore*` name, so both ignored them). See [reskillable.md](reskillable.md).
+
+## 2026-12-01 — Praetor escapes shallow Liquid Death and quicksand
+
+The hazard escape only counted a head under liquid, so a one-block-deep Liquid Death pool did nothing. A Praetor with its feet in any liquid other than vanilla water (lava only when it can burn), including BOP quicksand, now teleports out too. Fluid blocks are matched by type because BOP quicksand uses the water material. Shallow water is still harmless. See [cultist-battlemage.md](cultist-battlemage.md).
+
+## 2026-12-01 — Depths Update raw ore drops use Dynamic Raw Ores
+
+The ore name script fixed the Prospector but not the drops: Dynamic Raw Ores converts the dropped stack, and Depths' deepslate iron, gold and copper ores drop `depthsupdate:raw_*` items with no ore name. New pack script `scripts/crafttweaker/depthsupdate_raw_ore_drops.zs` (DEVBOX, ships with the pack scripts) replaces them with `dynaores:raw_iron`/`raw_gold`/`raw_copper` at the same count (silk touch unchanged). See [reskillable.md](reskillable.md) (Prospector).
+
 ## 2026-11-30 — Crimson Praetor hazard escape
 
 A Praetor in lava, fire, on magma or cactus, or with its head under a liquid now teleports to the nearest safe spot at once (any target or none, no blink cooldown). Keys `Praetor Hazard Escape` and `Praetor Hazard Escape Radius`. See [cultist-battlemage.md](cultist-battlemage.md).
+
+## 2026-12-01 — Fix doubled spawner particles: orphaned client tile entities
+
+The server resends a populating chunk as full-chunk packets many times; the vanilla 1.12.2 client replaces the chunk without unloading the old one and keeps the old tile entities ticking, so each resend added another set of spawner flame particles. New client mixin `MixinChunkProviderClientOrphanTiles` removes and invalidates the replaced chunk's tile entities. Key `Fix Orphaned Client Tile Entities` (`aqtweaks_client.cfg`, category `chunk trace`, default true, restart). See [rtg.md](rtg.md) (doubled tile entities on the client).
 
 ## 2026-11-30 — Doubled spawner particles: client diagnostic
 

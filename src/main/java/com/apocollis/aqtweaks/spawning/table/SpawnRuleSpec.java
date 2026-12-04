@@ -24,6 +24,10 @@ public final class SpawnRuleSpec {
     public final String structure;
     /** The spawn position must be at or below this Y; null means no limit. */
     public final Integer maxHeight;
+    /** The spawn position must be at or above this Y (unless {@link #includeSurface} and it sees the sky); null means no limit. */
+    public final Integer minHeight;
+    /** A spawn position that sees the sky passes the {@link #minHeight} test whatever its Y (the surface tier). */
+    public final boolean includeSurface;
     /** The mob id; null for a removal row. */
     public final String mob;
     public final int weight;
@@ -38,12 +42,15 @@ public final class SpawnRuleSpec {
 
     private final Set<String> biomeSet;
 
-    private SpawnRuleSpec(int dimension, List<String> biomes, String structure, Integer maxHeight, String mob,
-                          int weight, int groupMin, int groupMax, int limit, boolean water, List<String> remove) {
+    private SpawnRuleSpec(int dimension, List<String> biomes, String structure, Integer maxHeight, Integer minHeight,
+                          boolean includeSurface, String mob, int weight, int groupMin, int groupMax, int limit,
+                          boolean water, List<String> remove) {
         this.dimension = dimension;
         this.biomes = biomes == null ? null : Collections.unmodifiableList(new ArrayList<String>(biomes));
         this.structure = structure;
         this.maxHeight = maxHeight;
+        this.minHeight = minHeight;
+        this.includeSurface = includeSurface;
         this.mob = mob;
         this.weight = weight;
         this.groupMin = groupMin;
@@ -56,12 +63,20 @@ public final class SpawnRuleSpec {
 
     public static SpawnRuleSpec spawn(int dimension, List<String> biomes, String structure, Integer maxHeight,
                                       String mob, int weight, int groupMin, int groupMax, int limit, boolean water) {
-        return new SpawnRuleSpec(dimension, biomes, structure, maxHeight, mob, weight, groupMin, groupMax, limit,
-                water, null);
+        return new SpawnRuleSpec(dimension, biomes, structure, maxHeight, null, false, mob, weight, groupMin,
+                groupMax, limit, water, null);
+    }
+
+    /** A spawn row for a height tier: a height band, and whether the sky-seeing surface counts as inside it. */
+    public static SpawnRuleSpec spawnInBand(int dimension, List<String> biomes, Integer minHeight, Integer maxHeight,
+                                            boolean includeSurface, String mob, int weight, int groupMin,
+                                            int groupMax, int limit, boolean water) {
+        return new SpawnRuleSpec(dimension, biomes, null, maxHeight, minHeight, includeSurface, mob, weight,
+                groupMin, groupMax, limit, water, null);
     }
 
     public static SpawnRuleSpec removal(int dimension, List<String> mobs) {
-        return new SpawnRuleSpec(dimension, null, null, null, null, 0, 0, 0, 0, false, mobs);
+        return new SpawnRuleSpec(dimension, null, null, null, null, false, null, 0, 0, 0, 0, false, mobs);
     }
 
     public boolean isRemoval() {
@@ -114,6 +129,9 @@ public final class SpawnRuleSpec {
         }
         if (maxHeight != null) {
             rule.addProperty("maxheight", maxHeight);
+        }
+        if (minHeight != null) {
+            rule.addProperty("minheight", minHeight);
         }
         JsonObject maxcount = new JsonObject();
         maxcount.addProperty("amount", limit);

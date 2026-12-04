@@ -352,6 +352,7 @@ Effect numbers: `aqtweaks_reskillable.cfg` Starter Combat Perks, Starter Scholar
 - `mixins.aqtweaks.effortlessbuilding.json`
 - `reskillable/ProspectAccuracy.java`, `ProspectorSample.java` — Prospectus pick chances and the ore boxes from one click
 - `mixin/prospectus/MixinItemProspector.java`, `InvokerProspectus.java` — `mixins.aqtweaks.prospectus.json`. Right-click is `func_180614_a`; `getBlockState` invoke is MCP with `remap = true`
+- Prospectus only detects blocks with an `ore*` Ore Dictionary name (or `ORES` in `prospectus.cfg`). Depths Update deepslate ores have none, so the pack script `scripts/crafttweaker/depthsupdate_oredict.zs` adds them to `oreIron`, `oreDiamond` etc.; Dynamic Raw Ores uses the same names for its raw drops, but it converts the **dropped stack** (not the block), and `BlockDeepslateOre` drops `depthsupdate:raw_iron`/`raw_gold`/`raw_copper`, which have no ore name; `scripts/crafttweaker/depthsupdate_raw_ore_drops.zs` swaps those drops for `dynaores:raw_iron`/`raw_gold`/`raw_copper` (same count, not on silk touch).
 - `mixin/dss/MixinEntitySightData.java` — Dark Vision counts as `hasNightvision`
 - `reskillable/PerkOpportunistic.java`, `mixin/dss/MixinDynamicStealthAttack.java` — records recent living-source hits; the mixin redirects `Sight.canSee` inside `DynamicStealth.entityAttackedPre` to false when a different attacker hit the victim in the last 60 ticks
 - `reskillable/PerkThreat.java` — Taunt ×2 and Low Profile ×0.75 on the six threat-generation stats (decay stays 1)

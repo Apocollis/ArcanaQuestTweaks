@@ -38,6 +38,7 @@ Each file covers: what Tweaks changes, how the **parent mod** implements the fea
 | Village gen (pack pipeline) | Vanilla + RTG + Geographicraft + Recurrent Complex + Charm + Tweaks overlay | [villagegen_info.md](villagegen_info.md) |
 | Client | Toughness Bar (optional), tooltip lines for non-Metallurgy tools, default world type (RTG), Atum underground fog, Comfort/Hazard HUDs & overlays | [client.md](client.md) |
 | MineMenu | Vanilla client mouse grab (MineMenu, Reskillable, Hwyla screens) | [minemenu.md](minemenu.md) |
+| Backpacks | Blocks Baubles' right-click equip of Wearable Backpacks backpacks (null inventory data crash) | [backpacks.md](backpacks.md) |
 | Spawning | Vanilla `PotentialSpawns` + pack `mob_overworldspawntype.json` + shadow/decider/trace (`SpawnRules` & Stage 6 `Spawn Rules Decide` takeover) | [spawning.md](spawning.md) |
 | Spawning rollout (In Control replacement) | Tweaks-read rule files + potential-spawn table; staged takeover | [spawn-tables-format.md](spawn-tables-format.md) (file format) · [spawning-rollout.md](spawning-rollout.md) (staged test runbook) · [spawning-handoff.md](spawning-handoff.md) (state and resume prompt) |
 | Recipes | Forge `CraftingHelper` (Metallurgy / Spartan JSON) | [recipes.md](recipes.md) |
@@ -148,16 +149,16 @@ That is **not** the full parent list. Soft parents that Tweaks mixins or events 
 
 ### MixinBooter: early vs late
 
-Vanilla `World`, `MobSpawnerBaseLogic`, `TileEntityLockableLoot`, `ItemStack`, `BlockCrops`, `ChunkProviderServer`, `PlayerInteractionManager`, client `Minecraft`, and `GuiIngameForge` are already loaded when late mixins prepare. Any new mixin on one of these goes in **`mixins.aqtweaks.early.json`**:
+Vanilla `World`, `MobSpawnerBaseLogic`, `TileEntityLockableLoot`, `ItemStack`, `BlockCrops`, `ChunkProviderServer`, `PlayerInteractionManager`, client `Minecraft`, client `ChunkProviderClient`, and `GuiIngameForge` are already loaded when late mixins prepare. Any new mixin on one of these goes in **`mixins.aqtweaks.early.json`**:
 
-- **Client:** `MixinMinecraftMouseGrab` (`displayGuiScreen`), `thaumcraft.MixinGuiIngameForgeRunicShield` (`GuiIngameForge.renderHealth`), `hud.MixinGuiIngameOffhandSide` (`GuiIngame.renderHotbar`, offhand slot to the right; [client.md](client.md#hotbar-side)), `somnia.MixinNetHandlerPlayClientBedSeat` (`NetHandlerPlayClient.handleSetPassengers`, one action-bar line on the bed seat; [somnia.md](somnia.md)). Common: `explosion.MixinExplosionBurstOwner` (`Explosion.getExplosivePlacedBy`, a Botania mana burst's shooter is credited; [reskillable.md](reskillable.md)).
+- **Client:** `MixinMinecraftMouseGrab` (`displayGuiScreen`), `thaumcraft.MixinGuiIngameForgeRunicShield` (`GuiIngameForge.renderHealth`), `hud.MixinGuiIngameOffhandSide` (`GuiIngame.renderHotbar`, offhand slot to the right; [client.md](client.md#hotbar-side)), `somnia.MixinNetHandlerPlayClientBedSeat` (`NetHandlerPlayClient.handleSetPassengers`, one action-bar line on the bed seat; [somnia.md](somnia.md)). `client.MixinChunkProviderClientOrphanTiles` (`ChunkProviderClient.loadChunk` HEAD, drops the replaced chunk's tile entities; [rtg.md](rtg.md#doubled-tile-entities-on-the-client-fix-and-diagnostic)). Common: `explosion.MixinExplosionBurstOwner` (`Explosion.getExplosivePlacedBy`, a Botania mana burst's shooter is credited; [reskillable.md](reskillable.md)).
 - **Common:** `MixinWorldRiftLight`, `MixinWorldProviderDrySpawn` (dry player spawn, [server.md](server.md#dry-world-spawn)), `MixinWorldFixedSkylight` (Aurorian sky-light fix), `MixinWorldCheckLight`, `lighting.MixinChunkBulkRelight`, `lighting.MixinChunkGapRecheck`, `lighting.MixinChunkPopulateLight`, `lighting.MixinTemplateBulkRelight`, `MixinBlockRiftLight`, `MixinMobSpawnerBaseLogic`, `MixinTileEntityLockableLoot`, `MixinItemStackQualityDurability`, `MixinItemStackDurability`, `MixinItemStackRarity`, `MixinItemRarity`, `MixinBlockCropsSeed`, `MixinEntityCreeperPowered`, `MixinChunkProviderServerHome` ([comfort.md](comfort.md#player-homes)), `MixinPlayerInteractionManagerMining` ([stamina.md](stamina.md#mining--herbalism)).
 
 Charm village paste (`mixins.aqtweaks.charm.json`, `required: true`) is on the same jar `MixinConfigs` so Charm `ASMHooks` is mixed before Charm’s transformer defines it. MixinBooter 11 reads `MixinConfigs` from the jar manifest (set in `build.gradle`). Do not register these json files from `AQTweaksLateMixinLoader`. Missing either fails load. Charm is `@Mod required-after` (Curse / pack prerequisite).
 
 ### MixinBooter late loader
 
-`AQTweaksLateMixinLoader` returns these 43 configs (MixinBooter / Fugue). Charm paste is **not** here — it is on jar `MixinConfigs` with the early json. Its `shouldMixinConfigQueue(String)` override gates 9 configs conditionally when their target parent mod is loaded (`geographicraft`, `atum`, `theaurorian`, `dsurround`, `mdecore`, `solcarrot`, `travelerstitles`, `spartanweaponry`, `smarthud`); other late configs rely on `required: false` alone.
+`AQTweaksLateMixinLoader` returns these 45 configs (MixinBooter / Fugue). Charm paste is **not** here — it is on jar `MixinConfigs` with the early json. Its `shouldMixinConfigQueue(String)` override gates 11 configs conditionally when their target parent mod is loaded (`geographicraft`, `atum`, `theaurorian`, `dsurround`, `mdecore`, `solcarrot`, `travelerstitles`, `spartanweaponry`, `smarthud`, `reskillable`, `lycanitesmobs`); other late configs rely on `required: false` alone.
 
 | File | `required` | Module | If parent jar missing |
 | --- | --- | --- | --- |
@@ -182,6 +183,7 @@ Charm village paste (`mixins.aqtweaks.charm.json`, `required: true`) is on the s
 | `mixins.aqtweaks.animania.json` | false | Advancement: cancel Animania `onWorldLoad` | Skip |
 | `mixins.aqtweaks.somnia.json` | false | Somnia: chunk light fix, 3-tier SMP sleep (Case A/B/C), Case B 2x time, fatigue tuning, chat notifications & wake camera fix | Skip |
 | `mixins.aqtweaks.incontrol.json` | false | Spawning: `MixinInControlPotentialSpawns`, `MixinInControlSpawnRules` (Stage 6 takeover), `MixinPotentialSpawnRuleIndex`, `MixinStructureCache`, `MixinStructureCacheHome` | Skip |
+| `mixins.aqtweaks.lycanitesmobs.json` | false | Spawning: `MixinBaseCreatureEntity` re-applies `aqtweaks:statmods` after `applyDynamicAttributes` ([spawning.md](spawning.md)). Queued only if `lycanitesmobs` is loaded | Not queued |
 | `mixins.aqtweaks.bettermineshafts.json` | false | Better Mineshafts locate pin + entrance stub + Tweaks placement + RTG 9 mineshaft paste hook (`MixinChunkGeneratorRTGMineshaftPaste`) | Skip |
 | `mixins.aqtweaks.randomportals.json` | false | TF grass pad + Aether island pad on RP generate | Skip |
 | `mixins.aqtweaks.chisel.json` | false | Game Stages: Chisel GUI + `canChisel` | Skip |
@@ -251,6 +253,7 @@ Forge `@Config` on nested classes in `ArcanaQuestTweaksConfig` (plus JSON config
 | `aqtweaks_bettermineshafts.cfg` | `BetterMineshaftsModuleConfig` |
 | `aqtweaks_dynamicstealth.cfg` | `DynamicStealthPerfConfig` |
 | `aqtweaks_minemenu.cfg` | `MineMenuModuleConfig` |
+| `aqtweaks_backpacks.cfg` | `BackpacksModuleConfig` |
 | `aqtweaks_nether.cfg` | `NetherModuleConfig` |
 | `aqtweaks_paragon.cfg` | `ParagonModuleConfig` |
 | `aqtweaks_additions.cfg` | `AdditionsModuleConfig` |

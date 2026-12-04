@@ -9,27 +9,33 @@ class PraetorHazardTest {
 
     @Test
     void safeGroundIsNotAHazard() {
-        assertFalse(PraetorHazard.inHazard(false, false, false, false, false));
+        assertFalse(PraetorHazard.inHazard(false, false, false, false, false, false));
     }
 
     @Test
     void lavaAndFireAreHazards() {
-        assertTrue(PraetorHazard.inHazard(true, false, false, false, false));
-        assertTrue(PraetorHazard.inHazard(false, true, false, false, false));
+        assertTrue(PraetorHazard.inHazard(true, false, false, false, false, false));
+        assertTrue(PraetorHazard.inHazard(false, true, false, false, false, false));
     }
 
     @Test
     void headUnderLiquidIsAHazardEvenWhenFireImmune() {
-        assertTrue(PraetorHazard.inHazard(false, false, false, true, true));
+        assertTrue(PraetorHazard.inHazard(false, false, false, true, false, true));
     }
 
     @Test
     void fireImmuneIgnoresFireAndLava() {
-        assertFalse(PraetorHazard.inHazard(true, true, false, false, true));
+        assertFalse(PraetorHazard.inHazard(true, true, false, false, false, true));
+    }
+
+    @Test
+    void feetInNonWaterLiquidOrQuicksandIsAHazard() {
+        assertTrue(PraetorHazard.inHazard(false, false, false, false, true, false));
+        assertTrue(PraetorHazard.inHazard(false, false, false, false, true, true));
     }
 
     @Test
     void magmaOrCactusIsAHazard() {
-        assertTrue(PraetorHazard.inHazard(false, false, true, false, false));
+        assertTrue(PraetorHazard.inHazard(false, false, true, false, false, false));
     }
 }

@@ -17,6 +17,7 @@ import net.minecraft.entity.monster.EntityEnderman;
 import net.minecraft.entity.monster.EntityPigZombie;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
@@ -114,6 +115,7 @@ final class SpawnRuleApplier {
     }
 
     static void apply(EntityLiving mob, ModifierPlan plan, GearTable.Loadout loadout) {
+        NBTTagCompound statMods = new NBTTagCompound();
         for (String stat : plan.stats()) {
             IAttributeInstance attribute = mob.getEntityAttribute(ATTRIBUTES.get(stat));
             if (attribute == null) {
@@ -124,6 +126,16 @@ final class SpawnRuleApplier {
             if ("health".equals(stat)) {
                 mob.setHealth((float) changed);
             }
+            double[] change = plan.change(stat);
+            if (change != null) {
+                NBTTagCompound pair = new NBTTagCompound();
+                pair.setDouble("m", change[0]);
+                pair.setDouble("a", change[1]);
+                statMods.setTag(stat, pair);
+            }
+        }
+        if (statMods.getSize() > 0) {
+            mob.getEntityData().setTag(LycanitesAttributeHooks.STAT_MODS_TAG, statMods);
         }
         for (String potion : plan.potions()) {
             addPotion(mob, potion);

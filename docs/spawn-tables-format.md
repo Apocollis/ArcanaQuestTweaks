@@ -2,7 +2,7 @@
 
 Replaces `spawn.json` (In Control's spawn rules) with three files that Tweaks reads. In Control stays installed and keeps making the real decisions until a comparison log shows Tweaks would decide the same. Loot stays in In Control. Everything here was checked against the pack's `spawn.json`, In Control 3.10.5 and McJty Tools 1.12-0.0.21.
 
-Files live in the pack folder (`config/arcanaquest/`) next to the classification files. All three are JSON arrays of rules, one rule per line, with `//` comments and trailing commas allowed (the same reading as the pack scripts). **Row order is evaluation order.**
+Files live in the pack folder (`config/arcanaquest/`) next to the classification files (including optional `mob_heighttiers.json` for `PotentialSpawnTable`, see [spawning.md](spawning.md)). `spawn_conditions.json`, `spawn_modifiers.json`, and `spawn_gear.json` are JSON arrays of rules, one rule per line, with `//` comments and trailing commas allowed (the same reading as the pack scripts). **Row order is evaluation order.**
 
 | File | Decides | Match rule |
 | --- | --- | --- |

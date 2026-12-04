@@ -96,6 +96,7 @@ Light reaches the client only inside chunk data, or when the client runs its own
 | `mixin/atum/MixinMapGenRuin.java` | Makes the ruin-vs-pyramid overlap test independent of which pyramid starts are already stored (it looks up to 4 chunks away but only 8 are generated) |
 | `mixin/atum/MixinAtumClientEvents.java` | Late mixin canceling Atum's yellow EXP fog and 2D screen-space `renderSand` storm overlay |
 | `mixin/MixinGuiCreateWorld.java` | Sets default world type on Create New World |
+| `client/ClientChunkTrace.java` (`/aqtiles`, `Chunk Resend Trace`), `mixin/client/MixinChunkProviderClientOrphanTiles.java` | Doubled spawner particles: diagnostic command and trace, plus the fix that drops a replaced chunk's tile entities ([rtg.md](rtg.md#doubled-tile-entities-on-the-client-fix-and-diagnostic)) |
 | `mixin/toughnessbar/MixinEventHandlerClient.java` | Optional Toughness Bar overlay |
 | `client/HotbarSideLayout.java`, `client/SpartanQuiverProbe.java`, `client/SmartHudRows.java` | Hotbar-side layout rule and the quiver-showing probe ([Hotbar side](#hotbar-side)) |
 | `mixin/hud/MixinGuiIngameOffhandSide.java`, `mixin/spartanweaponry/MixinHudQuiverAmmo.java`, `mixin/smarthud/MixinSmartHudSlotRenderer.java` | Offhand to the right, quiver after it, Smart HUD after both |
@@ -214,6 +215,8 @@ Exact `@Config.Name` strings and code defaults, so the doc and the cfg cannot dr
 | Abrasion Wear Interval Seconds | `10` | AtumModuleConfig | Seconds between durability wear ticks on unsheltered non-Atum armor. |
 | Eye Protection Gear Whitelist | `(list)` | HazardGearConfig (`eye_protection`) | Moved to `aqtweaks_hazard_gear.cfg`: item registry names (wildcards, optional `:meta`) protecting eyes in armor HEAD or Baubles HEAD slots against sandstorm blindness. |
 | Sandstorm Resistant Armor Whitelist | `(list, incl. thaumicaugmentation:thaumium_robes_*, etc.)` | HazardGearConfig (`atum`) | Moved to `aqtweaks_hazard_gear.cfg`: item registry names (wildcards, optional `:meta`) immune to sandstorm abrasion wear and qualifying for Tier 2 scour mitigation. |
+| Chunk Resend Trace | `false` | ClientModuleConfig (`chunk trace`) | Logs `[aqtweaks chunk trace]` with a stack trace whenever the client loads a chunk over one it already holds. Diagnostic only. |
+| Fix Orphaned Client Tile Entities | `true` | ClientModuleConfig (`chunk trace`) | Drops the old chunk's tile entities from the world lists when the client replaces a chunk (doubled spawner particles). Needs a restart. |
 
 ## Do not regress
 

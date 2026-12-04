@@ -82,7 +82,8 @@ final class PraetorRouter {
         boolean magmaCactus = at == net.minecraft.init.Blocks.CACTUS || at == net.minecraft.init.Blocks.MAGMA
                 || below == net.minecraft.init.Blocks.MAGMA;
         boolean headInLiquid = w.getBlockState(head).getMaterial().isLiquid();
-        if (!PraetorHazard.inHazard(e.isInLava(), inFire, magmaCactus, headInLiquid, e.isImmuneToFire())) {
+        boolean feetInBadFluid = badFluidOrTrap(w.getBlockState(feet), e.isImmuneToFire());
+        if (!PraetorHazard.inHazard(e.isInLava(), inFire, magmaCactus, headInLiquid, feetInBadFluid, e.isImmuneToFire())) {
             return;
         }
         if (BattlemageBlink.unstick(e, PraetorConfig.hazardEscapeRadius)) {
@@ -94,6 +95,22 @@ final class PraetorRouter {
                 LOG.warn("Praetor at {} is in a hazard and found no safe spot within {} blocks", e.getPosition(), PraetorConfig.hazardEscapeRadius);
             }
         }
+    }
+
+    /**
+     * A liquid other than plain water: lava (only if it can burn), Liquid Death and other modded fluids. Fluid blocks are
+     * matched by type, not material, because Biomes O' Plenty's quicksand uses {@code Material.WATER}.
+     */
+    private static boolean badFluidOrTrap(net.minecraft.block.state.IBlockState state, boolean fireImmune) {
+        net.minecraft.block.Block b = state.getBlock();
+        if (b == net.minecraft.init.Blocks.WATER || b == net.minecraft.init.Blocks.FLOWING_WATER) {
+            return false;
+        }
+        net.minecraft.block.material.Material m = state.getMaterial();
+        if (m == net.minecraft.block.material.Material.LAVA) {
+            return !fireImmune;
+        }
+        return m.isLiquid() || b instanceof net.minecraftforge.fluids.IFluidBlock;
     }
 
     static void hurt(EntityLivingBase living, LivingHurtEvent event) {

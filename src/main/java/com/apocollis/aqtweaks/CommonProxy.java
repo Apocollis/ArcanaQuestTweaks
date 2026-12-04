@@ -176,6 +176,10 @@ public class CommonProxy {
             }
         }
 
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("wearablebackpacks")) {
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.backpacks.BackpackRightClickGuard());
+        }
+
         if (net.minecraftforge.fml.common.Loader.isModLoaded("somnia")) {
             com.apocollis.aqtweaks.somnia.SomniaSleepHandler.init();
         }

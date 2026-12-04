@@ -32,6 +32,8 @@ public final class SpawnTableBuilder {
     private final SpawnTableSources sources;
     private final Map<String, String> mobToTier = new HashMap<String, String>();
     private final Set<String> undergroundOnly;
+    /** Mobs of mob_heighttiers.json that are not disabled; their Overworld rows come from the tiers alone. */
+    private final Set<String> tierMobs = new HashSet<String>();
 
     private SpawnTableBuilder(SpawnTableSources sources) {
         this.sources = sources;
@@ -45,6 +47,13 @@ public final class SpawnTableBuilder {
         only.removeAll(sources.disabled);
         only.removeAll(sources.waterMobs);
         undergroundOnly = only;
+        for (SpawnTableSources.HeightTier tier : sources.heightTiers) {
+            for (SpawnTableSources.TierMob mob : tier.mobs) {
+                if (!sources.disabled.contains(mob.mob)) {
+                    tierMobs.add(mob.mob);
+                }
+            }
+        }
     }
 
     public static List<SpawnRuleSpec> build(SpawnTableSources sources) {
@@ -82,7 +91,7 @@ public final class SpawnTableBuilder {
             List<String> biomes = listOf(sources.biomeMappings, name);
             List<String> active = new ArrayList<String>();
             for (String mob : category.getValue()) {
-                if (!sources.disabled.contains(mob) && !extraMobs.contains(mob)) {
+                if (!sources.disabled.contains(mob) && (!extraMobs.contains(mob) || tierMobs.contains(mob))) {
                     active.add(mob);
                 }
             }
@@ -113,6 +122,9 @@ public final class SpawnTableBuilder {
             }
         }
         for (Map.Entry<String, Map<Integer, Set<String>>> mob : mobBiomes.entrySet()) {
+            if (tierMobs.contains(mob.getKey())) {
+                continue;
+            }
             for (Map.Entry<Integer, Set<String>> entry : mob.getValue().entrySet()) {
                 rules.add(spawnRow(entry.getKey(), new ArrayList<String>(entry.getValue()), null, null,
                         mob.getKey()));
@@ -122,7 +134,14 @@ public final class SpawnTableBuilder {
         addDimension(rules, -1, active(listOf(sources.biomeTypes, "nether")));
         addDimension(rules, 1, active(listOf(sources.biomeTypes, "end")));
         addDimension(rules, 10, active(listOf(sources.biomeTypes, "dark")));
-        addDimension(rules, 0, active(listOf(sources.biomeTypes, "any")));
+        List<String> anyMobs = active(listOf(sources.biomeTypes, "any"));
+        List<String> anyOutsideTiers = new ArrayList<String>();
+        for (String mob : anyMobs) {
+            if (!tierMobs.contains(mob)) {
+                anyOutsideTiers.add(mob);
+            }
+        }
+        addDimension(rules, 0, anyOutsideTiers);
 
         for (String structure : new TreeSet<String>(sources.structures.keySet())) {
             for (String mob : active(sources.structures.get(structure))) {
@@ -130,7 +149,12 @@ public final class SpawnTableBuilder {
             }
         }
 
+        addHeightTierRows(rules, mobBiomes, anyMobs);
+
         for (SpawnTableSources.DepthsEntry depths : sources.depths) {
+            if (tierMobs.contains(depths.mob)) {
+                continue;
+            }
             SpawnTableSources.TierParams tier = tierOf(depths.mob);
             rules.add(SpawnRuleSpec.spawn(0, null, null,
                     depths.maxHeight != null ? depths.maxHeight : DEFAULT_DEPTHS_HEIGHT,
@@ -144,6 +168,37 @@ public final class SpawnTableBuilder {
 
         rules.add(SpawnRuleSpec.removal(10, BENEATH_VANILLA));
         return Collections.unmodifiableList(rules);
+    }
+
+    /**
+     * One Overworld row per mob and height tier it is listed in. A tier that overrides biomes, a mob in the
+     * {@code any} category, or a mob with no Overworld biome category uses every biome; otherwise the mob's own
+     * Overworld biomes. Weight, group size and cap come from the entry, then the tier, then the mob's own tier.
+     */
+    private void addHeightTierRows(List<SpawnRuleSpec> rules, Map<String, Map<Integer, Set<String>>> mobBiomes,
+                                   List<String> anyMobs) {
+        for (SpawnTableSources.HeightTier band : sources.heightTiers) {
+            for (SpawnTableSources.TierMob entry : band.mobs) {
+                String mob = entry.mob;
+                if (sources.disabled.contains(mob)) {
+                    continue;
+                }
+                List<String> biomes = null;
+                Map<Integer, Set<String>> byDimension = mobBiomes.get(mob);
+                if (!band.overrideBiome && !anyMobs.contains(mob) && byDimension != null
+                        && byDimension.get(0) != null) {
+                    biomes = new ArrayList<String>(byDimension.get(0));
+                }
+                SpawnTableSources.TierParams tier = tierOf(mob);
+                int weight = entry.weight != null ? entry.weight
+                        : tier.weight + (undergroundOnly.contains(mob) ? UNDERGROUND_WEIGHT_BONUS : 0)
+                                + band.weightBonus + entry.weightBonus;
+                rules.add(SpawnRuleSpec.spawnInBand(0, biomes, band.minHeight, band.maxHeight, band.includeSurface,
+                        mob, weight, entry.groupMin != null ? entry.groupMin : tier.groupMin,
+                        entry.groupMax != null ? entry.groupMax : tier.groupMax,
+                        entry.maxCount != null ? entry.maxCount : tier.limit, sources.waterMobs.contains(mob)));
+            }
+        }
     }
 
     private void addDimension(List<SpawnRuleSpec> rules, int dimension, List<String> mobs) {

@@ -53,7 +53,8 @@ public class AQTweaksLateMixinLoader implements ILateMixinLoader {
                 "mixins.aqtweaks.travelerstitles.json",
                 "mixins.aqtweaks.spartanweaponry.json",
                 "mixins.aqtweaks.smarthud.json",
-                "mixins.aqtweaks.reskillable.json");
+                "mixins.aqtweaks.reskillable.json",
+                "mixins.aqtweaks.lycanitesmobs.json");
     }
 
     @Override
@@ -87,6 +88,9 @@ public class AQTweaksLateMixinLoader implements ILateMixinLoader {
         }
         if ("mixins.aqtweaks.reskillable.json".equals(mixinConfig)) {
             return Loader.isModLoaded("reskillable");
+        }
+        if ("mixins.aqtweaks.lycanitesmobs.json".equals(mixinConfig)) {
+            return Loader.isModLoaded("lycanitesmobs");
         }
         return true;
     }

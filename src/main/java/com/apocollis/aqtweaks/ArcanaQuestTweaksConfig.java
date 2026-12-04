@@ -869,6 +869,11 @@ public class ArcanaQuestTweaksConfig {
             @Config.Name("Chunk Resend Trace")
             @Config.Comment("Logs [aqtweaks chunk trace] with a stack trace whenever the client loads a chunk over one it already holds. Diagnostic only.")
             public boolean enabled = false;
+
+            @Config.Name("Fix Orphaned Client Tile Entities")
+            @Config.Comment("When the client replaces a chunk it already holds (a repeated full chunk packet), drops the old chunk's tile entities from the world lists. Stops doubled spawner particles and duplicate tile ticking. Needs a restart.")
+            @Config.RequiresMcRestart
+            public boolean fixOrphanTiles = true;
         }
 
         public static class RunicHud {
@@ -4145,6 +4150,13 @@ public class ArcanaQuestTweaksConfig {
             } catch (IllegalAccessException ignored) {
             }
         }
+    }
+
+    @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_backpacks")
+    public static class BackpacksModuleConfig {
+        @Config.Name("Block Right Click Equip")
+        @Config.Comment("When true, right-clicking a Wearable Backpacks backpack in the air no longer equips it into the bauble slot (that path leaves it without inventory data and opening it crashes). Place it on a block and sneak-break it to equip. Placing on a block is unaffected.")
+        public static boolean blockRightClickEquip = true;
     }
 
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_nether")

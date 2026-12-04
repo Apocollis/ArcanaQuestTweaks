@@ -217,6 +217,8 @@ public final class PotentialSpawnTable {
                             + (row.spec.limit * traceCache.getValidPlayers(world))
                             + (row.spec.structure != null ? ", needs structure " + row.spec.structure : "")
                             + (row.spec.maxHeight != null ? ", max height " + row.spec.maxHeight : "")
+                            + (row.spec.minHeight != null ? ", min height " + row.spec.minHeight
+                                    + (row.spec.includeSurface ? " (or sky visible)" : "") : "")
                             + " (note: only logged every 2 s per mob and result)");
                 }
             }
@@ -256,6 +258,10 @@ public final class PotentialSpawnTable {
             return true;
         }
         if (spec.maxHeight != null && pos.getY() > spec.maxHeight) {
+            return false;
+        }
+        if (spec.minHeight != null && pos.getY() < spec.minHeight
+                && !(spec.includeSurface && world.canBlockSeeSky(pos))) {
             return false;
         }
         if (spec.water && world.getBlockState(pos.down()).getBlock() != Blocks.WATER) {
