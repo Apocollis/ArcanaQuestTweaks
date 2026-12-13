@@ -2,6 +2,7 @@ package com.apocollis.aqtweaks.thaumcraft.praetor;
 
 import com.apocollis.aqtweaks.ArcanaQuestTweaksConfig.PraetorConfig;
 import com.apocollis.aqtweaks.thaumcraft.battlemage.BattlemageBlink;
+import com.apocollis.aqtweaks.thaumcraft.battlemage.CultistMovement;
 import com.apocollis.aqtweaks.thaumcraft.battlemage.FocusLibrary;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
@@ -25,6 +26,11 @@ final class PraetorRouter {
     private static final Logger LOG = LogManager.getLogger("AQTweaks-Praetor");
     private static final Map<Entity, PraetorState> STATES = Collections.synchronizedMap(new WeakHashMap<>());
 
+    /** A target closer than this is in melee; farther, the Praetor wants to approach. */
+    private static final double MELEE_REACH = 3.0D;
+    /** A roaming Praetor treats a player this close as somewhere to cross to. */
+    private static final double ROAM_RANGE = 40.0D;
+
     private PraetorRouter() {}
 
     /** Server, once per Praetor instance: swap the stock orb attack for the foci and add the ability task and the shield. */
@@ -42,6 +48,9 @@ final class PraetorRouter {
             LOG.warn("No Praetor ranged focus resolved ({}); the stock orb attack is kept", java.util.Arrays.toString(PraetorConfig.rangedFoci));
         }
         e.tasks.addTask(2, brain);
+        if (PraetorConfig.bypassBlink) {
+            CultistMovement.install(e, () -> guard(e, state));
+        }
         PraetorShield.initFull(e);
     }
 
@@ -64,25 +73,26 @@ final class PraetorRouter {
             if (PraetorConfig.hazardEscape && living instanceof EntityLiving && living.ticksExisted % PraetorHazard.CHECK_INTERVAL == 0) {
                 hazardEscape((EntityLiving) living, s);
             }
-            if (PraetorConfig.bypassBlink && living instanceof EntityLiving) {
-                bypass((EntityLiving) living, s);
-            }
         }
     }
 
-    /** Blink past a hazard, short wall, liquid stretch or gap on the way to the target instead of walking into it. */
-    private static void bypass(EntityLiving e, PraetorState s) {
-        EntityLivingBase target = e.getAttackTarget();
+    /** Navigator guard (every tick, after the tasks): blink past a hazard, short wall, liquid stretch or gap, or stop at it. */
+    private static void guard(EntityLiving e, PraetorState s) {
         if (!e.isEntityAlive()) {
             return;
         }
-        boolean approaching = false;
-        if (target != null) {
-            double dist = e.getDistance(target);
-            boolean los = e.getEntitySenses().canSee(target);
-            approaching = !los || dist < PraetorConfig.castMinRange || dist > PraetorConfig.castMaxRange;
+        EntityLivingBase target = e.getAttackTarget();
+        if (target == null) {
+            // Roaming: a player within follow range still counts as somewhere to cross to.
+            net.minecraft.entity.player.EntityPlayer p = e.world.getClosestPlayerToEntity(e, ROAM_RANGE);
+            if (p != null && !p.isSpectator() && !p.capabilities.isCreativeMode) {
+                target = p;
+            }
         }
+        // A melee mob: it always wants to close on its target, bolts are secondary (user, 2026-12-06).
+        boolean approaching = target != null && e.getDistance(target) > MELEE_REACH;
         double hp = e.getMaxHealth() > 0.0F ? e.getHealth() / e.getMaxHealth() : 1.0D;
+        s.bypass.roamEnabled = PraetorConfig.roamAcrossHazards;
         s.bypass.tick(s, target, s.ai, approaching, hp, PraetorConfig.escapeHealthFraction);
     }
 
@@ -107,7 +117,6 @@ final class PraetorRouter {
         }
         if (BattlemageBlink.unstick(e, PraetorConfig.hazardEscapeRadius)) {
             s.hazardRetryAt = 0;
-            s.bypass.noteEscape(e.ticksExisted);
         } else {
             s.hazardRetryAt = e.ticksExisted + PraetorHazard.RETRY_TICKS;
             if (!s.hazardWarned) {

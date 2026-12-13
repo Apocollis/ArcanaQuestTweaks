@@ -123,6 +123,10 @@ Exact `@Config.Name` strings and code defaults, so the doc and the cfg cannot dr
 - Do not move Cambion paste/skip into this module; it shares village overlap with RTG.
 - Do not load `CTBewitchmentSpinningWheel` from always-on bus classes. Input count stays 1–4.
 
+## Canon silver
+
+The pack's canon silver is Embers silver tools and Metallurgy silver armor; Bewitchment's own silver tools and armor are retired in the pack scripts (`canonical_metals.zs`). Bewitchment applies its silver bonuses (silver weakness damage, silver armor protection) to the items in `MaterialHandler.SILVER_TOOLS` and `SILVER_ARMOR`, two plain `HashSet<Item>`s. `bewitchment/CanonSilver.register()` (called from `CommonProxy.postInit` when `bewitchment` is loaded, compile-hard against the Bewitchment jar in `libs/`) adds the configured items once every registry is filled. Config (`aqtweaks_bewitchment.cfg`): `Enable Canon Silver` (true), `Canon Silver Tools` (`embers:axe_silver`, `hoe_silver`, `pickaxe_silver`, `shovel_silver`, `sword_silver`) and `Canon Silver Armor` (`metallurgy:silver_helmet`, `chestplate`, `leggings`, `boots`). Ids that are not registered are skipped. The log line `Canon silver: N tools and M armor pieces ...` shows what was added.
+
 ## Out of scope unless asked
 
 - Warp on ritual start

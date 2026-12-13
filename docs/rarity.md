@@ -40,6 +40,7 @@ For one stack: native `Item.getRarity`, then the enchantment mapping, then the q
 | `Show Rarity Subtitle` | false | a tooltip line under the name with the tier |
 | `Subtitle Visibility` | ALL | or ABOVE_COMMON, HIGH_ONLY |
 | `Subtitle Style` | ICON | or CLEAN |
+| `Hotbar Name Style` | ALL_TIERS | the item name popup above the hotbar: ALL_TIERS (tier color replaces any color in the name, Mythic is the rainbow, Common stays white), MYTHIC_ONLY or OFF (vanilla white) |
 
 ## How it works
 
@@ -52,13 +53,13 @@ For one stack: native `Item.getRarity`, then the enchantment mapping, then the q
 
 - Quality Tools adds a separate `Quality: <name>` tooltip line colored from its own JSON; the rarity color is on the name line. Its quality JSON colors changed from `blue` to `dark_aqua` in the DEVBOX on 2026-11-10 to match Rare.
 - The Crafting Runes (`sccraftingrunes:itemcommonmat`, `itemuncommonmat`, `itemraremat`, `itemlegendarymat`) color their own names with lang codes (`§a`, `§3`, `§6`), so they never show the rarity color and need no override.
-- The hotbar item-name popup is plain white in vanilla and is not changed. A hook for it is parked in `.plans/parked/20261110-0745-hotbar-rarity-name-hook.md`.
+- The hotbar item-name popup is drawn white by vanilla; `client/MixinItemHighlightTip` (client list of the early json, `remap = false`, a Forge method) injects at the return of `Item.getHighlightTip` and calls `client/RarityHotbarName.format`, which uses the pure `RarityHotbarFormat` (strips every `§` code from the name, keeps the italic prefix of a renamed item, applies the tier color or the Mythic rainbow). An item that overrides `getHighlightTip` itself bypasses it.
 - A mod that overrides `Item.getForgeRarity` itself bypasses the `Item` mixin (check in game).
 - The enchantment read happens on every `getRarity` call for an enchanted stack. If Spark shows it, add a per-tag cache.
 
 ## Files
 
-`rarity/RarityModule`, `RarityRegistry`, `RarityOverrides`, `RarityTier`, `RarityColors`, `RarityOverrideParser`, `RarityEnchantTier`, `RarityQualityTier`, `RarityRainbow`, `client/RarityTooltipHandler`, `mixin/MixinItemStackRarity`, `mixin/MixinItemRarity` (both in `mixins.aqtweaks.early.json`), `ClientProxy` (tooltip handler), `CommonProxy.preInit` (`RarityModule.init`), `ArcanaQuestTweaksConfig` (`RarityModuleConfig`, reload hook), lang keys `aqtweaks.rarity.tier.*` and `aqtweaks.rarity.icon.*`.
+`rarity/RarityModule`, `RarityRegistry`, `RarityOverrides`, `RarityTier`, `RarityColors`, `RarityOverrideParser`, `RarityEnchantTier`, `RarityQualityTier`, `RarityRainbow`, `client/RarityTooltipHandler`, `client/RarityHotbarName`, `RarityHotbarFormat`, `mixin/client/MixinItemHighlightTip`, `mixin/MixinItemStackRarity`, `mixin/MixinItemRarity` (both in `mixins.aqtweaks.early.json`), `ClientProxy` (tooltip handler), `CommonProxy.preInit` (`RarityModule.init`), `ArcanaQuestTweaksConfig` (`RarityModuleConfig`, reload hook), lang keys `aqtweaks.rarity.tier.*` and `aqtweaks.rarity.icon.*`.
 
 ## Do not regress
 

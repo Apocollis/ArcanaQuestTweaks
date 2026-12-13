@@ -23,7 +23,8 @@
     "MixinEntitySpellBatTarget",
     "MixinEntityFocusCloud",
     "MixinFocusEngineOverchannel",
-    "MixinPlayerEventsRunicRecharge"
+    "MixinPlayerEventsRunicRecharge",
+    "MixinConfigResearchDeepDown"
   ],
   "client": [
     "MixinRunicShieldingHudHandler",

@@ -8,14 +8,24 @@ import org.junit.jupiter.api.Test;
 
 class StarterPerkMathTest {
 
-    // ---- Riposte ----
+    // ---- Hold the Line ----
 
     @Test
-    void parryWindowIncludesTheBoundaryAndRejectsNoShield() {
-        assertTrue(StarterPerkMath.isParry(0, 10));
-        assertTrue(StarterPerkMath.isParry(10, 10));
-        assertFalse(StarterPerkMath.isParry(11, 10));
-        assertFalse(StarterPerkMath.isParry(-1, 10));
+    void holdTheLineScalesPerEnemyBeyondTheFirstAndCaps() {
+        assertEquals(0.0, StarterPerkMath.holdTheLineReduction(0, 0.15, 0.60), 1e-9);
+        assertEquals(0.0, StarterPerkMath.holdTheLineReduction(1, 0.15, 0.60), 1e-9);
+        assertEquals(0.15, StarterPerkMath.holdTheLineReduction(2, 0.15, 0.60), 1e-9);
+        assertEquals(0.30, StarterPerkMath.holdTheLineReduction(3, 0.15, 0.60), 1e-9);
+        assertEquals(0.45, StarterPerkMath.holdTheLineReduction(4, 0.15, 0.60), 1e-9);
+        assertEquals(0.60, StarterPerkMath.holdTheLineReduction(5, 0.15, 0.60), 1e-9);
+        assertEquals(0.60, StarterPerkMath.holdTheLineReduction(10, 0.15, 0.60), 1e-9);
+    }
+
+    @Test
+    void holdTheLineIgnoresBadSettings() {
+        assertEquals(0.0, StarterPerkMath.holdTheLineReduction(5, 0.0, 0.60), 1e-9);
+        assertEquals(0.0, StarterPerkMath.holdTheLineReduction(5, 0.15, 0.0), 1e-9);
+        assertEquals(0.95, StarterPerkMath.holdTheLineReduction(50, 0.5, 5.0), 1e-9);
     }
 
     // ---- Steady Draw ----

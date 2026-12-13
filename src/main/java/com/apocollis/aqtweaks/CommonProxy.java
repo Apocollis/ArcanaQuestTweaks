@@ -134,10 +134,17 @@ public class CommonProxy {
             MinecraftForge.EVENT_BUS.register(com.apocollis.aqtweaks.thaumcraft.ThaumcraftFocusHooks.class);
             com.apocollis.aqtweaks.thaumcraft.ThaumcraftFocusHooks.warnNerfedHealFocus();
             DeepCrystalGenerator.register();
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.thaumcraft.ThaumcraftTriggerTick());
             com.apocollis.aqtweaks.thaumadditions.ThaumAdditionsModule.init();
             if (net.minecraftforge.fml.common.Loader.isModLoaded("botania")) {
                 com.apocollis.aqtweaks.thaumcraft.ManaRepairModule.init();
             }
+        }
+
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("traders")) {
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.traders.TraderScheduler());
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.traders.TraderLifetime());
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.traders.TraderLeaving());
         }
 
         if (net.minecraftforge.fml.common.Loader.isModLoaded("bewitchment")) {
@@ -208,6 +215,32 @@ public class CommonProxy {
             MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.twilightforest.CarminiteReactorVoidBreachHandler());
         }
 
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("twilightforest")
+                && net.minecraftforge.fml.common.Loader.isModLoaded("thaumcraft")) {
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.twilightforest.CarminiteReactorShellHintHandler());
+        }
+
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("gamestages")) {
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.gamestages.DimensionVisitStages());
+        }
+
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("gamestages")
+                && net.minecraftforge.fml.common.Loader.isModLoaded("thaumcraft")) {
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.gamestages.StageResearchBridge());
+        }
+
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("gamestages")) {
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.gamestages.ProgressionTriggerHandler());
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.gamestages.StageAnnouncer());
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.gamestages.StageHealthBonuses());
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.gamestages.StageFeatherBonuses());
+        }
+
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("gamestages")
+                && net.minecraftforge.fml.common.Loader.isModLoaded("thaumcraft")) {
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.gamestages.ResearchStageTriggers());
+        }
+
         if (net.minecraftforge.fml.common.Loader.isModLoaded("randomportals")
                 && net.minecraftforge.fml.common.Loader.isModLoaded("aether_legacy")) {
             MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.aether.AetherPortalLandingHandler());
@@ -259,6 +292,9 @@ public class CommonProxy {
                         new net.minecraft.util.ResourceLocation("effortlessbuilding", "reach_upgrade" + i));
                 if (item != null) item.setCreativeTab(null);
             }
+        }
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("bewitchment")) {
+            com.apocollis.aqtweaks.bewitchment.CanonSilver.register();
         }
         if (net.minecraftforge.fml.common.Loader.isModLoaded("qualitytools")) {
             com.apocollis.aqtweaks.qualitytools.QualityToolsModule.postInit();

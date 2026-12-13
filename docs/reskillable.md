@@ -148,7 +148,7 @@ Register in **preInit** (`ReskillablePerkRegistry`). CAD `getTraitConfig` still 
 | `aqtweaks:artificer` | magic | 0,0 | 3 | magic 20, not the other schools |
 | `aqtweaks:live_spark` | magic | 1,0 | 1 | Artificer |
 | `aqtweaks:cinder_ward` | magic | 2,0 | 1 | Artificer |
-| `aqtweaks:riposte` | defense | 1,1 | 0 (class perk) | not buyable |
+| `aqtweaks:hold_the_line` | defense | 1,1 | 0 (class perk) | not buyable |
 | `aqtweaks:steady_draw` | attack | 4,2 | 0 (class perk) | not buyable |
 | `aqtweaks:fleetfoot` | agility | 2,3 | 0 (class perk) | not buyable |
 | `aqtweaks:vein_rhythm` | mining | 2,2 | 0 (class perk) | not buyable |
@@ -275,7 +275,7 @@ Six class-exclusive perks, one per starter class (`.plans/archive/20261103-1255-
 
 | Perk | Class / skill | Effect | Notes |
 | --- | --- | --- | --- |
-| Riposte | Warrior / Defense | A shield raised at most `Riposte Parry Window Ticks` (10) before a hit parries it: the attacker is Stunned `Riposte Stagger Ticks` (10), the shield hold timer restarts (next stamina charge is a full interval away) and a sound/particle plays. | Vanilla and modded shields through `LivingAttackEvent` (the same frontal test as vanilla `canBlockDamageSource`, melee attackers only for the stagger); Aegis through `AegisBlockEvent` (Aegis is never billed, so only the stagger applies). One parry per 10 ticks. |
+| Hold the Line | Warrior / Defense | Damage from a living non-player attacker is cut by `Hold the Line Per Enemy` (0.15) for each enemy beyond the first within `Hold the Line Range` (8), up to `Hold the Line Cap` (0.60): 2 enemies 15%, 3 30%, 4 45%, 5 or more 60%. No shield, no timing. | Server `LivingHurtEvent` before armor, so armor and Resistance (Fortify) stack on top; enemies are living entities that are `IMob` or targeting the player (not players). Fall, fire, void and other entity-less damage is untouched. Pure rule `StarterPerkMath.holdTheLineReduction`. |
 | Steady Draw | Archer / Attack | Drawing a bow costs no stamina; the hold cost starts only after `Steady Draw Full Draw Ticks` (20) at the normal (Ranged Efficiency) interval; `Steady Draw Arrow Return Chance` (0.75) of arrows that hit a living entity drop as an arrow item at its feet. | Arrow return needs pickup status ALLOWED (Infinity arrows are creative-only in vanilla) and a vanilla `EntityTippedArrow`; tipped arrows come back as plain arrows. Hooks: `StaminaModule.onItemUseStart` / `onItemUseTick`, `ProjectileImpactEvent.Arrow`. |
 | Fleetfoot | Scout / Agility | Sneaking gives back `Fleetfoot Sneak Speed Restore` (0.5) of the vanilla sneak slowdown; sprint speed +`Fleetfoot Light Weapon Sprint Bonus` (10%) with a LIGHT weapon or empty hand (`StaminaModule.getWeaponType`); the first `Fleetfoot Free Sprint Ticks` (60) of a sprint run cost no stamina. | Two movement-speed modifiers (operation 2, not saved), checked every 5 ticks. The free start re-arms after `Fleetfoot Free Sprint Rearm Ticks` (40) of not sprinting, so stop-start sprinting cannot chain it. Cardio Master still lowers the per-spend cost after the free window; Adrenaline and Evasion do not read the sprint modifier. |
 | Vein Rhythm | Miner / Mining | Each pickaxe-class break of stone or ore within `Vein Rhythm Window Ticks` (40) of the last adds a stack (max 5), each +4% break speed; the stacks fade after the window. | Server-side break speed (`PlayerEvent.BreakSpeed`) with a per-player counter removed on logout. The client's own mining animation does not know the stacks. |
@@ -288,9 +288,7 @@ Effect numbers: `aqtweaks_reskillable.cfg` Starter Combat Perks, Starter Scholar
 
 | Category | Key | Default | Use |
 | --- | --- | --- | --- |
-| Starter Combat Perks | Riposte Parry Window Ticks | 10 | A hit is a parry when the shield was raised at most this long before it |
-| | Riposte Stagger Ticks | 10 | Stun on the attacker after a parry (0 disables) |
-| | Riposte Free Parry Block | true | A parried block costs no shield stamina |
+| Starter Combat Perks | Hold the Line Range / Per Enemy / Cap | 8 / 0.15 / 0.60 | Enemy radius, reduction per enemy beyond the first, and the largest total reduction |
 | | Steady Draw Full Draw Ticks | 20 | Bow draw time where the hold cost starts |
 | | Steady Draw Arrow Return Chance | 0.75 | Chance a hit arrow is returned as an item |
 | | Fleetfoot Sneak Speed Restore | 0.5 | Share of the vanilla sneak slowdown given back |

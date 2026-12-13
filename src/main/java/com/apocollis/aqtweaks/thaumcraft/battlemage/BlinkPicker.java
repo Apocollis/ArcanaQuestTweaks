@@ -63,6 +63,8 @@ public final class BlinkPicker {
         public int samples = 16;
         /** Fraction of the normal blink cooldown this blink sets (1 = full; the bypass uses less). */
         public double cooldownFactor = 1.0D;
+        /** Valid spots tried before giving up; 0 means the default of 3. */
+        public int maxAttempts;
         public final List<Penalty> penalties = new ArrayList<>();
     }
 

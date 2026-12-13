@@ -103,7 +103,7 @@ public class ReskillablePerkRegistry {
         event.getRegistry().register(new AqtweaksTrait("reach3", perks.reach3));
         event.getRegistry().register(new AqtweaksTrait("weapon_tempo", perks.weaponTempo));
         // Starter class perks: free, unobtainable otherwise (ClassPerkSupport). Appended, ids of earlier perks unchanged.
-        ClassPerkSupport.register(event.getRegistry(), "riposte", perks.riposte);
+        ClassPerkSupport.register(event.getRegistry(), "hold_the_line", perks.holdTheLine);
         ClassPerkSupport.register(event.getRegistry(), "steady_draw", perks.steadyDraw);
         ClassPerkSupport.register(event.getRegistry(), "fleetfoot", perks.fleetfoot);
         ClassPerkSupport.register(event.getRegistry(), "vein_rhythm", perks.veinRhythm);

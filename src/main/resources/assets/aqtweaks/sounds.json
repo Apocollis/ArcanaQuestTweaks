@@ -7,5 +7,14 @@
         "stream": true
       }
     ]
+  },
+  "spine_stage": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "aqtweaks:spine_stage",
+        "stream": true
+      }
+    ]
   }
 }

@@ -24,6 +24,8 @@ Each file covers: what Tweaks changes, how the **parent mod** implements the fea
 | Grimoire of Gaia | Grimoire of Gaia (`gaia`) | [grimoire-of-gaia.md](grimoire-of-gaia.md) |
 | Thaumcraft | Thaumcraft 6 | [thaumcraft.md](thaumcraft.md) |
 | Thaumcraft Additions | Thaumcraft 6 (new content owned by this pack: Shock and Aegis focus effects, Stun) | [thaumcraft-additions.md](thaumcraft-additions.md) |
+| Wandering traders | Traders Backport (`traders`): dawn spawn per player home with rising chance (guaranteed), home-anchored spawn mixin, one-game-day life that also ends in unloaded chunks, owner notice | [traders.md](traders.md) |
+| Harvest audit | `/aqharvest dump`: live listing of tool / armor materials, tool harvest levels and block harvest requirements (read-only) | [harvest-audit.md](harvest-audit.md) |
 | Crimson Battlemage | Thaumcraft 6 (four caster miniboss entities: library, casting, defence, blink and rift, phases, drops, Swarm Mage and Bombardier variants, and the Crimson Praetor ability layer; includes the tuning key reference) | [cultist-battlemage.md](cultist-battlemage.md) |
 | Bewitchment | Bewitchment + Thaumcraft | [bewitchment.md](bewitchment.md) |
 | Comfort | Vanilla + optional Thaumcraft, Simple Difficulty, Biomes O' Plenty; includes the player home areas (bed-anchored cached regions, `structure:home`, Hearthkeeper) | [comfort.md](comfort.md) |
@@ -70,7 +72,7 @@ Astral surface shrines, Bewitchment Cambion houses, and Mystical World thatch hu
 
 `ArcanaQuestTweaks` declares:
 
-`required-after:elenaidodge2;required-after:charm;after:incontrol;after:grimoireofgaia;after:thaumcraft;after:bewitchment;after:grapplemod;after:dynamicswordskills;after:baubles;after:embers;after:qualitytools;after:reskillable;after:effortlessbuilding;after:stats_keeper;after:randomportals;after:twilightforest;after:aether_legacy;after:metallurgy;after:theaurorian;after:thebetweenlands;after:chisel;after:gamestages;after:recipestages;after:simpletomb;after:chunksteward;after:thaumicaugmentation;after:geckolib3;after:patchouli`
+`required-after:elenaidodge2;required-after:charm;after:incontrol;after:grimoireofgaia;after:thaumcraft;after:bewitchment;after:grapplemod;after:dynamicswordskills;after:baubles;after:embers;after:qualitytools;after:reskillable;after:effortlessbuilding;after:stats_keeper;after:randomportals;after:twilightforest;after:da;after:ee;after:aether_legacy;after:metallurgy;after:theaurorian;after:thebetweenlands;after:chisel;after:gamestages;after:recipestages;after:simpletomb;after:chunksteward;after:thaumicaugmentation;after:geckolib3;after:patchouli`
 
 That is **not** the full parent list. Soft parents that Tweaks mixins or events against, without `after:` / `required-after:`:
 
@@ -151,8 +153,8 @@ That is **not** the full parent list. Soft parents that Tweaks mixins or events 
 
 Vanilla `World`, `MobSpawnerBaseLogic`, `TileEntityLockableLoot`, `ItemStack`, `BlockCrops`, `ChunkProviderServer`, `PlayerInteractionManager`, client `Minecraft`, client `ChunkProviderClient`, and `GuiIngameForge` are already loaded when late mixins prepare. Any new mixin on one of these goes in **`mixins.aqtweaks.early.json`**:
 
-- **Client:** `MixinMinecraftMouseGrab` (`displayGuiScreen`), `thaumcraft.MixinGuiIngameForgeRunicShield` (`GuiIngameForge.renderHealth`), `hud.MixinGuiIngameOffhandSide` (`GuiIngame.renderHotbar`, offhand slot to the right; [client.md](client.md#hotbar-side)), `somnia.MixinNetHandlerPlayClientBedSeat` (`NetHandlerPlayClient.handleSetPassengers`, one action-bar line on the bed seat; [somnia.md](somnia.md)). `client.MixinChunkProviderClientOrphanTiles` (`ChunkProviderClient.loadChunk` HEAD, drops the replaced chunk's tile entities; [rtg.md](rtg.md#doubled-tile-entities-on-the-client-fix-and-diagnostic)). Common: `explosion.MixinExplosionBurstOwner` (`Explosion.getExplosivePlacedBy`, a Botania mana burst's shooter is credited; [reskillable.md](reskillable.md)).
-- **Common:** `MixinWorldRiftLight`, `MixinWorldProviderDrySpawn` (dry player spawn, [server.md](server.md#dry-world-spawn)), `MixinWorldFixedSkylight` (Aurorian sky-light fix), `MixinWorldCheckLight`, `lighting.MixinChunkBulkRelight`, `lighting.MixinChunkGapRecheck`, `lighting.MixinChunkPopulateLight`, `lighting.MixinTemplateBulkRelight`, `MixinBlockRiftLight`, `MixinMobSpawnerBaseLogic`, `MixinTileEntityLockableLoot`, `MixinItemStackQualityDurability`, `MixinItemStackDurability`, `MixinItemStackRarity`, `MixinItemRarity`, `MixinBlockCropsSeed`, `MixinEntityCreeperPowered`, `MixinChunkProviderServerHome` ([comfort.md](comfort.md#player-homes)), `MixinPlayerInteractionManagerMining` ([stamina.md](stamina.md#mining--herbalism)).
+- **Client:** `client.MixinItemHighlightTip` (`Item.getHighlightTip`, hotbar name by rarity, [rarity.md](rarity.md)), `MixinMinecraftMouseGrab` (`displayGuiScreen`), `thaumcraft.MixinGuiIngameForgeRunicShield` (`GuiIngameForge.renderHealth`), `hud.MixinGuiIngameOffhandSide` (`GuiIngame.renderHotbar`, offhand slot to the right; [client.md](client.md#hotbar-side)), `somnia.MixinNetHandlerPlayClientBedSeat` (`NetHandlerPlayClient.handleSetPassengers`, one action-bar line on the bed seat; [somnia.md](somnia.md)). `client.MixinChunkProviderClientOrphanTiles` (`ChunkProviderClient.loadChunk` HEAD, drops the replaced chunk's tile entities; [rtg.md](rtg.md#doubled-tile-entities-on-the-client-fix-and-diagnostic)). Common: `explosion.MixinExplosionBurstOwner` (`Explosion.getExplosivePlacedBy`, a Botania mana burst's shooter is credited; [reskillable.md](reskillable.md)).
+- **Common:** `MixinWorldRiftLight`, `MixinWorldProviderDrySpawn` (dry player spawn, [server.md](server.md#dry-world-spawn)), `MixinWorldFixedSkylight` (Aurorian sky-light fix), `MixinWorldCheckLight`, `lighting.MixinChunkBulkRelight`, `lighting.MixinChunkGapRecheck`, `lighting.MixinChunkPopulateLight`, `lighting.MixinTemplateBulkRelight`, `MixinBlockRiftLight`, `MixinMobSpawnerBaseLogic`, `MixinTileEntityLockableLoot`, `MixinItemStackQualityDurability`, `MixinItemStackDurability`, `MixinItemStackRarity`, `MixinItemRarity`, `MixinItemHarvestLevel` ([harvest-audit.md](harvest-audit.md)), `MixinBlockCropsSeed`, `MixinEntityCreeperPowered`, `MixinTileEntityEndGateway` (End gateway use grants `ee_end_gateway`, [gamestages.md](gamestages.md)), `MixinChunkProviderServerHome` ([comfort.md](comfort.md#player-homes)), `MixinPlayerInteractionManagerMining` ([stamina.md](stamina.md#mining--herbalism)).
 
 Charm village paste (`mixins.aqtweaks.charm.json`, `required: true`) is on the same jar `MixinConfigs` so Charm `ASMHooks` is mixed before Charm’s transformer defines it. MixinBooter 11 reads `MixinConfigs` from the jar manifest (set in `build.gradle`). Do not register these json files from `AQTweaksLateMixinLoader`. Missing either fails load. Charm is `@Mod required-after` (Curse / pack prerequisite).
 
@@ -179,11 +181,13 @@ Charm village paste (`mixins.aqtweaks.charm.json`, `required: true`) is on the s
 | `mixins.aqtweaks.depthsupdate.json` | false | Depths: `MixinHeightManager` dimension-indexed `HeightCache` for `HeightManager.get(int)` and `isExtended(int)` | Skip |
 | `mixins.aqtweaks.gaia.json` | false | Grimoire of Gaia drop pierce + recast bolts/bombs + Deathword ranged | Skip |
 | `mixins.aqtweaks.effortlessbuilding.json` | false | Reskillable Building EB place reach + max blocks | Skip |
-| `mixins.aqtweaks.thaumcraft.json` | false | Thaumcraft focus HP magic flag + Heal scale + runic shielding HUD + Infernal Furnace gated metals + Vis Battery drops | Skip |
+| `mixins.aqtweaks.thaumcraft.json` | false | Thaumcraft focus HP magic flag + Heal scale + runic shielding HUD + Infernal Furnace gated metals + Vis Battery drops + `m_deepdown` depth (`MixinConfigResearchDeepDown`) | Skip |
 | `mixins.aqtweaks.animania.json` | false | Advancement: cancel Animania `onWorldLoad` | Skip |
 | `mixins.aqtweaks.somnia.json` | false | Somnia: chunk light fix, 3-tier SMP sleep (Case A/B/C), Case B 2x time, fatigue tuning, chat notifications & wake camera fix | Skip |
 | `mixins.aqtweaks.incontrol.json` | false | Spawning: `MixinInControlPotentialSpawns`, `MixinInControlSpawnRules` (Stage 6 takeover), `MixinPotentialSpawnRuleIndex`, `MixinStructureCache`, `MixinStructureCacheHome` | Skip |
 | `mixins.aqtweaks.lycanitesmobs.json` | false | Spawning: `MixinBaseCreatureEntity` re-applies `aqtweaks:statmods` after `applyDynamicAttributes` ([spawning.md](spawning.md)). Queued only if `lycanitesmobs` is loaded | Not queued |
+| `mixins.aqtweaks.thaumcraftfix.json` | false | Thaumcraft discovery flags: `MixinCommonEventHandler` on ThaumcraftFix (scorching desert rule, deep-down depth); the Thaumcraft half is `MixinConfigResearchDeepDown` in `mixins.aqtweaks.thaumcraft.json` ([thaumcraft.md](thaumcraft.md)). Queued only if `thaumcraftfix` and `thaumcraft` are loaded | Not queued |
+| `mixins.aqtweaks.traders.json` | false | Wandering traders: `MixinWanderingTraderSpawner` anchors scheduler spawns on the home bed ([traders.md](traders.md)). Queued only if `traders` is loaded | Not queued |
 | `mixins.aqtweaks.bettermineshafts.json` | false | Better Mineshafts locate pin + entrance stub + Tweaks placement + RTG 9 mineshaft paste hook (`MixinChunkGeneratorRTGMineshaftPaste`) | Skip |
 | `mixins.aqtweaks.randomportals.json` | false | TF grass pad + Aether island pad on RP generate | Skip |
 | `mixins.aqtweaks.chisel.json` | false | Game Stages: Chisel GUI + `canChisel` | Skip |
@@ -207,6 +211,12 @@ Charm village paste (`mixins.aqtweaks.charm.json`, `required: true`) is on the s
 | `mixins.aqtweaks.travelerstitles.json` | false | Structure titles: `MixinTitleRenderManagerStructure`. Queued only if `travelerstitles` is loaded | Not queued |
 | `mixins.aqtweaks.spartanweaponry.json` | false | Client `MixinHudQuiverAmmo`: quiver HUD right of the hotbar ([client.md](client.md#hotbar-side)). Queued only if `spartanweaponry` is loaded | Not queued |
 | `mixins.aqtweaks.smarthud.json` | false | Client `MixinSmartHudSlotRenderer`: Smart HUD slots on the right, moved out by the offhand and quiver ([client.md](client.md#hotbar-side)). Queued only if `smarthud` is loaded | Not queued |
+| `mixins.aqtweaks.arcanearchives.json` | false | `MixinGCTRecipe`, `MixinGCTOutputSlot`: Gem Cutter's Table stage gate, string target ([gamestages.md](gamestages.md)). Queued only if `arcanearchives` and `gamestages` are loaded | Not queued |
+| `mixins.aqtweaks.betweenlandsfurnace.json` | false | `MixinTileEntityAbstractBLFurnace`: Sulfur, Dual Sulfur and Draeton furnaces smelt Syrmorite and Octine, string target ([thaumcraft.md](thaumcraft.md)). Queued only if `thebetweenlands` is loaded | Not queued |
+| `mixins.aqtweaks.twilightforest.json` | false | `MixinTFCommonProxy`, `MixinTFClientProxy`, `MixinStructureClearedTrigger`, `MixinTrophyPedestalTrigger`: Twilight Forest advancement aliases and progress triggers ([gamestages.md](gamestages.md)). Queued only if `twilightforest` and `gamestages` are loaded | Not queued |
+| `mixins.aqtweaks.ee.json` | false | `MixinEeCommonProxy`, `MixinEeClientProxy`: End Expansion advancement aliases ([gamestages.md](gamestages.md)). Queued only if `ee` and `gamestages` are loaded | Not queued |
+| `mixins.aqtweaks.dastages.json` | false | `MixinDaCommonProxy`, `MixinDaClientProxy`: Dungeon Additions advancement aliases ([gamestages.md](gamestages.md)). Queued only if `da` and `gamestages` are loaded | Not queued |
+| `mixins.aqtweaks.patchouli.json` | false | `MixinClientAdvancements` (client): `gamestage:` and aliased advancements in Patchouli entries ([patchouli.md](patchouli.md)). Queued only if `patchouli` and `gamestages` are loaded | Not queued |
 
 `mixins.aqtweaks.json` contents (package `com.apocollis.aqtweaks.mixin`):
 
@@ -246,7 +256,9 @@ Forge `@Config` on nested classes in `ArcanaQuestTweaksConfig` (plus JSON config
 | `aqtweaks_hazard_gear.cfg` | `HazardGearConfig` |
 | `aqtweaks_qualitytools.cfg` | `QualityToolsModuleConfig` |
 | `aqtweaks_statskeeper.cfg` | `StatsKeeperModuleConfig` |
+| `aqtweaks_betweenlands.cfg` | `BetweenlandsFurnaceConfig` |
 | `aqtweaks_gamestages.cfg` | `GameStagesModuleConfig` |
+| `aqtweaks_harvest.cfg` | `HarvestModuleConfig` |
 | `aqtweaks_spawning.cfg` | `SpawningModuleConfig` |
 | `aqtweaks_reskillable.cfg` | `ReskillableModuleConfig` |
 | `aqtweaks_patchouli.cfg` | `PatchouliModuleConfig` |

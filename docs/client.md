@@ -6,7 +6,7 @@ Config: `config/arcanaquesttweaks/aqtweaks_client.cfg`. Client-only. No `@Mod` p
 
 ## Locked intent
 
-HUD and tooltip presentation that is not stamina spend. Do **not** change Elenai feather or thirst icons. Do **not** mixin Metallurgy. Skip `metallurgy:` items so Reforged’s own shift stats are not doubled.
+HUD and tooltip presentation that is not stamina spend. Do **not** change Elenai feather or thirst icons. Do **not** mixin Metallurgy. Metallurgy tools get the same always-visible block after Tweaks removes Reforged's own shift-gated stat lines (not doubled).
 
 Comfort messages (the Rested panel, action bar, toast and placement particles) are `Comfort Messages` in this cfg, with the panel anchor and the inventory-tab offsets beside it. The panel is 37 px tall and defaults to **bottom-left** (`Panel Anchor`: `bottom-left`, `bottom-right`, `top-center`, `top-left`, `top-right`, `center-right`; the old `top` and `center` mean top-center and `bottom` means bottom-right), top edge at `H - 39`, below the lowest chat line and left of the hearts. Lines: title and score, a 3 px bar, `Next`, then `Held back by` last. It is hidden while the chat input is open. The toggle is a 32x28 tab on the left inventory frame under the last Reskillable tab, icon centered at `x + 10, y + 5`. The jar carries a neutral `tab_left.png`; the Stoneborn tab is a pack resource (`resources/aqtweaks/textures/gui/tab_left.png`). The Patchouli guidebook tab sits in the slot above it ([patchouli.md](patchouli.md)). Hovering the Rested row shows Insight, Vigor and Fortitude and the time left; hovering the Hearthside row shows the warp rate and the room breakdown. Both rows are pinned to the top of the effect column. Tooltips stay on when messages are off.
 
@@ -39,14 +39,18 @@ When false: stock right-side RTL. Missing jar → json skipped.
 
 ### Metallurgy tooltip compat
 
-`ClientModule` on `ItemTooltipEvent`. If the flag is on, the stack is a mining tool (`ItemPickaxe` / `ItemAxe` / `ItemSpade` / `ItemTool`, or tool classes `pickaxe`/`axe`/`shovel`), and the registry domain is not `metallurgy`, append:
+`ClientModule` on `ItemTooltipEvent`. If the flag is on and the stack is a mining tool (`ItemPickaxe` / `ItemAxe` / `ItemSpade` / `ItemTool`, or tool classes `pickaxe`/`axe`/`shovel`), append (for `metallurgy` tools after first removing Metallurgy's own shift-gated "Press [SHIFT]" hint and its Harvest Level / Durability / Efficiency lines, matched on their localized text, so there is one common block):
 
 1. `§9{Name} Tools` — `minecraft` → Vanilla; else Forge mod display name (fallback modid).
 2. `Harvest Level:` colored stars — max `getHarvestLevel` over tool classes; star count `clamp(harvest + 1, 1, 7)`; omit if all levels `< 0`.
 3. `Durability:` remaining/max — skip if `maxDamage <= 0`. Color: remaining ratio `< 0.33` red, `< 0.66` yellow, else green.
 4. `Efficiency:` `item.getDestroySpeed` on stone / log / dirt for the tool class (base speed, not Efficiency enchant). Color index `ceil(clamp(speed - 6, 0, 6))` into the same seven Metallurgy colors.
 
-Always visible (Metallurgy’s own items stay shift-gated by Metallurgy). Swords and hoes are skipped unless they expose those tool classes.
+Always visible, Metallurgy tools included (their effect lines and armor tooltips stay Metallurgy's). Swords and hoes are skipped unless they expose those tool classes.
+
+### Ingot tier tooltip
+
+`IngotTierTooltip` on `ItemTooltipEvent` (`Enable Ingot Tier Tooltip`) shows the pack's `Tier: N` line on an eight-step ladder (0 entry, 1 basic overworld, 2 advanced overworld, 3 late overworld / early dimensions, 4 advanced dimensions, 5 late dimensions / End, 6 near endgame, 7 paragon). Ingots match by registry id or an `ingot*` ore dictionary name in `Ingot Tiers` (`name=tier`, 0 to 7, parsed by `IngotTiers`). Metallurgy's own Tier line (its ore level) is removed from listed ingots so only the ladder shows. Weapons and armor (`Enable Gear Tier Tooltip`) check `Gear Tiers` (registry id, then material name), then the tier of the repair ingot. Mining tools are skipped; their stars already follow the harvest level (`harvest + 1`, clamped to 8 colours). Tiers are in [harvest-audit.md](harvest-audit.md) and the plan `20261210-1230-harvest-tier-alignment`; the defaults cover Embers, Metallurgy, Thaumcraft, Botania, Twilight Forest, Betweenlands, Aurorian, Aether, End Expansion and Dungeon Additions ingots. Unlisted items show nothing.
 
 ## Hotbar side
 
@@ -106,7 +110,12 @@ Light reaches the client only inside chunk data, or when the client runs its own
 | Knob | Default | Notes |
 | --- | --- | --- |
 | Move Toughness Bar To Armor Side | true | Armor column, LTR. Old `aqtweaks_stamina.cfg` HUD key is dead |
-| Metallurgy Tooltip Compat | true | Non-Metallurgy mining tools only |
+| Metallurgy Tooltip Compat | true | Mining tools of every mod, Metallurgy included |
+| Enable Ingot Tier Tooltip | true | `Tier: N` on ingots listed in Ingot Tiers |
+| Ingot Tiers | see above | `name=tier` lines (ore dictionary name or registry id) |
+| Enable Gear Tier Tooltip | true | `Tier: N` on weapons and armor |
+| Gear Tiers | ICHORIUM, TA_MOONSTONE | Explicit tiers by registry id or material name |
+| Hide Turret Skin Tooltip | true | Removes Mystical Gears' "Can be used to skin a mechanical turret" line (`MystGearsTooltipFilter`, lowest priority, only when `mystgears` is loaded) |
 | Default World Type | "RTG" | Category "world creation". Registry name (e.g. RTG), not button label. Empty keeps Default |
 | Disable Underground Fog | true | Category "Atum Fog". Completely cancels Atum's yellow EXP fog and 2D screen sandstorm in favor of linear fog and 3D particles |
 | Enable Outdoor Dust Particles | true | Category "Atum Fog". Spawns volumetric 3D drifting sand particles in open outdoor air |

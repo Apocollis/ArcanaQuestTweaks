@@ -16,7 +16,8 @@ Because it is an `ItemSword`, attack cooldown, sweep, shield disable, Dynamic Sw
 | --- | --- | --- |
 | `Attack Damage` | 18.0 | Total damage (the player's base 1 is included; the modifier is `damage - 1`, never below 0). Range 1 to 10000 |
 | `Attack Speed` | 1.6 | Attacks per second (the modifier is `speed - 4`). Range 0.1 to 20 |
-| `Durability` | 6000 | Range 1 to 1000000; read live by `getMaxDamage` |
+| `Unbreakable` | `true` | The sword takes no damage and shows no durability bar (`getMaxDamage` returns 0). False uses `Durability` |
+| `Durability` | 6000 | Used only when `Unbreakable` is false. Range 1 to 1000000; read live by `getMaxDamage` |
 | `Repair Item` | `minecraft:nether_star` | Registry name that repairs it in an anvil; `none` or empty disables anvil repair |
 | `Enable Default Recipe` | `false` | Registers a placeholder shaped recipe (8 Nether Stars around a Diamond Sword). Off because the crafting method is undecided; needs a restart. With it off Tweaks registers no recipe, so a CraftTweaker or JSON recipe has no conflict |
 

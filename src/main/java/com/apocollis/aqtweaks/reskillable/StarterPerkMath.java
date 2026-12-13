@@ -1,7 +1,7 @@
 package com.apocollis.aqtweaks.reskillable;
 
 /**
- * Pure rules for the starter class perks Riposte, Steady Draw, Fleetfoot and Vein Rhythm (starter-class plan 13).
+ * Pure rules for the starter class perks Hold the Line, Steady Draw, Fleetfoot and Vein Rhythm (starter-class plan 13).
  * No Minecraft types, so the decisions are unit tested; {@link StarterClassPerks} wires them to events.
  */
 public final class StarterPerkMath {
@@ -11,11 +11,18 @@ public final class StarterPerkMath {
 
     private StarterPerkMath() {}
 
-    // ---- Riposte -------------------------------------------------------------------------------------------
+    // ---- Hold the Line -------------------------------------------------------------------------------------
 
-    /** A hit is a parry when a shield is up and was raised at most {@code windowTicks} ticks ago. */
-    public static boolean isParry(int ticksRaised, int windowTicks) {
-        return ticksRaised >= 0 && ticksRaised <= windowTicks;
+    /**
+     * Damage reduction (0..cap) for {@code enemies} hostile entities in range: {@code perEnemy} for each one beyond the
+     * first, never above {@code cap} (itself kept below 1).
+     */
+    public static double holdTheLineReduction(int enemies, double perEnemy, double cap) {
+        if (enemies <= 1 || perEnemy <= 0.0D) {
+            return 0.0D;
+        }
+        double limit = Math.max(0.0D, Math.min(cap, 0.95D));
+        return Math.min(limit, (enemies - 1) * perEnemy);
     }
 
     // ---- Steady Draw ---------------------------------------------------------------------------------------

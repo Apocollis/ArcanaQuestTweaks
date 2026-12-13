@@ -54,7 +54,15 @@ public class AQTweaksLateMixinLoader implements ILateMixinLoader {
                 "mixins.aqtweaks.spartanweaponry.json",
                 "mixins.aqtweaks.smarthud.json",
                 "mixins.aqtweaks.reskillable.json",
-                "mixins.aqtweaks.lycanitesmobs.json");
+                "mixins.aqtweaks.lycanitesmobs.json",
+                "mixins.aqtweaks.thaumcraftfix.json",
+                "mixins.aqtweaks.traders.json",
+                "mixins.aqtweaks.arcanearchives.json",
+                "mixins.aqtweaks.betweenlandsfurnace.json",
+                "mixins.aqtweaks.twilightforest.json",
+                "mixins.aqtweaks.ee.json",
+                "mixins.aqtweaks.dastages.json",
+                "mixins.aqtweaks.patchouli.json");
     }
 
     @Override
@@ -91,6 +99,33 @@ public class AQTweaksLateMixinLoader implements ILateMixinLoader {
         }
         if ("mixins.aqtweaks.lycanitesmobs.json".equals(mixinConfig)) {
             return Loader.isModLoaded("lycanitesmobs");
+        }
+        if ("mixins.aqtweaks.thaumcraftfix.json".equals(mixinConfig)) {
+            return Loader.isModLoaded("thaumcraftfix") && Loader.isModLoaded("thaumcraft");
+        }
+        if ("mixins.aqtweaks.arcanearchives.json".equals(mixinConfig)) {
+            return Loader.isModLoaded("arcanearchives") && Loader.isModLoaded("gamestages");
+        }
+        if ("mixins.aqtweaks.twilightforest.json".equals(mixinConfig)) {
+            return Loader.isModLoaded("twilightforest") && Loader.isModLoaded("gamestages");
+        }
+        if ("mixins.aqtweaks.ee.json".equals(mixinConfig)) {
+            return Loader.isModLoaded("ee") && Loader.isModLoaded("gamestages");
+        }
+        if ("mixins.aqtweaks.dastages.json".equals(mixinConfig)) {
+            return Loader.isModLoaded("da") && Loader.isModLoaded("gamestages");
+        }
+        if ("mixins.aqtweaks.patchouli.json".equals(mixinConfig)) {
+            return Loader.isModLoaded("patchouli") && Loader.isModLoaded("gamestages");
+        }
+        if ("mixins.aqtweaks.da.json".equals(mixinConfig)) {
+            return Loader.isModLoaded("da");
+        }
+        if ("mixins.aqtweaks.betweenlandsfurnace.json".equals(mixinConfig)) {
+            return Loader.isModLoaded("thebetweenlands");
+        }
+        if ("mixins.aqtweaks.traders.json".equals(mixinConfig)) {
+            return Loader.isModLoaded("traders");
         }
         return true;
     }

@@ -89,7 +89,7 @@ Right-click an inactive Carminite Reactor (`twilightforest:tower_device` variant
 
 The shell check comes **before** the stage check. Anything short of six Octine faces returns without cancelling, so Twilight Forest's own `onBlockActivated` can still arm a ready reactor.
 
-GameStage `adamantine` is required only on a complete shell. Tweaks does not grant that stage; the pack does. Refusal uses `chat.aqtweaks.twilightforest.reactor_unlearned` (purple) plus `.detail` (gray). Salis Mundus is not consumed. The click is cancelled so the vanilla reactor does not also arm.
+GameStage `Phlogiston Required GameStage` (default `stage_blueprint_adamantine`, which the pack grants when the Adamantine blueprint is studied; empty means none) is required only on a complete shell (category `Carminite Reactor`). Refusal uses `chat.aqtweaks.twilightforest.reactor_unlearned` (purple) plus `.detail` (gray). Salis Mundus is not consumed. The click is cancelled so the vanilla reactor does not also arm.
 
 Salis Mundus is shrunk on the server, and only after the shell, the stage, and `contenttweaker:phlogiston_matrix` all resolve. Creative mode does not spend it. A missing matrix item logs `[AQ-TF]` once and leaves the click alone.
 
@@ -105,10 +105,14 @@ At tick 200, if the matrix item is missing, fizzle and do not clear the shell. O
 
 Leaving the dimension pauses the charge the same way an unloaded chunk does: the ritual stays registered and resumes when that world ticks again. A server restart, or leaving that world (quit to title), during the 10 seconds spends the Salis Mundus and leaves the shell; the handler drops its rituals on `WorldEvent.Unload` so a ritual cannot tick in a later world.
 
+### Casing hints
+
+`CarminiteReactorShellHintHandler` (LOW priority, so only clicks the ritual handlers left alone) sends one gray line, never cancels, with a 60-tick cooldown per player. Some Octine or Void faces but not a full shell: `reactor_shell_incomplete` ("The casing is incomplete, all 6 sides require a block."). Six identical blocks that are not redstone and not the configured casing: `reactor_shell_wrong` ("These casing blocks have no effect."). Six redstone blocks, a full ritual shell and unrelated surroundings stay silent. Pure classifier: `VoidBreachShell.hint`. Config `Enable Casing Hints` (category `Carminite Reactor`).
+
 ### Verify
 
-1. Incomplete shell, Salis Mundus in hand: click is not cancelled. A ready vanilla reactor still arms.
-2. Full shell, no `adamantine`: purple/gray refusal, item kept, reactor stays inactive.
+1. Incomplete shell, Salis Mundus in hand: click is not cancelled, gray incomplete hint. Six stone blocks: gray no-effect hint. Six redstone: no hint. A ready vanilla reactor still arms.
+2. Full shell, no `stage_blueprint_adamantine`: purple/gray refusal, item kept, reactor stays inactive.
 3. Full shell, stage present, survival: one Salis Mundus spent, 10-second charge, player takes no explosion damage, neighboring blocks stay, drop is 5–7 matrix.
 4. Creative: same climax, item not spent.
 5. Break one Octine during the charge: fizzle, remaining blocks stay.

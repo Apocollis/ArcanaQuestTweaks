@@ -2,9 +2,57 @@
 
 Stay on version **1.10** until a plan bumps `ArcanaQuestTweaks.VERSION`.
 
+## 2026-12-11 — Furnace fallback, stage research bridge
+
+- **Patchouli Game Stage gating** ([patchouli.md](patchouli.md)): `MixinClientAdvancements` answers `gamestage:<stage>` and aliased advancements from Game Stages, unmapped advancements count as done, and `PatchouliStageUnlockHandler` plays a Thaumcraft sound (and optionally an action-bar line) when a stage unlocks entries. DEVBOX `patchouli.cfg` now has `Disable Advancement Locking=false`.
+- **Progression helper** ([gamestages.md](gamestages.md)): `AqGameStages`, the progression rule tables (kill, obtain, consume, structure, biome, composite, prerequisite, advancement alias, research trigger), the six spine stages with title, subtitle, chat and sound (`aqtweaks:spine_stage`), stage health and stamina bonuses (+20 hearts, +10 feathers), Twilight Forest, End Expansion and Dungeon Additions advancement aliases, `ResearchStageTriggers` (`UNLOCKALCHEMY` grants `awakened`), `AqGameStagesClient`. The Carminite Reactor Phlogiston ritual is gated by config `Phlogiston Required GameStage` (default `stage_blueprint_adamantine`), and a gray casing hint explains incomplete or useless casings (`CarminiteReactorShellHintHandler`).
+- **Betweenlands furnaces** ([thaumcraft.md](thaumcraft.md)): Sulfur, Dual Sulfur and Draeton furnaces smelt Syrmorite and Octine (ore and raw) again (`MixinTileEntityAbstractBLFurnace`, `BetweenlandsFurnaceHelper`, `aqtweaks_betweenlands.cfg`).
+- **Infernal Furnace** ([thaumcraft.md](thaumcraft.md)): silver output is now Embers silver (`embers:ingot_silver`, `embers:nugget_silver`); Syrmorite and Octine added (Rare Earth roll, no nugget); raw ores (`raw<Metal>`) cook to one ingot.
+- **Stage research bridge** ([gamestages.md](gamestages.md)): `StageResearchBridge` grants Thaumcraft research keys from Game Stages (default list empty, revoke off).
+- Dimension visit stages were renamed `visited_*` and gained dimension 14676 (`visited_emptiness`).
+
+## 2026-12-10 — Tool tiers, canonical metals, dimension visits
+
+- **Canon silver** ([bewitchment.md](bewitchment.md)): Embers silver tools and Metallurgy silver armor count as Bewitchment silver (`CanonSilver`, added to its silver sets at post-init). Bewitchment silver, electrum from Metallurgy, and all Bewitchment silver blocks are retired in `canonical_metals.zs`.
+- **Infinity Blade** ([weapon.md](weapon.md)): unbreakable by default (`Unbreakable`), and tier 7 in `Gear Tiers` (`aqtweaks:infinity_blade=7`).
+- **Tool tiers** ([harvest-audit.md](harvest-audit.md)): `MixinItemHarvestLevel` / `ToolTierOverrides` set non-Metallurgy tool harvest levels by material or item (`aqtweaks_harvest.cfg`). Metallurgy tool levels are edited in `materials.json` (14 metals). Ores are unchanged.
+- **Tooltips** ([client.md](client.md)): eight-step tier ladder (0 to 7) on ingots, weapons and armor; Metallurgy's own Tier line is replaced; `Gear Tiers` and `Enable Gear Tier Tooltip`.
+- **Dimension visits** ([gamestages.md](gamestages.md)): `visited_*` stages granted on first entry; Gem Cutter's Table portal keys need them (`MixinGCTRecipe`).
+- **Harvest dump:** new duplicate-metals table.
+- **Pack scripts:** canonical metals (`canonical_metals.zs`), alloy recipe updates, Spartan invar / constantan hidden, roguelike loot swapped to Embers tools.
+
+## 2026-12-10 — Harvest audit command
+
+- **Tool** ([harvest-audit.md](harvest-audit.md)): `/aqharvest dump` (op 2) writes `harvest_audit.md` / `.tsv` with the live tool and armor materials, harvest levels and block harvest requirements, plus the ingot tier list, for auditing tiers. `HarvestAudit`, `ReportTable`, `ReportTableTest`.
+
+## 2026-12-10 — Hold the Line, ingot tiers, Lycanites repair lists
+
+- **Warrior perk** ([reskillable.md](reskillable.md)): Riposte is replaced by **Hold the Line** (`aqtweaks:hold_the_line`): 15 percent less damage from a living attacker for each enemy beyond the first within 8 blocks, capped at 60 percent (five enemies). No shield or timing; Riposte overlapped Shield Efficiency, Fortify and Unyielding and needed a parry window players cannot read. Config `Hold the Line Range/Per Enemy/Cap`; `Riposte *` keys removed; the Warrior's `aqtweaks_starter_classes.json` entry points at the new id.
+- **Tooltips** ([client.md](client.md)): ingots with a configured tier show Metallurgy's `Tier: N` line (`IngotTierTooltip`, `Ingot Tiers`; lead and bronze tier 2, and `minecraft:diamond=3`). Metallurgy tools now get the same always-visible header, stars, durability and efficiency block as other tools; their shift-gated stat lines are removed.
+- **Pack config:** the eight Lycanites Mobs `Equipment ... Items` repair lists are emptied (the "repair Crafted Equipment" tooltip lines on redstone, iron and similar are gone).
+
+## 2026-12-07 — Traders count in days and walk away
+
+- **Traders** ([traders.md](traders.md)): cooldown (`Trader Home Cooldown Days`, 2) and stay (`Trader Lifetime Days`, 1) are counted in dawns, so sleeping every night no longer stretches them. Admin spawns stay a full day plus the rest of the current one. An expired trader walks 30-40 blocks from the home bed and is removed (`TraderLeaving`), unless it is trading. `despawnDelay` is 72000 as a backstop. The tick keys are gone.
+- **Docs:** research trigger reference in [thaumcraft.md](thaumcraft.md).
+
+## 2026-12-07 — Turret skin tooltip hidden
+
+- **Client** ([client.md](client.md)): `MystGearsTooltipFilter` removes Mystical Gears' "Can be used to skin a mechanical turret" ingot line (`Hide Turret Skin Tooltip`).
+
+## 2026-12-07 — Discovery flags and wandering trader overhaul
+
+- **Thaumcraft discovery flags** ([thaumcraft.md](thaumcraft.md)): the "scorching desert" research (`m_finddesert`) now needs a real desert biome instead of any HOT biome (needs ThaumcraftFix; `MixinCommonEventHandler`). `m_deepdown` triggers below Y 20 (`Deep Down Max Y`; `MixinConfigResearchDeepDown` plus the ThaumcraftFix half) and its hint reads "Journey deep into the caverns". New flags with `m_` prefix: eleven biome groups (arctic, jungle, mountain, swamp, badlands, boreal, fungal, magical, spooky, plains, forest), seven dimension first-visit flags (Aether, Twilight Forest, Beneath, Atum, Betweenlands, Aurorian, Emptiness) and `m_aq_deeper` (Overworld, Y -30 or lower), granted by `ThaumcraftTriggerTick`. Flags only; no research requires them yet. New config in `aqtweaks_thaumcraft.cfg`. `BiomeGroups`, `DepthTrigger`, `BiomeGroupsTest`. Pack BiomeTweaker retag script `bop_not_magical.cfg`.
+- **Wandering traders** ([traders.md](traders.md)): the mod's natural spawner is off (`tradersSpawn=false`); `TraderScheduler` rolls once per home at each dawn (25 percent, +25 per fail, guaranteed at 100, 2-day cooldown, owner online) and spawns at the home bed (`MixinWanderingTraderSpawner`, 32-block radius, no village snap). Traders and llamas leave after one game day (`despawnDelay` 24000), also when their chunk was unloaded (`TraderLifetime`). The owner gets a chat line. New `aqtweaks_traders.cfg`, `TraderSchedule`, `TraderScheduleTest`, `HomeRegistry.records()`.
+- Build: `ThaumcraftFix-1.12.2-1.1.11.jar` and `Traders-Backport-1.12.2-1.0.2.jar` added to the `build_gradle.ps1` copy list (compile-hard).
+
 ## 2026-12-04 — Bypass blink works without a target
 
-- A Praetor walked into a Liquid Death pit again and again because the bypass only ran with an attack target (a wandering Praetor has none) and, with no blink, only cleared its path once, which the stock AI undid the next tick. `BypassController` now checks for a hazard or drop on its path or along its movement with or without a target, holds the mage still while its path runs into one and Blink is unavailable, and runs every tick for 10 s after a hazard escape. The Battlemage is ticked from `EntityCultistBattlemage.onLivingUpdate`, the Praetor every tick. Reach is 16 blocks (`bypass.maxTravel`), crossable runs up to 12 (`bypass.maxGap`), `bypass.holdTicks` 20, new `Bypass Debug Log`. Docs: [cultist-battlemage.md](cultist-battlemage.md).
+- **Blinks failed below Y=0.** `BattlemageBlink.teleport` used vanilla `attemptTeleport`, whose floor search only runs while Y > 0, so every blink (offensive, reposition, escape, bypass, roam, Praetor hazard escape) silently failed in the depths (the Praetor never crossed the pit at Y=-40). It now moves the entity itself after the callers' floor, collision and liquid checks, still posting `EnderTeleportEvent`. The bypass debug log now gives the real refusal reason.
+- **Hotbar name by rarity.** The item name popup above the hotbar now takes the item's tier color (replacing any color in the name; Mythic is the animated rainbow; Common stays white). `Hotbar Name Style` (`ALL_TIERS` default, `MYTHIC_ONLY`, `OFF`) in `aqtweaks_rarity.cfg`; client mixin `MixinItemHighlightTip` on `Item.getHighlightTip`. Docs: [rarity.md](rarity.md).
+- Idle cultists no longer sit on a platform ringed by pits: with no target they blink across a pit, liquid or hazard to wander (Battlemage and Praetor, shared `BypassController.roam`; within `ai.roam.leashRadius` 32 of the spawn point, clear line of sight to the landing so never through walls; `Battlemage Roam Across Hazards`, `Praetor Roam Across Hazards`). The Praetor (`thaumcraft:cultistleader`) never despawns naturally (`Praetor Never Despawns`), so leaving the area does not get rid of it. Docs: [cultist-battlemage.md](cultist-battlemage.md).
+- The Praetor stood at a pit edge throwing bolts and never blinked across. It now always approaches a target beyond melee reach (in or out of cast range; a roaming Praetor uses the nearest player within 40 blocks), the bypass blink lands on the exact landing cell first, then a radius-2 disc (5 spots), and tries headings 20 and 40 degrees to each side when the straight line has no landing. `Bypass Debug Log` now records the heading, column kinds, landing and the refusal reason. Docs: [cultist-battlemage.md](cultist-battlemage.md).
+- The Praetor (and Battlemage) kept walking into Liquid Death pits: the bypass was a side-channel that ran before the AI, which re-issued its path straight after. Avoidance is now part of their movement: `GuardedNavigator` (installed with `CultistMovement.install`; Battlemage via `createNavigator`, Praetor via the new `AccessorEntityLivingNavigator` vanilla mixin) types harmful non-water fluid as lava so no route through it is planned, and runs the bypass blink every tick after the AI tasks (blink across with Blink ready, otherwise stop at the edge). Removed the timed hold and `bypass.holdTicks`; reach stays 16 blocks, gaps 12. New `Bypass Debug Log`. Docs: [cultist-battlemage.md](cultist-battlemage.md).
 
 ## 2026-12-04 — Bypass blink, far dry spawn, wet scaling
 

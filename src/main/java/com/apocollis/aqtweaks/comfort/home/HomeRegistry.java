@@ -53,6 +53,11 @@ public final class HomeRegistry {
         return new ArrayList<>(RECORDS.values());
     }
 
+    /** A snapshot of every registered home record (one per owner). Server thread only. */
+    public static List<HomeRecord> records() {
+        return allRecords();
+    }
+
     public static List<HomeArea> areas() {
         return Collections.unmodifiableList(AREAS);
     }

@@ -82,4 +82,21 @@ class VoidBreachShellTest {
         assertTrue(VoidBreachShell.resolve("thaumcraft:metal_void", "   ").warnings.isEmpty());
         assertNull(VoidBreachShell.parse("no_colon"));
     }
+
+    @Test
+    void hintClassifiesShells() {
+        VoidBreachShell.Resolved r = VoidBreachShell.resolve("thaumcraft:metal_void", "");
+        String v = "thaumcraft:metal_void";
+        String o = "thebetweenlands:octine_block";
+        String a = "minecraft:air";
+        String rs = "minecraft:redstone_block";
+        String st = "minecraft:stone";
+        assertEquals(VoidBreachShell.HINT_NONE, VoidBreachShell.hint(faces(v, v, v), metas(0), r));
+        assertEquals(VoidBreachShell.HINT_NONE, VoidBreachShell.hint(faces(o, o, o), metas(0), r));
+        assertEquals(VoidBreachShell.HINT_NONE, VoidBreachShell.hint(faces(rs, rs, rs), metas(0), r));
+        assertEquals(VoidBreachShell.HINT_INCOMPLETE, VoidBreachShell.hint(faces(o, o, a), metas(0), r));
+        assertEquals(VoidBreachShell.HINT_INCOMPLETE, VoidBreachShell.hint(faces(o, v, v), metas(0), r));
+        assertEquals(VoidBreachShell.HINT_WRONG, VoidBreachShell.hint(faces(st, st, st), metas(0), r));
+        assertEquals(VoidBreachShell.HINT_NONE, VoidBreachShell.hint(faces(a, a, a), metas(0), r));
+    }
 }

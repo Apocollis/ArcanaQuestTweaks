@@ -2,6 +2,7 @@ package com.apocollis.aqtweaks.client;
 
 import com.apocollis.aqtweaks.ArcanaQuestTweaksConfig;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
@@ -40,7 +41,8 @@ public class ClientModule {
             TextFormatting.YELLOW,
             TextFormatting.DARK_GREEN,
             TextFormatting.AQUA,
-            TextFormatting.LIGHT_PURPLE
+            TextFormatting.LIGHT_PURPLE,
+            TextFormatting.WHITE
     };
 
     /** The loaded mod list is fixed for the session, so this never needs invalidating. */
@@ -57,7 +59,7 @@ public class ClientModule {
         }
         Item item = stack.getItem();
         ResourceLocation id = item.getRegistryName();
-        if (id == null || "metallurgy".equals(id.getNamespace())) {
+        if (id == null) {
             return;
         }
         if (!isMiningTool(item, stack)) {
@@ -65,11 +67,14 @@ public class ClientModule {
         }
 
         List<String> tooltip = event.getToolTip();
+        if ("metallurgy".equals(id.getNamespace())) {
+            stripMetallurgyStats(tooltip);
+        }
         tooltip.add(TextFormatting.BLUE + categoryName(id.getNamespace()) + " Tools");
 
         int harvest = maxHarvestLevel(item, stack, event.getEntityPlayer());
         if (harvest >= 0) {
-            int stars = MathHelper.clamp(harvest + 1, 1, 7);
+            int stars = MathHelper.clamp(harvest + 1, 1, 8);
             tooltip.add(TextFormatting.GRAY + "Harvest Level: " + SCALE_COLORS[stars - 1] + starsString(stars));
         }
 
@@ -91,6 +96,41 @@ public class ClientModule {
         float efficiency = baseEfficiency(item, stack);
         int colorIndex = MathHelper.ceil(MathHelper.clamp(efficiency - 6.0F, 0.0F, 6.0F));
         tooltip.add(TextFormatting.GRAY + "Efficiency: " + SCALE_COLORS[colorIndex] + String.valueOf(efficiency));
+    }
+
+    /** Metallurgy's own shift-gated stat block: the "Press [SHIFT]" hint and the harvest, durability and efficiency lines. */
+    private static final String[] METALLURGY_STAT_KEYS = {
+            "tooltip.metallurgy.press_shift",
+            "tooltip.metallurgy.stats.harvest_level",
+            "tooltip.metallurgy.stats.durability",
+            "tooltip.metallurgy.stats.efficiency"
+    };
+
+    /** Drops Metallurgy's stat lines so the common block below replaces them (matched on the localized text). */
+    private static void stripMetallurgyStats(List<String> tooltip) {
+        List<String> prefixes = new java.util.ArrayList<>();
+        for (String key : METALLURGY_STAT_KEYS) {
+            String text = TextFormatting.getTextWithoutFormattingCodes(I18n.format(key, ""));
+            if (text == null) {
+                continue;
+            }
+            text = text.trim();
+            if (!text.isEmpty() && !text.equals(key)) {
+                prefixes.add(text);
+            }
+        }
+        tooltip.removeIf(line -> {
+            String plain = TextFormatting.getTextWithoutFormattingCodes(line);
+            if (plain == null) {
+                return false;
+            }
+            for (String prefix : prefixes) {
+                if (plain.startsWith(prefix)) {
+                    return true;
+                }
+            }
+            return false;
+        });
     }
 
     private static boolean isMiningTool(Item item, ItemStack stack) {

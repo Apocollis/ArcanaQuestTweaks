@@ -22,7 +22,7 @@ public final class StarterResult {
 
     public final String classId;
     public final String className;
-    /** Perk path, for example {@code riposte}; lang keys are {@code aqtweaks.perk.<perkKey>.name} and {@code .desc}. */
+    /** Perk path, for example {@code hold_the_line}; lang keys are {@code aqtweaks.perk.<perkKey>.name} and {@code .desc}. */
     public final String perkKey;
     public final List<SkillGain> skills;
     /** Capped at 12, armor first: the kit minus the shared default items. */

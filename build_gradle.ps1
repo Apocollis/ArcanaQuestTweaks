@@ -100,7 +100,10 @@ $deps = @(
     "TravelersTitles-1.12.2-1.1.0.jar",
     "SpartanWeaponry-1.12.2-1.6.1.jar",
     "smarthud-2.1.1.jar",
-    "CustomStartingGear-1.12-1.2.0.9-universal.jar"
+    "CustomStartingGear-1.12-1.2.0.9-universal.jar",
+    "ThaumcraftFix-1.12.2-1.1.11.jar",
+    "Traders-Backport-1.12.2-1.0.2.jar",
+    "end_expansion_v1.3.jar"
 )
 foreach ($dep in $deps) {
     $src = "$localModsDir/$dep"

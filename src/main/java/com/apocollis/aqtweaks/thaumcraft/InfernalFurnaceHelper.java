@@ -34,7 +34,7 @@ public final class InfernalFurnaceHelper {
                     new String[]{"minecraft:gold_ore", "gravelores:gold_gravel_ore"},
                     new String[]{"metallurgy:gold_dust"}),
             metal("oreSilver", "dustSilver", "nuggetSilver", "ingotSilver",
-                    "metallurgy:silver_ingot", "metallurgy:silver_nugget", 0.7F, false, true,
+                    "embers:ingot_silver", "embers:nugget_silver", 0.7F, false, true,
                     new String[]{"metallurgy:silver_ore", "embers:ore_silver", "gravelores:silver_gravel_ore"},
                     new String[]{"metallurgy:silver_dust", "embers:dust_silver"}),
             metal("orePlatinum", "dustPlatinum", "nuggetPlatinum", "ingotPlatinum",
@@ -97,6 +97,15 @@ public final class InfernalFurnaceHelper {
                     "metallurgy:meutoite_ingot", "metallurgy:meutoite_nugget", 0.7F, false, false,
                     new String[]{"metallurgy:meutoite_ore"},
                     new String[]{"metallurgy:meutoite_dust"}),
+            // Betweenlands ores: no nugget exists, so no nugget roll (nuggetId null); the Rare Earth roll still applies.
+            metal("oreSyrmorite", null, null, "ingotSyrmorite",
+                    "thebetweenlands:items_misc:11", null, 0.7F, false, false,
+                    new String[0],
+                    new String[0]),
+            metal("oreOctine", null, null, "ingotOctine",
+                    "thebetweenlands:octine_ingot", null, 0.7F, false, false,
+                    new String[0],
+                    new String[0]),
             metal("oreMoonstone", "dustMoonstone", "nuggetMoonstone", "ingotMoonstone",
                     "theaurorian:moonstoneingot", "theaurorian:moonstonenugget", 0.7F, false, false,
                     new String[]{"theaurorian:moonstoneore"},
@@ -382,6 +391,7 @@ public final class InfernalFurnaceHelper {
 
     private static final class GatedMetal {
         final String oreDict;
+        final String rawDict;
         final String dustDict;
         final String nuggetDict;
         final String ingotDict;
@@ -397,6 +407,7 @@ public final class InfernalFurnaceHelper {
                    String ingotId, String nuggetId, float xp, boolean stardustFallback,
                    boolean tcSilverNugget, String[] explicitOres, String[] explicitDusts) {
             this.oreDict = oreDict;
+            this.rawDict = oreDict != null && oreDict.startsWith("ore") ? "raw" + oreDict.substring(3) : null;
             this.dustDict = dustDict;
             this.nuggetDict = nuggetDict;
             this.ingotDict = ingotDict;
@@ -423,6 +434,10 @@ public final class InfernalFurnaceHelper {
 
         boolean isInput(ItemStack stack) {
             if (isOre(stack)) {
+                return true;
+            }
+            // Raw ores (Dynamic Raw Ores, ore dictionary raw<Metal>): one ingot, no bonus roll.
+            if (rawDict != null && inOreDict(stack, rawDict)) {
                 return true;
             }
             if (dustDict != null && inOreDict(stack, dustDict)) {

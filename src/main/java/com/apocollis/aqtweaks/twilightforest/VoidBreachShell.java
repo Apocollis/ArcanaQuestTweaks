@@ -109,4 +109,39 @@ public final class VoidBreachShell {
         }
         return true;
     }
+
+    public static final int HINT_NONE = 0;
+    public static final int HINT_INCOMPLETE = 1;
+    public static final int HINT_WRONG = 2;
+
+    /**
+     * What to tell a player who right-clicks a reactor with Salis Mundus. A complete Octine or Void shell, six redstone
+     * blocks and a casing with no ritual block on any face say nothing unless it is one uniform block (then
+     * {@link #HINT_WRONG}). Some ritual faces but not a full shell say {@link #HINT_INCOMPLETE}.
+     */
+    public static int hint(String[] names, int[] metas, Resolved r) {
+        if (names == null || metas == null || names.length != FACE_COUNT || metas.length != FACE_COUNT) return HINT_NONE;
+        if (isOctineShell(names) || matches(names, metas, r)) return HINT_NONE;
+        boolean ritualFace = false;
+        boolean uniform = true;
+        for (int i = 0; i < FACE_COUNT; i++) {
+            String n = names[i];
+            if (n == null || n.equals("minecraft:air")) return ritualFaceCount(names, metas, r) > 0 ? HINT_INCOMPLETE : HINT_NONE;
+            BlockSpec spec = i < 2 ? r.cap : r.casing;
+            if (n.equals(OCTINE_BLOCK) || spec.matches(n, metas[i])) ritualFace = true;
+            if (!n.equals(names[0])) uniform = false;
+        }
+        if (ritualFace) return HINT_INCOMPLETE;
+        if (uniform && !names[0].equals("minecraft:redstone_block")) return HINT_WRONG;
+        return HINT_NONE;
+    }
+
+    private static int ritualFaceCount(String[] names, int[] metas, Resolved r) {
+        int count = 0;
+        for (int i = 0; i < FACE_COUNT; i++) {
+            BlockSpec spec = i < 2 ? r.cap : r.casing;
+            if (names[i] != null && (names[i].equals(OCTINE_BLOCK) || spec.matches(names[i], metas[i]))) count++;
+        }
+        return count;
+    }
 }

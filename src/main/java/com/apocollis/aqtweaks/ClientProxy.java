@@ -52,6 +52,13 @@ public class ClientProxy extends CommonProxy {
         super.init(event);
         MinecraftForge.EVENT_BUS.register(new StaminaModuleClient());
         com.apocollis.aqtweaks.client.ClientChunkTrace.register();
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("gamestages")) {
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.gamestages.client.AqGameStagesClient());
+        }
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("patchouli")
+                && net.minecraftforge.fml.common.Loader.isModLoaded("gamestages")) {
+            com.apocollis.aqtweaks.patchouli.PatchouliStageUnlockHandler.register();
+        }
         if (net.minecraftforge.fml.common.Loader.isModLoaded("dynamicswordskills")) {
             DssSkillsGuiClient.register();
         }
@@ -100,6 +107,10 @@ public class ClientProxy extends CommonProxy {
         }
         MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.rarity.client.RarityTooltipHandler());
         MinecraftForge.EVENT_BUS.register(new ClientModule());
+        MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.client.IngotTierTooltip());
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("mystgears")) {
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.client.MystGearsTooltipFilter());
+        }
         MinecraftForge.EVENT_BUS.register(new GuiMouseGrab());
         MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.reskillable.client.ProspectorOutline());
         MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.comfort.ComfortHud());

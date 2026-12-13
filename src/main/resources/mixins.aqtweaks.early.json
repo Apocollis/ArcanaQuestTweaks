@@ -8,6 +8,7 @@
   "client": [
     "MixinMinecraftMouseGrab",
     "client.MixinChunkProviderClientOrphanTiles",
+    "client.MixinItemHighlightTip",
     "thaumcraft.MixinGuiIngameForgeRunicShield",
     "hud.MixinGuiIngameOffhandSide",
     "somnia.MixinNetHandlerPlayClientBedSeat"
@@ -24,14 +25,17 @@
     "MixinBlockRiftLight",
     "MixinMobSpawnerBaseLogic",
     "MixinTileEntityLockableLoot",
+    "MixinTileEntityEndGateway",
     "MixinItemStackQualityDurability",
     "MixinItemStackDurability",
     "MixinItemStackRarity",
     "MixinItemRarity",
+    "MixinItemHarvestLevel",
     "MixinBlockCropsSeed",
     "MixinEntityCreeperPowered",
     "MixinChunkProviderServerHome",
     "MixinPlayerInteractionManagerMining",
-    "MixinWorldProviderDrySpawn"
+    "MixinWorldProviderDrySpawn",
+    "vanilla.AccessorEntityLivingNavigator"
   ]
 }

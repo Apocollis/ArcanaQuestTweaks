@@ -123,13 +123,17 @@ Do **not** add `thrown` to Reskillable allow-prefixes. Java default prefix `fire
 
 CraftTweaker `furnace_gated_metals.zs` removes the vanilla furnace recipe for twenty advanced ores and their dusts (gold, silver, fifteen Metallurgy metals, moonstone, cerulean, starmetal). The Infernal Furnace helper also lists Infuscolium (ore and dust) and ten alloy dusts (astral silver, amordrine, black steel, celenegil, damascus steel, desichalkos, quicksilver, shadow steel, steel, tartarite; brass and bronze are not gated) for gating handled in the pack config; alloys never roll nuggets. The Infernal Furnace only smelts what `FurnaceRecipes` still knows, and `canSmelt` false destroys the stack. `MixinTileInfernalFurnace` (`remap = false`) redirects `FurnaceRecipes.getSmeltingResult` on `canSmelt` and `func_73660_a`, and `getSmeltingExperience` on `ejectItem`. Both vanilla invokes use MCP descriptors with `@At(remap = true)`. `canSmelt` calls `isEmpty()` on the result with no null check, so the helper returns `ItemStack.EMPTY`, never null.
 
-`InfernalFurnaceHelper` keeps a non-empty vanilla result unchanged (iron, copper, tin, zinc, prometheum, and any cluster recipe that is still registered). Otherwise, when `Enable Infernal Furnace Gated Metals` is on, a gated ore or dust cooks to **one** ingot. Every silver input, including Embers ore and gravel ore, outputs `metallurgy:silver_ingot`. Stardust is not an input. `dustMoonstone` and `dustCerulean` are not in the script; an empty oredict matches nothing. The Embers melter stays at 288 mB where that script added it.
+`InfernalFurnaceHelper` keeps a non-empty vanilla result unchanged (iron, copper, tin, zinc, prometheum, and any cluster recipe that is still registered). Otherwise, when `Enable Infernal Furnace Gated Metals` is on, a gated ore or dust cooks to **one** ingot. Every silver input, including Embers ore and gravel ore, outputs the canonical `embers:ingot_silver` (nugget bonus `embers:nugget_silver`; the Metallurgy silver items are retired by `canonical_metals.zs`). Raw ores (Dynamic Raw Ores, ore dictionary `raw<Metal>`) also cook to one ingot with no bonus roll. Syrmorite and Octine are listed too (`thebetweenlands:items_misc:11` and `thebetweenlands:octine_ingot`): no nugget roll (no nugget), but the 2% Rare Earth roll still applies to their ores. Stardust is not an input. `dustMoonstone` and `dustCerulean` are not in the script; an empty oredict matches nothing. The Embers melter stays at 288 mB where that script added it.
 
 `func_73660_a` returns on the client. `ejectItem` passes the input ore to `getSmeltingBonus` and the output ingot to `getSmeltingExperience`. Experience above zero is kept (Congrega cluster smelts leave `1.0` on many ingots). At zero the fallback is `1.0` for gold and `0.7` for every other gated ingot.
 
 Bonus rolls run at RETURN of `getSmeltingBonus`, once per bellows pass, and only for gated ores. Dusts do not roll. The live `CommonInternals.smeltingBonus` list is matched the same way Thaumcraft matches it (ore-dict string, or item plus meta, wildcard `32767`). A rule that already outputs that metal's nugget skips our nugget. `thaumcraft:nuggets:3` counts as the silver nugget. A rule that already outputs Rare Earth (`thaumcraft:nuggets:10`) skips Rare Earth. A cluster item is neither. Gold and silver already have both from Thaumcraft, so this mixin adds nothing. Congrega `Register Smelting Bonus` already puts the nugget on platinum and mithril ores, and Rare Earth on the cluster oredict, so those ores gain the `0.02` Rare Earth roll only. Other gated ores roll `0.33` for their nugget and `0.02` for Rare Earth. Starmetal has no nugget in the Astral jar; the `0.33` roll drops one Stardust (`astralsorcery:itemcraftingcomponent:2`) and that drop is new. The helper returns the original array when it adds nothing, and a new array when it adds a stack.
 
 The flag is read on each call. Off does not restore the CraftTweaker removals. `canSmelt` stays false and the Infernal Furnace destroys those stacks.
+
+### Betweenlands furnaces (gated metals)
+
+`furnace_gated_metals.zs` also removed the vanilla Syrmorite and Octine smelting, so the Betweenlands Sulfur, Dual Sulfur and Draeton furnaces could not smelt them. They share `thebetweenlands.common.tile.TileEntityAbstractBLFurnace`, whose private `canSmelt` and `smeltItem` each call `FurnaceRecipes.getSmeltingResult`. `mixin/betweenlands/MixinTileEntityAbstractBLFurnace` (string target, `remap = false`, `@Redirect` with `@At(remap = true)`; config `mixins.aqtweaks.betweenlandsfurnace.json`, `required: false`, queued only if `thebetweenlands` is loaded) calls `BetweenlandsFurnaceHelper.getSmeltingResult`: the vanilla result when one exists, otherwise `oreSyrmorite` / `rawSyrmorite` give `thebetweenlands:items_misc:11` and `oreOctine` / `rawOctine` give `thebetweenlands:octine_ingot`, one ingot, no bonus. No Betweenlands types are imported (no compile dependency). The vanilla furnace stays blocked. Config `aqtweaks_betweenlands.cfg`, `Enable Betweenlands Furnace Gated Metals` (true).
 
 ### Mana-Weave infusion (Thaumcraft + Botania)
 
@@ -182,6 +186,104 @@ Client mixins in `mixins.aqtweaks.baubles.json` (`required: false`). The `getMod
 - `MixinItemBaublesRingModel` — `getModel` HEAD: meta 1, 3, or 5 returns null. `BaublesRenderLayer` skips a null model before `pushMatrix`. Meta 0 and 4 stay amulets; 2 and 6 stay belts.
 - `MixinModelBaubleNullTexture` — `renderWithTexture` HEAD: cancel when `getTexture` is null, before `bindTexture`. Models with a texture still draw. Do not cancel `ModelAmulet.render` after the bind.
 
+### Discovery flags (research triggers)
+
+Thaumcraft grants some research as plain flags (`m_*` exploration, `f_*` fascination): `m_deepdown` below Y 10 and `m_uphigh` high up (checked in `ConfigResearch.checkPeriodicStuff` and again, identically, in ThaumcraftFix `CommonEventHandler.onLivingTickLate`), and `m_finddesert` / `m_findocean` from ThaumcraftFix (`BiomeDictionary.hasType(HOT)` and `OCEAN`). A research stage uses a flag through `required_research`; the research page shows `research.<key>.text` as the hint and an icon chosen by the key prefix (`m_` map, `f_` flask, `c_` chest, otherwise a plain tile). Tweaks adds no research that requires its new flags yet.
+
+- **Scorching desert fix.** ThaumcraftFix grants `m_finddesert` ("You have visited the scorching desert.") in any `HOT` biome, so savannas, mesas, jungles and the Nether counted. `MixinCommonEventHandler` redirects its `hasType` calls: HOT answers `BiomeGroups.desert` (hot + dry + sandy, never Nether, wet, jungle or swamp; `Scorching Desert Excludes Savanna` optionally drops BOP Outback, Lush Desert, Xeric Shrubland). Vanilla deserts, all Atum biomes and the three BOP deserts count. Config `Enable Scorching Desert Fix`.
+- **Deep down depth.** `m_deepdown` is tested in both places against Y 10; `MixinConfigResearchDeepDown` (Thaumcraft) and `MixinCommonEventHandler` (ThaumcraftFix) swap the constant for `Deep Down Max Y` (20). Both must change together. The Auromancy gate (`UNLOCKAUROMANCY@1` known, `@2` not) is Thaumcraft's own. The hint is overridden to "Journey deep into the caverns" in `assets/thaumcraft/lang/en_us.lang` (our mod loads after Thaumcraft, so it wins; check in game).
+- **New flags (`ThaumcraftTriggerTick`, every 200 ticks per player, server).** Granted once with Thaumcraft's presentation (research flag, sync, dark-purple action-bar line `got.<key>`):
+  - **Biome groups** (`BiomeGroups`, pure rules on `BiomeDictionary` type names, groups overlap): `m_aq_arctic` (COLD+SNOWY), `m_aq_jungle`, `m_aq_mountain`, `m_aq_swamp`, `m_aq_badlands` (MESA, or SAVANNA not SANDY), `m_aq_boreal` (COLD not SNOWY, not VOID), `m_aq_fungal`, `m_aq_magical` (MAGICAL not COLD), `m_aq_spooky`, `m_aq_plains` (not desert plains), `m_aq_forest`. Never in Nether/End-tagged biomes. Skipped in `Biome Group Excluded Dimensions` (default the Aether, dimension 4, treated like the Nether) and for the `jeid` placeholder biome.
+  - **Dimensions** (`Dimension Triggers`, `id=flag`): Aether 4 `m_aq_dim_aether`, Twilight Forest 7, Beneath 10, Atum 17, Betweenlands 20, Aurorian 424, Emptiness 14676. Atum, Aurorian and the others also fire the biome groups; the Nether and End stay Thaumcraft's `m_hellandback` / `m_endoftheworld`.
+  - **Deeper:** `m_aq_deeper` in the Overworld at or below `Deeper Max Y` (-30); not gated by any research.
+- **Pack biome retag** (DEVBOX BiomeTweaker script `bop_not_magical.cfg`, `config/BiomeTweaker/scripts/` and `ServerPack`): Cherry Blossom Grove, Lavender Fields and Flower Island lose `MAGICAL`; Eerie, Ominous Woods, Thaumcraft Eldritch and Twilight Dark Forest Center move from `MAGICAL` to `SPOOKY`; the Thaumic Augmentation Emptiness, Emptiness Highlands and Tainted Lands lose `SPOOKY` and `MAGICAL` (the dimension flag covers them); BOP Marsh gains `SWAMP`.
+- Hints and grant lines for every flag are in `assets/aqtweaks/lang/en_us.lang` (`research.<key>.text`, `got.<key>`).
+
+### Research trigger reference (every automatic flag)
+
+Read from the Thaumcraft 6.1 BETA26 and ThaumcraftFix 1.1.11 jars (bytecode), plus our code. A research stage uses any of these through `required_research`. Hint text key `research.<key>.text`; grant line `got.<key>`. "TC" = Thaumcraft's own check, "Fix" = ThaumcraftFix, "AQ" = Tweaks.
+
+"Used by" lists research entries whose stages or parents name the flag, found by searching the research JSON in the installed Thaumcraft, ThaumcraftFix (patches), Thaumic Augmentation, Thaumic Wonders, Thaumic Tweaker, Thaumic Tinkerer Reborn and ThaumcraftResearchPatcher jars (only Thaumcraft, Thaumic Augmentation and Thaumic Wonders had hits), and the DEVBOX `config/` and `scripts/` folders (no hits). Code that sets a flag is in the "Condition" column; nothing in Tweaks code requires a flag yet. "Nothing found" means no hit in those places, not a guarantee that no other mod reads the key.
+
+**Stock Thaumcraft: periodic checks** (`ConfigResearch.checkPeriodicStuff`, in the player update, server):
+
+| Flag | Condition | Gate | Notes | Used by |
+| --- | --- | --- | --- | --- |
+| `m_hellandback` | Standing in a `NETHER`-type biome | none | `got.hellandback` | Infernal Furnace (`INFERNALFURNACE`, Artifice); Thaumic Augmentation: Water focus (`FOCUS_WATER`), Arcane Terraformer (`ARCANE_TERRAFORMER`); Thaumic Wonders: Nether hedge (`TWOND_NETHER_HEDGE`) |
+| `m_endoftheworld` | Standing in an `END`-type biome | none | `got.endoftheworld` | Thaumic Augmentation: Thaumostatic Harness (`THAUMOSTATIC_HARNESS`), Arcane Terraformer; Thaumic Wonders: End hedge (`TWOND_END_HEDGE`) |
+| `m_deepdown` | Player Y below 10 (pack: **20**, `Deep Down Max Y`) | `UNLOCKAUROMANCY@1` known, `@2` not | Also checked by Fix; `MixinConfigResearchDeepDown` + `MixinCommonEventHandler` change both | `UNLOCKAUROMANCY` (Basics) stage requirement |
+| `m_uphigh` | Player Y above 0.4 x world height | same Auromancy gate | Also checked by Fix | `UNLOCKAUROMANCY` (Basics) stage requirement |
+| `m_walker` | Walk statistic above 160000 (cm) | none | Golemancy movement parts | Boots of the Traveller (`BOOTSTRAVELLER`, Infusion) |
+| `m_runner` | Sprint statistic above 80000 (cm) | none | | `BOOTSTRAVELLER` |
+| `m_jumper` | Jump statistic above 500 | none | | `BOOTSTRAVELLER` |
+| `m_swimmer` | Swim statistic above 8000 (cm) | none | | `BOOTSTRAVELLER` |
+
+(The statistic names are inferred from the SRG fields `field_188100_j`, `field_188102_l`, `field_75953_u`, `field_75946_m`; the thresholds are read from the code.)
+
+**Stock Thaumcraft: damage events** (`EntityEvents.entityHurt`, `LivingHurtEvent` on the player):
+
+| Flag | Condition | Gate | Used by |
+| --- | --- | --- | --- |
+| `f_onfire` | Player takes fire damage | `BASEAUROMANCY@2` known | `BASEAUROMANCY` (Basics Auromancy), Greater foci (`FOCUSGREATER`) |
+| `f_arrow` | Player is hurt by an arrow | none seen | Projectile focus (`FOCUSPROJECTILE`) |
+| `f_fireball` | Player is hurt by a fireball | none seen | `FOCUSPROJECTILE` |
+| `f_spit` | Player is hurt by llama spit | none seen | `FOCUSPROJECTILE` |
+
+**Stock Thaumcraft: scans** (`ConfigResearch.initScannables`, Thaumometer scan; key is granted when the scanned thing matches). Entity scans use `instanceof`, so subclasses match:
+
+| Flag | Scan targets | Used by |
+| --- | --- | --- |
+| `f_toomuchflux` | A Flux Rift entity (also an `EntityFluxRift` hook) | `FLUX` (Basics) stage requirement; parent link of Flux Cleanup and Bottle of Taint |
+| `f_golem` | Any `EntityGolem`, Thaumcraft golem | `UNLOCKGOLEMANCY` (Basics) |
+| `f_SPIDER` | Spiders | Climber golem legs (`GOLEMCLIMBER`) |
+| `f_BAT` | Bats, Fire Bats | Bat spell focus (`FOCUSSPELLBAT`, only as a parent link) |
+| `f_FLY` | Bats, Parrots, Fire Bats, Taint Swarms, Wisps, Ghasts, Blazes | Flying golem legs (`GOLEMFLYER`) |
+| `f_TELEPORT` | Nether portal block, two End portal blocks, Ender Pearl, Endermen | Mirror (`MIRROR`, Artifice); Thaumic Wonders: Void portal (`TWOND_VOID_PORTAL`) |
+| `f_BRAIN` | Brainy Zombies, plus one scanned item and one scanned block (not identified) | Brain in a jar (`JARBRAIN`), Biothaumic mind (`MINDBIOTHAUMIC`) |
+| `f_DISPENSER` | Dispenser block and item | Basic turret (`BASICTURRET`), Advanced combat golem (`GOLEMCOMBATADV`) |
+| `f_MATCLAY` | Clay ball, hardened clay blocks, a clay material | Clay studs (`MATSTUDCLAY`) |
+| `f_MATIRON` | Ore dictionary `oreIron`, `ingotIron`, `blockIron`, `plateIron` | Iron studs (`MATSTUDIRON`) |
+| `f_MATBRASS` | `ingotBrass`, `blockBrass`, `plateBrass` | Brass studs (`MATSTUDBRASS`) |
+| `f_MATTHAUMIUM` | `ingotThaumium`, `blockThaumium`, `plateThaumium` | Thaumium studs (`MATSTUDTHAUMIUM`) |
+| `f_MATVOID` | `ingotVoid`, `blockVoid`, `plateVoid` | Void studs (`MATSTUDVOID`) |
+| `f_arrow` | Arrow entity or arrow item (second route) | Projectile focus (`FOCUSPROJECTILE`) |
+| `f_fireball` | Any fireball entity (second route) | `FOCUSPROJECTILE` |
+| `f_spit` | Llama spit entity (second route) | `FOCUSPROJECTILE` |
+| `f_VOIDSEED` | One scanned item (not identified; presumably the Void Seed) | `UNLOCKELDRITCH` (Basics) |
+
+Other scan keys beginning `!` (ORE, plants, mobs, Pechwand and similar) are Thaumcraft's own scan-progress marks, not flags to depend on.
+
+**ThaumcraftFix (`CommonEventHandler.onLivingTickLate`, every 200 ticks, static; same Auromancy gate for the depth pair):**
+
+| Flag | Condition | Notes | Used by |
+| --- | --- | --- | --- |
+| `m_deepdown` | Y below 10 (pack 20) | Mirrors TC (Fix re-implements it); changed by our mixin | `UNLOCKAUROMANCY` (Basics) stage requirement |
+| `m_uphigh` | Above 0.4 x world height | Mirrors TC | `UNLOCKAUROMANCY` (Basics) stage requirement |
+| `m_finddesert` | Biome has `HOT` | **Changed by us** to `BiomeGroups.desert` (hot + dry + sandy; `MixinCommonEventHandler`), so savannas, mesas, jungles and the Nether no longer count. Hint `got.finddesert` | Nothing found in the installed jars and pack config |
+| `m_findocean` | Biome has `OCEAN` | Unchanged | Nothing found in the installed jars and pack config |
+
+Fix also grants research from advancements (`AdvancementResearchEventHandler.onAdvancement`: an advancement mapped by `AdvancementResearchInfo` gives the player the mapped research keys) and patches research at load (`ResearchLoadEvent`); the mappings are in its data, not read here.
+
+**Tweaks (`m_aq_*`, `ThaumcraftTriggerTick`, every 200 ticks per player, server):**
+
+| Flag | Condition | Used by |
+| --- | --- | --- |
+| `m_aq_arctic` | Cold and snowy biome (not Nether/End/Ocean/River/Beach) | Nothing yet (flag only) |
+| `m_aq_jungle` | Jungle biome | Nothing yet (flag only) |
+| `m_aq_mountain` | Mountain biome | Nothing yet (flag only) |
+| `m_aq_swamp` | Swamp biome | Nothing yet (flag only) |
+| `m_aq_badlands` | Mesa, or savanna not sandy | Nothing yet (flag only) |
+| `m_aq_boreal` | Cold, not snowy (not Nether/End/Void/Ocean/River/Beach) | Nothing yet (flag only) |
+| `m_aq_fungal` | Fungal biome | Nothing yet (flag only) |
+| `m_aq_magical` | Magical, not cold, not Nether/End | Nothing yet (flag only) |
+| `m_aq_spooky` | Spooky biome | Nothing yet (flag only) |
+| `m_aq_plains` | Plains, not hot-sandy, not Nether/End/Void | Nothing yet (flag only) |
+| `m_aq_forest` | Forest, not Nether/End/Void | Nothing yet (flag only) |
+| `m_aq_dim_aether` / `_twilight` / `_beneath` / `_atum` / `_betweenlands` / `_aurorian` / `_emptiness` | First time in dimension 4 / 7 / 10 / 17 / 20 / 424 / 14676 (`Dimension Triggers`) | Nothing yet (flag only) |
+| `m_aq_deeper` | Overworld, Y at or below `Deeper Max Y` (-30) | Nothing yet (flag only) |
+
+Biome groups are skipped in `Biome Group Excluded Dimensions` (the Aether by default). The Nether and the End stay on TC's `m_hellandback` and `m_endoftheworld`.
+
 ## Config (`aqtweaks_thaumcraft.cfg`)
 
 | Name | Default | Live? | Meaning |
@@ -228,6 +330,15 @@ Client mixins in `mixins.aqtweaks.baubles.json` (`required: false`). The `getMod
 | Enable Mana Repair | true | restart | Mana-Weave recipe, research and the per-tick repair. Tagged items keep their tag when off |
 | Enable Mana Repair Damage Mitigation | true | yes | Mana pays durability damage first (60 tool / 70 armor per point at x1) |
 | Mana Repair Cost Multiplier | 1.0 | yes | Scales all four Botania prices; 0 is free |
+| Enable Scorching Desert Fix | true | yes | m_finddesert only in real desert biomes (needs ThaumcraftFix) |
+| Scorching Desert Excludes Savanna | false | yes | Drop BOP Outback / Lush Desert / Xeric Shrubland |
+| Deep Down Max Y | 20 | yes | m_deepdown depth (Thaumcraft's own is 10); both mods |
+| Enable Deeper Trigger | true | yes | m_aq_deeper |
+| Deeper Max Y | -30 | yes | Overworld, at or below |
+| Enable Biome Group Triggers | true | yes | The m_aq_* biome flags |
+| Enabled Biome Groups | all eleven ids | yes | arctic, jungle, mountain, swamp, badlands, boreal, fungal, magical, spooky, plains, forest |
+| Biome Group Excluded Dimensions | 4 | yes | No biome groups here (Aether) |
+| Dimension Triggers | seven `id=flag` pairs | yes | First visit flags |
 
 ## Files
 
@@ -235,7 +346,7 @@ Client mixins in `mixins.aqtweaks.baubles.json` (`required: false`). The `getMod
 - `thaumcraft/ThaumcraftHelper.java` — compile-hard warp wrapper, type index 0/1/2 (NORMAL / TEMPORARY / PERMANENT), `sync` only if `EntityPlayerMP`. A failing call logs once and returns 0; it no longer disables warp for the session. No generics on class literals (see below).
 - `thaumcraft/ThaumcraftFocusHooks.java` — `markMagic`, heal-focus window (`beginHeal` / `endHeal`), `LivingHealEvent` scale (direct `ReskillableBonuses.scaleOutgoingHeal` behind `isModLoaded("reskillable")`)
 - `thaumcraft/ThaumcraftPerkHooks.java` — Vis Thrift / Quiet Mind / Full Font stamp (`PerkAccess.has`, guarded direct `ReskillableBonuses.stampFullFont`)
-- `thaumcraft/InfernalFurnaceHelper.java` — gated-metal ingot, experience fallback, and nugget / Rare Earth rolls for `MixinTileInfernalFurnace`
+- `thaumcraft/InfernalFurnaceHelper.java` — gated-metal ingot, experience fallback, and nugget / Rare Earth rolls for `MixinTileInfernalFurnace`; the Betweenlands furnaces use `betweenlands/BetweenlandsFurnaceHelper` ([Betweenlands furnaces](#betweenlands-furnaces-gated-metals))
 - `thaumcraft/DeepCrystalGenerator.java` — below-Y-0 vis crystal clusters on new Overworld chunks. Compile-hard Thaumcraft. Constructed only from the `thaumcraft`-loaded gate in `CommonProxy.init`
 - `mixin/thaumcraft/MixinFocusEffectExecute.java`, `MixinFocusEffectHeal.java`, `MixinCasterManager.java`, `MixinWarpEvents.java`, `MixinTileCrucible.java`, `MixinTileInfernalFurnace.java`, `MixinBlockVisBattery.java` (portable Vis Battery), with `thaumcraft/VisBatteryCharge.java` and `client/thaumcraft/VisBatteryClient.java`
 - `thaumcraft/RunicShieldHud.java` — client gear cap, rune rows, and gold surplus. Not `@SideOnly`
@@ -243,10 +354,13 @@ Client mixins in `mixins.aqtweaks.baubles.json` (`required: false`). The `getMod
 - `mixin/thaumcraft/MixinRunicShieldingHudHandler.java` — late thaumcraft json
 - `mixin/thaumcraft/MixinOverloadedArmorBarRunic.java`, `MixinOverloadedLavaCharmRunic.java` — late thaumcraft json client, Overloaded Armor Bar row offset
 - `mixins.aqtweaks.thaumcraft.json`
+- `thaumcraft/BiomeGroups.java` (pure), `DepthTrigger.java` (pure), `ThaumcraftTriggerHooks.java`, `ThaumcraftTriggerTick.java`; `mixin/thaumcraft/MixinConfigResearchDeepDown.java`; `mixin/thaumcraftfix/MixinCommonEventHandler.java` (`mixins.aqtweaks.thaumcraftfix.json`); tests `BiomeGroupsTest`
 - `mixin/baubles/MixinItemBaublesRingModel.java`, `MixinModelBaubleNullTexture.java` — ring skip before the null texture bind; `mixins.aqtweaks.baubles.json` client array
 
 ## Do not regress
 
+- The `m_deepdown` depth lives in two places (Thaumcraft and ThaumcraftFix); change both mixins together.
+- New flags are lower-case `m_aq_*` so the research page draws the map icon; keep them lower-case.
 - Always `syncWarp` after add/reduce on the server.
 - Dimension warp is **first visit only** (persisted array). Login must seed the current dim.
 - Sleep qualifies by hours slept (`Sleep Minimum Hours`, default 5), never by time of day or `wakeImmediately`. Default flat sleep sink is **sticky only**; temporary warp comes from the Comfort-rate credit, not a flat amount.

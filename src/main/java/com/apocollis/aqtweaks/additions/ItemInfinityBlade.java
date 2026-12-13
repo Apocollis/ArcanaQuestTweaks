@@ -39,11 +39,17 @@ public class ItemInfinityBlade extends ItemSword {
 
     @Override
     public int getMaxDamage(ItemStack stack) {
+        if (ArcanaQuestTweaksConfig.AdditionsModuleConfig.infinityBlade.unbreakable) {
+            return 0;
+        }
         return InfinityBladeStats.maxDamage(ArcanaQuestTweaksConfig.AdditionsModuleConfig.infinityBlade.durability);
     }
 
     @Override
     public int getMaxDamage() {
+        if (ArcanaQuestTweaksConfig.AdditionsModuleConfig.infinityBlade.unbreakable) {
+            return 0;
+        }
         return InfinityBladeStats.maxDamage(ArcanaQuestTweaksConfig.AdditionsModuleConfig.infinityBlade.durability);
     }
 

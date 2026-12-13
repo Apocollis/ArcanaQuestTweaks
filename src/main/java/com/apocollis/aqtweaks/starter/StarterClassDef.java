@@ -16,7 +16,7 @@ public final class StarterClassDef {
     public String csgKit = "";
     /** Reskillable skill id to target level (raise only). */
     public Map<String, Integer> skills = new LinkedHashMap<>();
-    /** Registry id of a class-exclusive perk, for example {@code aqtweaks:riposte}; empty for none. */
+    /** Registry id of a class-exclusive perk, for example {@code aqtweaks:hold_the_line}; empty for none. */
     public String perk = "";
     /** Console commands run after the reward; {@code %player%} is the player's name. */
     public List<String> commands = new ArrayList<>();

@@ -55,20 +55,74 @@ public final class BattlemageBlink {
     private BattlemageBlink() {}
 
     /**
-     * Blinks to a chosen landing spot past a hazard or obstacle (the bypass). A small disc around the spot is sampled so the
-     * ordinary ground checks can pick a nearby valid cell; sets {@code bypassCooldownFactor} of the normal cooldown.
-     * @return true when it teleported
+     * Blinks onto the exact cell {@code (x, y, z)} when it is standable and within the travel cap. Sets the normal (scaled)
+     * cooldown on success; changes nothing on failure, so the caller may try another cell. @return true when it teleported
+     */
+    public static boolean blinkExact(BlinkHost host, double x, double y, double z, AiTuning ai, double cooldownFactor) {
+        EntityLiving mage = host.blinkEntity();
+        if (mage.world.isRemote || !BattlemageConfig.blinkEnabled || !host.blinkReady() || Stun.isStunned(mage) || !mage.isEntityAlive()) {
+            return false;
+        }
+        if (BlinkPicker.distance(mage.posX, mage.posY, mage.posZ, x, y, z) > ai.blinkMaxTravel) {
+            return false;
+        }
+        double[] spot = groundSpot(mage, x, y, z);
+        if (spot == null || !teleport(mage, spot[0], spot[1], spot[2])) {
+            return false;
+        }
+        host.setBlinkReadyAt(mage.ticksExisted + Math.max(1, (int) Math.round(host.effectiveBlinkCooldown(ai) * cooldownFactor)));
+        host.noteBlink();
+        return true;
+    }
+
+    /** Why a blink onto the column at {@code (x, y, z)} was refused; for the debug log only. */
+    static String whyNoSpot(EntityLiving mage, double x, double y, double z) {
+        World w = mage.world;
+        int bx = (int) Math.floor(x);
+        int bz = (int) Math.floor(z);
+        int top = (int) Math.floor(y) + 1;
+        for (int dy = 0; dy <= 5; dy++) {
+            BlockPos feet = new BlockPos(bx, top - dy, bz);
+            if (!w.isBlockLoaded(feet)) {
+                return "chunk not loaded";
+            }
+            BlockPos below = feet.down();
+            if (!w.getBlockState(below).isSideSolid(w, below, EnumFacing.UP)) {
+                continue;
+            }
+            AxisAlignedBB box = mage.getEntityBoundingBox().offset(bx + 0.5D - mage.posX, feet.getY() - mage.posY, bz + 0.5D - mage.posZ);
+            if (!w.getCollisionBoxes(mage, box).isEmpty()) {
+                return "box collides at y=" + feet.getY();
+            }
+            if (w.containsAnyLiquid(box)) {
+                return "liquid in box at y=" + feet.getY();
+            }
+            if (hazard(w.getBlockState(feet)) || hazard(w.getBlockState(feet.up())) || hazard(w.getBlockState(below))) {
+                return "hazard block at y=" + feet.getY();
+            }
+            return "spot is fine at y=" + feet.getY() + ": the teleport itself was refused (event cancelled or move rejected)";
+        }
+        return "no solid floor within 5 below y=" + (top - 1);
+    }
+
+    /**
+     * Bypass blink onto a chosen landing cell (2026-12-04): the exact cell first, else a small disc around it (radius 2, up to
+     * 5 valid spots), with the shorter bypass cooldown.
      */
     public static boolean blinkBypass(BlinkHost host, double x, double y, double z, AiTuning ai) {
+        if (blinkExact(host, x, y, z, ai, ai.bypassCooldownFactor)) {
+            return true;
+        }
         BlinkPicker.Request req = new BlinkPicker.Request();
         req.mode = BlinkPicker.Mode.BYPASS;
         req.centerX = x;
         req.centerY = y;
         req.centerZ = z;
         req.minRadius = 0.0D;
-        req.maxRadius = 1.5D;
+        req.maxRadius = 2.0D;
         req.preferRadius = 0.0D;
         req.cooldownFactor = ai.bypassCooldownFactor;
+        req.maxAttempts = 5;
         return blinkTo(host, req, ai);
     }
 
@@ -295,10 +349,11 @@ public final class BattlemageBlink {
         req.fromZ = mage.posZ;
         req.maxTravel = ai.blinkMaxTravel;
         req.samples = ai.blinkSamples;
-        List<BlinkPicker.Candidate> ranked = BlinkPicker.rank(req, mage.getRNG(), MAX_ATTEMPTS * 3);
+        int maxAttempts = req.maxAttempts > 0 ? req.maxAttempts : MAX_ATTEMPTS;
+        List<BlinkPicker.Candidate> ranked = BlinkPicker.rank(req, mage.getRNG(), maxAttempts * 3);
         int attempts = 0;
         for (BlinkPicker.Candidate c : ranked) {
-            if (attempts >= MAX_ATTEMPTS) {
+            if (attempts >= maxAttempts) {
                 break;
             }
             double[] spot = groundSpot(mage, c.x, c.y, c.z);
@@ -370,7 +425,12 @@ public final class BattlemageBlink {
             return false;
         }
         mage.dismountRidingEntity();
-        if (!mage.attemptTeleport(event.getTargetX(), event.getTargetY(), event.getTargetZ())) {
+        // Not EntityLivingBase.attemptTeleport: its floor search only runs while Y > 0, so it always fails in the depths
+        // (this pack's world runs from Y=-64). The spot is validated by the callers (solid floor, free box, no liquid).
+        mage.setPositionAndUpdate(event.getTargetX(), event.getTargetY(), event.getTargetZ());
+        AxisAlignedBB landed = mage.getEntityBoundingBox();
+        if (!w.getCollisionBoxes(mage, landed).isEmpty() || w.containsAnyLiquid(landed)) {
+            mage.setPositionAndUpdate(ox, oy, oz);
             return false;
         }
         mage.getNavigator().clearPath();

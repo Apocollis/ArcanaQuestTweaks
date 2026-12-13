@@ -16,6 +16,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
  *
  * <ul>
  * <li>The four battlemage entities are denied always (they are also persistent and {@code canDespawn()} is false).
+ * <li>The Praetor ({@code thaumcraft:cultistleader}) is denied too (config {@code Praetor Never Despawns}).
  * <li>An escort (tag {@link EscortRelease#TAG}) is denied while its owner mage is alive or merely unloaded; once the owner's
  *     UUID is in {@link EscortReleasedData} (it died) the tag is removed and vanilla despawning applies again.
  * </ul>
@@ -36,6 +37,11 @@ public final class BattlemageDespawnGuard {
         }
         ResourceLocation key = EntityList.getKey(living);
         if (key != null && EscortRelease.isBattlemagePath(key.getNamespace(), key.getPath())) {
+            event.setResult(Event.Result.DENY);
+            return;
+        }
+        if (key != null && "thaumcraft".equals(key.getNamespace()) && "cultistleader".equals(key.getPath())
+                && com.apocollis.aqtweaks.ArcanaQuestTweaksConfig.PraetorConfig.neverDespawn) {
             event.setResult(Event.Result.DENY);
             return;
         }

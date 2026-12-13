@@ -33,7 +33,7 @@ public final class StarterDefaults {
                         + "the last of them lay still. I never learned who they were or why their banners looked so "
                         + "familiar. Somewhere beyond the horns, something older was watching and waiting. As my soul "
                         + "anchor was broken and the dark took me, I remember thinking the fight was only the beginning.",
-                "tex:aqtweaks:class_warrior", "warrior", "aqtweaks:riposte")
+                "tex:aqtweaks:class_warrior", "warrior", "aqtweaks:hold_the_line")
                 .skill("reskillable:attack", 4).skill("reskillable:defense", 4));
         s.classes.add(new StarterClassDef("archer", "Archer",
                 "I hunted beast and enemy alike from the treeline, a bowstring drawn to my cheek. Speed and a steady "

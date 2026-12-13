@@ -168,8 +168,12 @@ public final class LibraryParser {
             ai.bypassMaxWallThickness = Math.max(0, i(by, "maxWallThickness", ai.bypassMaxWallThickness));
             ai.bypassMaxGap = Math.max(1, i(by, "maxGap", ai.bypassMaxGap));
             ai.bypassCooldownFactor = Math.max(0.1D, Math.min(1.0D, d(by, "cooldownFactor", ai.bypassCooldownFactor)));
-            ai.bypassHoldTicks = Math.max(1, i(by, "holdTicks", ai.bypassHoldTicks));
             ai.bypassCheckIntervalTicks = Math.max(1, i(by, "checkIntervalTicks", ai.bypassCheckIntervalTicks));
+        }
+        if (o.has("roam") && o.get("roam").isJsonObject()) {
+            com.google.gson.JsonObject ro = o.getAsJsonObject("roam");
+            ai.roamLeashRadius = Math.max(4.0D, d(ro, "leashRadius", ai.roamLeashRadius));
+            ai.roamIntervalTicks = Math.max(20, i(ro, "intervalTicks", ai.roamIntervalTicks));
         }
         if (o.has("close") && o.get("close").isJsonObject()) {
             JsonObject c = o.getAsJsonObject("close");

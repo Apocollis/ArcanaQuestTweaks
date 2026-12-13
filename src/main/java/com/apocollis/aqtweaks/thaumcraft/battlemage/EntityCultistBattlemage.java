@@ -110,6 +110,22 @@ public class EntityCultistBattlemage extends EntityCultist implements IStunResis
         this.enablePersistence();
     }
 
+    /** The guarded movement layer: fluid-avoiding pathing and the per-tick bypass guard (plan 20261204-1855). */
+    @Override
+    protected net.minecraft.pathfinding.PathNavigate createNavigator(World worldIn) {
+        return new GuardedNavigator(this, worldIn, this::guardTick);
+    }
+
+    /** Called by the navigator every tick after the AI tasks chose a path, before the move helper. */
+    private void guardTick() {
+        if (initialised && indexOfFocus("blink") >= 0) {
+            AiTuning t = getAi();
+            bypass.roamEnabled = BattlemageConfig.roamAcrossHazards;
+            bypass.tick(this, this.getAttackTarget(), t, bypassApproaching,
+                    this.getHealth() / Math.max(1.0F, this.getMaxHealth()), t.awayHpFraction);
+        }
+    }
+
     /** Never despawns on its own (plan 21.2); {@link BattlemageDespawnGuard} also denies the Forge despawn event. */
     @Override
     protected boolean canDespawn() {
@@ -338,10 +354,6 @@ public class EntityCultistBattlemage extends EntityCultist implements IStunResis
             checkStuck(t);
             miniboss(t);
             capGroundSpeed();
-            if (indexOfFocus("blink") >= 0) {
-                bypass.tick(this, this.getAttackTarget(), t, bypassApproaching,
-                        this.getHealth() / Math.max(1.0F, this.getMaxHealth()), t.awayHpFraction);
-            }
             onVariantTick();
         }
     }

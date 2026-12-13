@@ -24,7 +24,7 @@ class StarterSettingsIOTest {
         assertEquals(6, back.classes.size());
         assertEquals(original.classes.get(5).commands, back.classes.get(5).commands);
         assertEquals(original.classes.get(0).skills, back.classes.get(0).skills);
-        assertEquals("aqtweaks:riposte", back.classes.get(0).perk);
+        assertEquals("aqtweaks:hold_the_line", back.classes.get(0).perk);
         assertEquals("warrior", back.classes.get(0).csgKit);
     }
 

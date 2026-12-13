@@ -1033,6 +1033,51 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Metallurgy Tooltip Compat")
         @Config.Comment("Add Metallurgy-style harvest / durability / efficiency lines to non-Metallurgy pickaxes, axes, shovels, and tools.")
         public boolean metallurgyTooltipCompat = true;
+
+        @Config.Name("Enable Ingot Tier Tooltip")
+        @Config.Comment("Add Metallurgy's 'Tier: N' line to non-Metallurgy ingots that have an entry in Ingot Tiers.")
+        public boolean enableIngotTier = true;
+
+        @Config.Name("Ingot Tiers")
+        @Config.Comment({"Tier shown on ingots, one 'name=tier' per line. name is an ore dictionary name (ingotIron) or a registry id (twilightforest:fiery_ingot).",
+                "Ore names match any item with that ore dictionary entry (Metallurgy's own Tier line is replaced). Tier is 0 to 7 (0 entry, 1 basic overworld, 2 advanced overworld, 3 late overworld / early dimensions, 4 advanced dimensions, 5 late dimensions / End, 6 near endgame, 7 paragon). Ingots not listed show no line.",
+                "A tool of tier N harvests blocks needing level N, and ore sits one tier above the metal it gives. Weapons and armor take the tier of their repair ingot."})
+        public String[] ingotTiers = new String[] {
+                "ingotGold=0",
+                "ingotCopper=1", "ingotTin=1", "ingotZinc=1", "ingotPrometheum=1", "ingotBrass=1",
+                "ingotIron=2", "ingotBronze=2", "ingotDeepIron=2", "ingotAluminum=2", "ingotAluminium=2", "ingotNickel=2", "ingotLead=2",
+                "ingotSilver=2", "ingotElectrum=2", "ingotColdIron=2", "ingotInfuscolium=2", "ingotManganese=2",
+                "twilightforest:ironwood_ingot=2",
+                "ingotSteel=3", "ingotBlackSteel=3", "ingotDamascusSteel=3", "ingotShadowIron=3", "ingotThaumium=3", "ingotManasteel=3",
+                "ingotElvenElementium=3", "ingotDawnstone=3", "minecraft:diamond=3",
+                "theaurorian:moonstoneingot=3", "theaurorian:aurorianiteingot=3", "theaurorian:crystallineingot=3", "theaurorian:umbraingot=3", "theaurorian:ceruleaningot=3", "theaurorian:auroriansteel=4",
+                "ingotCeruclase=4", "ingotIgnatius=4", "ingotKalendrite=4", "ingotVulcanite=4", "ingotSanguinite=4", "ingotVyroxeres=4",
+                "ingotOrichalcum=4", "ingotAstralSilver=4", "ingotAstralStarmetal=4", "ingotCarmot=4",
+                "twilightforest:knightmetal_ingot=4", "twilightforest:steeleaf_ingot=4", "twilightforest:fiery_ingot=4",
+                "thebetweenlands:octine_ingot=4", "aether_legacy:gravitite_gemstone=4", "aether_legacy:zanite_gemstone=4",
+                "ingotTerrasteel=5", "ingotMeutoite=5",
+                "ee:amber_ingot=5", "ee:dark_ingot=5", "ee:star_shard=5",
+                "da:aegyptia_metal_ingot=5", "da:draugr_ingot=5", "da:frost_ingot=5",
+                "da:gaelon_ingot=5", "da:knight_ingot=5", "da:lightning_ingot=5",
+                "ingotPlatinum=6", "ingotMithril=6", "ingotAtlarus=6", "ingotEximite=6", "ingotCelenegil=6", "ingotShadowSteel=6",
+                "ingotDesichalkos=6", "ingotAmordrine=6", "ingotQuicksilver=6", "ingotVoid=6",
+                "ingotTartarite=7"
+        };
+
+        @Config.Name("Enable Gear Tier Tooltip")
+        @Config.Comment("Add the same 'Tier: N' line to weapons and armor. Mining tools already show their Harvest Level.")
+        public boolean enableGearTier = true;
+
+        @Config.Name("Gear Tiers")
+        @Config.Comment({"Explicit tiers for weapons and armor, one 'name=tier' per line. name is an item registry id or a tool / armor material name.",
+                "Checked before the repair ingot, so use it for gear whose repair item is not in Ingot Tiers."})
+        public String[] gearTiers = new String[] {
+                "ICHORIUM=7", "TA_MOONSTONE=3", "aqtweaks:infinity_blade=7"
+        };
+
+        @Config.Name("Hide Turret Skin Tooltip")
+        @Config.Comment("Remove Mystical Gears' 'Can be used to skin a mechanical turret' line from ingot tooltips.")
+        public boolean hideTurretSkinTooltip = true;
     }
 
     public static class AtumFog {
@@ -1802,6 +1847,10 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("Logs one AQTweaks-Bypass line per bypass decision (Battlemage and Praetor): the trigger, the outcome or why no blink was made. Off by default.")
         public static boolean bypassDebugLog = false;
 
+        @Config.Name("Battlemage Roam Across Hazards")
+        @Config.Comment("When idle (no target), the Battlemage blinks across pits, liquids and hazards to wander, within ai.roam.leashRadius of where it spawned and only with clear line of sight to the landing (never through a wall; that is the Rift's job).")
+        public static boolean roamAcrossHazards = true;
+
         @Config.Name("Battlemage Rift Enabled")
         @Config.Comment("Allows the Battlemage to tunnel through a wall with a Rift (to escape, or to reach a player behind a wall).")
         public static boolean riftEnabled = true;
@@ -2070,6 +2119,45 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Creative Charged Batteries")
         @Config.Comment("List a fully charged Vis Battery beside the empty one in the creative tab.")
         public static boolean creativeChargedBatteries = false;
+
+        @Config.Name("Enable Scorching Desert Fix")
+        @Config.Comment("ThaumcraftFix grants the 'scorching desert' research (m_finddesert) in any HOT biome (savanna, mesa, jungle, Nether). When on, only hot + dry + sandy biomes count (vanilla deserts, Atum, BOP deserts), never Nether, wet, jungle or swamp. Needs ThaumcraftFix.")
+        public static boolean enableScorchingDesertFix = true;
+
+        @Config.Name("Scorching Desert Excludes Savanna")
+        @Config.Comment("When true, biomes also tagged SAVANNA (BOP Outback, Lush Desert, Xeric Shrubland) do not count as scorching desert.")
+        public static boolean scorchingDesertExcludeSavanna = false;
+
+        @Config.Name("Deep Down Max Y")
+        @Config.Comment("Thaumcraft's m_deepdown research is granted below this Y (Thaumcraft's own value is 10). Applies to Thaumcraft and to ThaumcraftFix together. Still needs UNLOCKAUROMANCY@1 known and @2 not, as in Thaumcraft.")
+        @Config.RangeInt(min = -64, max = 255)
+        public static int deepDownMaxY = 20;
+
+        @Config.Name("Enable Deeper Trigger")
+        @Config.Comment("Grants the m_aq_deeper research flag in the Overworld at or below Deeper Max Y. Not gated by any research.")
+        public static boolean enableDeeperTrigger = true;
+
+        @Config.Name("Deeper Max Y")
+        @Config.RangeInt(min = -64, max = 255)
+        public static int deeperMaxY = -30;
+
+        @Config.Name("Enable Biome Group Triggers")
+        @Config.Comment("Grants a m_aq_* research flag the first time a player stands in each enabled biome group (checked every 10 s). Flags do nothing by themselves; a research can list them under required_research.")
+        public static boolean enableBiomeGroupTriggers = true;
+
+        @Config.Name("Enabled Biome Groups")
+        @Config.Comment("Biome group ids to grant: arctic, jungle, mountain, swamp, badlands, boreal, fungal, magical, spooky, plains, forest. Groups overlap; each flag is granted once. The desert is the fixed m_finddesert.")
+        public static String[] enabledBiomeGroups = new String[] {"arctic", "jungle", "mountain", "swamp", "badlands", "boreal", "fungal", "magical", "spooky", "plains", "forest"};
+
+        @Config.Name("Biome Group Excluded Dimensions")
+        @Config.Comment("Dimension ids where biome groups never grant (the Aether is treated like the Nether: it only grants its dimension flag).")
+        public static int[] biomeGroupExcludedDimensions = new int[] {4};
+
+        @Config.Name("Dimension Triggers")
+        @Config.Comment("Format: dimension_id=research_flag. The flag is granted the first time a player is in that dimension. The Nether and End are covered by Thaumcraft (m_hellandback, m_endoftheworld).")
+        public static String[] dimensionTriggers = new String[] {
+                "4=m_aq_dim_aether", "7=m_aq_dim_twilight", "10=m_aq_dim_beneath", "17=m_aq_dim_atum",
+                "20=m_aq_dim_betweenlands", "424=m_aq_dim_aurorian", "14676=m_aq_dim_emptiness"};
     }
 
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_bewitchment")
@@ -2091,6 +2179,22 @@ public class ArcanaQuestTweaksConfig {
             "bewitchment:drought=2,4",
             "bewitchment:hungry_flames=2,4",
             "bewitchment:conjure_wither=3,6"
+        };
+
+        @Config.Name("Enable Canon Silver")
+        @Config.Comment("Make the pack's canon silver count as Bewitchment silver (silver weakness damage and armor): the Embers silver tools and Metallurgy silver armor below are added to Bewitchment's silver sets at post-init.")
+        public static boolean enableCanonSilver = true;
+
+        @Config.Name("Canon Silver Tools")
+        @Config.Comment("Item registry ids added to Bewitchment's silver tool set.")
+        public static String[] canonSilverTools = new String[] {
+            "embers:axe_silver", "embers:hoe_silver", "embers:pickaxe_silver", "embers:shovel_silver", "embers:sword_silver"
+        };
+
+        @Config.Name("Canon Silver Armor")
+        @Config.Comment("Item registry ids added to Bewitchment's silver armor set.")
+        public static String[] canonSilverArmor = new String[] {
+            "metallurgy:silver_helmet", "metallurgy:silver_chestplate", "metallurgy:silver_leggings", "metallurgy:silver_boots"
         };
     }
 
@@ -2636,6 +2740,20 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Void Breach Ritual")
         @Config.Comment("Carminite Reactor ritual that opens a permanent Thaumic Augmentation fracture pair to The Emptiness. See docs/twilightforest.md.")
         public static final VoidBreach voidBreach = new VoidBreach();
+
+        @Config.Name("Carminite Reactor")
+        @Config.Comment("Settings shared by the Carminite Reactor rituals: the Phlogiston ritual's stage and the casing hints.")
+        public static final CarminiteReactor reactor = new CarminiteReactor();
+    }
+
+    public static class CarminiteReactor {
+        @Config.Name("Phlogiston Required GameStage")
+        @Config.Comment("GameStage the player needs to start the Phlogiston (Octine) ritual. The pack grants it when the Adamantine blueprint is studied; Tweaks does not. Empty means no stage is required. [default: stage_blueprint_adamantine]")
+        public String phlogistonRequiredStage = "stage_blueprint_adamantine";
+
+        @Config.Name("Enable Casing Hints")
+        @Config.Comment("Right-clicking a reactor with Salis Mundus inside an unfinished ritual casing, or a uniform casing that does nothing, shows a short gray chat hint. Six redstone blocks and a plain reactor stay silent, and the click is never cancelled. [default: true]")
+        public boolean enableCasingHints = true;
     }
 
     public static class VoidBreach {
@@ -3053,6 +3171,10 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("General")
         @Config.Comment("Gate Chisel crafts behind Recipe Stages / Game Stages.")
         public static final GameStagesGeneral general = new GameStagesGeneral();
+
+        @Config.Name("Progression")
+        @Config.Comment("Progression stage rules, spine announcements and bonuses.")
+        public static final GameStagesProgression progression = new GameStagesProgression();
     }
 
     public static class GameStagesGeneral {
@@ -3067,6 +3189,356 @@ public class ArcanaQuestTweaksConfig {
                 "experienced_builder",
                 "master_builder"
         };
+
+        @Config.Name("Enable Dimension Visit Stages")
+        @Config.Comment("Grant a Game Stage when a player enters, logs in inside, or respawns inside a tracked dimension. Silent (no chat line).")
+        public boolean enableDimensionVisitStages = true;
+
+        @Config.Name("Dimension Visit Stages")
+        @Config.Comment("dimensionId=stage lines. Pack defaults: Aurorian 424, Atum 17, Beneath 10, Nether -1, Aether 4, Twilight Forest 7, End 1, Betweenlands 20, Emptiness 14676.")
+        public String[] dimensionVisitStages = {
+                "424=visited_aurorian",
+                "17=visited_atum",
+                "10=visited_beneath",
+                "-1=visited_nether",
+                "4=visited_aether",
+                "7=visited_twilight_forest",
+                "1=visited_end",
+                "20=visited_betweenlands",
+                "14676=visited_emptiness"
+        };
+
+        @Config.Name("Enable Stage Research Bridge")
+        @Config.Comment("Holding a Game Stage grants the Thaumcraft research keys listed in Stage To Thaumcraft Research: on login for stages the player already has, and live when a stage is added. Needs gamestages and thaumcraft.")
+        public boolean enableStageResearchBridge = true;
+
+        @Config.Name("Stage To Thaumcraft Research")
+        @Config.Comment("stage=researchKey lines. A stage may appear on several lines for several keys. Use a hidden key (starts with !, for example arcane_infusion=!aq_arcane_infusion) to grant it silently; a visible key may show Thaumcraft's completion feedback. A key with unmet parent research is not granted (a warning is logged). Empty by default: nothing is granted until the pack lists real keys.")
+        public String[] stageToThaumcraftResearch = {};
+
+        @Config.Name("Revoke Research On Stage Removed")
+        @Config.Comment("When a stage is removed, also remove the research keys it granted. Off by default: research is knowledge and is kept.")
+        public boolean revokeResearchOnStageRemoved = false;
+
+        @Config.Name("Enable Gem Cutter Stage Gate")
+        @Config.Comment("Arcane Archives Gem Cutter's Table: recipes whose output is listed below need the matching Game Stage to craft (server and GUI).")
+        public boolean enableGemCutterGate = true;
+
+        @Config.Name("Gem Cutter Stage Gates")
+        @Config.Comment("outputRegistryId=stage lines for Gem Cutter's Table recipes.")
+        public String[] gemCutterStageGates = {
+                "contenttweaker:portal_key_aurorian=visited_aurorian",
+                "contenttweaker:portal_key_atum=visited_atum",
+                "contenttweaker:portal_key_beneath=visited_beneath",
+                "contenttweaker:portal_key_nether=visited_nether",
+                "contenttweaker:portal_key_aether=visited_aether",
+                "contenttweaker:portal_key_twilight=visited_twilight_forest"
+        };
+    }
+
+    @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_betweenlands")
+    public static class BetweenlandsFurnaceConfig {
+        @Config.Name("Enable Betweenlands Furnace Gated Metals")
+        @Config.Comment("The Sulfur, Dual Sulfur and Draeton furnaces smelt Syrmorite and Octine (ore and raw ore) again, one ingot each. The vanilla furnace stays blocked by furnace_gated_metals.zs. Off leaves those ores unsmeltable in the Betweenlands furnaces.")
+        public static boolean enableGatedMetals = true;
+    }
+
+    public static class GameStagesProgression {
+        @Config.Name("Enable Progression Rules")
+        @Config.Comment("Kill, obtain, consume, structure and biome rules grant Game Stages; composite rules cascade; advancement aliases make Twilight Forest, End Expansion and Dungeon Additions treat a stage as their advancement (their vanilla advancements are disabled in this pack).")
+        public boolean enable = true;
+
+        @Config.Name("Enforce Prerequisites")
+        @Config.Comment("When true, a rule only grants a stage once its Stage Prerequisites are held (Twilight Forest boss order). Composite rules and commands ignore this.")
+        public boolean enforcePrerequisites = true;
+
+        @Config.Name("Boss Kill Share Radius")
+        @Config.Comment("Kill rules also credit every other player within this many blocks of the killed entity (co-op, indirect kills). 0 credits only the killer.")
+        @Config.RangeDouble(min = 0.0, max = 512.0)
+        public double bossKillShareRadius = 48.0;
+
+        @Config.Name("Kill Rules")
+        @Config.Comment("entityRegistryId=stage lines. Killing the entity grants the stage.")
+        public String[] killRules = {
+                "twilightforest:naga=tf_naga",
+                "twilightforest:lich=tf_lich",
+                "twilightforest:minoshroom=tf_labyrinth",
+                "twilightforest:hydra=tf_hydra",
+                "twilightforest:ur_ghast=tf_ur_ghast",
+                "twilightforest:yeti_alpha=tf_yeti",
+                "twilightforest:snow_queen=tf_glacier",
+                "ee:buffker=ee_kill_constructor",
+                "ee:end_seeker=ee_kill_seeker",
+                "ee:end_seeker_prime=ee_kill_seeker_prime",
+                "ee:controller=ee_kill_guilder",
+                "ee:crystal_boss=ee_kill_lamentor",
+                "ee:lidoped=ee_kill_lidoped",
+                "ee:end_bug=ee_kill_end_bug",
+                "ee:snatcher=ee_kill_stalker",
+                "ee:end_lord=ee_kill_ultra_knight",
+                "ee:depths_chomper=ee_kill_chomper",
+                "ee:end_king=ee_kill_king",
+                "da:void_blossom=da_void_blossom",
+                "da:great_wyrk=da_great_wyrk",
+                "da:night_lich=da_night_lich",
+                "da:obsidilith=da_obsidilith",
+                "da:voidclysm=da_voidclysm",
+                "da:flame_knight=da_flame_knight",
+                "da:high_king=da_high_king",
+                "da:imperial_halberd=da_imperial_halberd",
+                "da:aegyptian_colossus=da_aegyptian_colossus",
+                "da:aegyptian_warlord=da_aegyptian_warlord",
+                "da:everator=da_everator",
+                "da:ancient_fallen=da_fallen_stormvier",
+                "da:dauntless=da_dauntless",
+                "da:apathyr=da_apathyr",
+                "da:cursed_sentinel=da_cursed_sentinel",
+                "minecraft:wither=killed_wither",
+                "minecraft:ender_dragon=killed_ender_dragon",
+                "atum:pharaoh=atum_pharaoh",
+                "theaurorian:runestonedungeonkeeper=aurorian_runestone_keeper",
+                "theaurorian:moonqueen=aurorian_moon_queen",
+                "aether_legacy:sun_spirit=aether_sun_spirit",
+                "thebetweenlands:fortress_boss=betweenlands_malevolence"
+        };
+
+        @Config.Name("Obtain Rules")
+        @Config.Comment("itemRegistryId=stage lines. Picking up, crafting, smelting, or holding the item (checked every 2 seconds) grants the stage.")
+        public String[] obtainRules = {
+                "elementalend:earth_eye=eye_earth",
+                "elementalend:arid_eye=eye_arid",
+                "elementalend:icy_eye=eye_icy",
+                "elementalend:fire_eye=eye_fire",
+                "elementalend:aether_eye=eye_aether",
+                "elementalend:order_eye=eye_order",
+                "elementalend:chaos_eye=eye_chaos",
+                "ee:dark_ingot=ee_kill_knights",
+                "ee:arena_key_1=ee_find_arena_key",
+                "ee:purple_chunk=ee_find_purple",
+                "ee:red_chunk=ee_find_red",
+                "ee:amber_raw=ee_find_cordium",
+                "ee:infusion_core=ee_find_core",
+                "ee:soul=ee_find_soul",
+                "ee:memory_stone=ee_craft_memory_stone",
+                "ee:compulsor=ee_craft_compulsor",
+                "ee:infused_crystal=ee_craft_infused_crystal",
+                "twilightforest:lamp_of_cinders=tf_troll",
+                "da:dark_ruins_locator=da_blood_pendant",
+                "da:blood_pendant=da_blood_pendant",
+                "da:soul_star_item=da_find_soul_star"
+        };
+
+        @Config.Name("Consume Rules")
+        @Config.Comment("itemRegistryId=stage lines. Finishing eating or drinking the item grants the stage.")
+        public String[] consumeRules = {
+                "twilightforest:meef_stroganoff=tf_labyrinth"
+        };
+
+        @Config.Name("Event Rules")
+        @Config.Comment("name=stage lines. Plain names are Twilight Forest STRUCTURE_CLEARED structures; @trophy_pedestal is a trophy placed on the latent pedestal; @end_gateway is a player teleporting through an End gateway.")
+        public String[] eventRules = {
+                "naga_courtyard=tf_naga",
+                "lich_tower=tf_lich",
+                "hydra_lair=tf_hydra",
+                "knight_stronghold=tf_knights",
+                "dark_tower=tf_ur_ghast",
+                "yeti_lairs=tf_yeti",
+                "ice_tower=tf_glacier",
+                "final_castle=tf_castle",
+                "@trophy_pedestal=tf_trophy_pedestal",
+                "@end_gateway=ee_end_gateway"
+        };
+
+        @Config.Name("Biome Rules")
+        @Config.Comment("biomeRegistryId=stage lines. Standing in the biome (checked every 2 seconds) grants the stage, subject to Stage Prerequisites.")
+        public String[] biomeRules = {
+                "twilightforest:thornlands=tf_thorns",
+                "twilightforest:final_plateau=tf_thorns"
+        };
+
+        @Config.Name("Composite Rules")
+        @Config.Comment("stage=all(a,b) or stage=any(a,b) lines. The stage is granted once its condition holds, re-checked whenever any stage is added and on login.")
+        public String[] compositeRules = {
+                "tf_merge=all(tf_hydra,tf_ur_ghast,tf_glacier)",
+                "hunted=any(visited_nether,visited_end,visited_aether,visited_twilight_forest,visited_beneath,visited_atum,visited_betweenlands,visited_aurorian,visited_emptiness)",
+                "empowered=all(visited_nether,visited_aether)",
+                "harmonized=all(tf_merge)",
+                "resonant=all(betweenlands_malevolence)",
+                "ascendant=all(ee_kill_king)"
+        };
+
+        @Config.Name("Stage Prerequisites")
+        @Config.Comment("stage=a,b lines: stages that must be held before a rule grants this one (when Enforce Prerequisites is on).")
+        public String[] stagePrerequisites = {
+                "tf_lich=tf_naga",
+                "tf_labyrinth=tf_lich",
+                "tf_hydra=tf_labyrinth",
+                "tf_trophy_pedestal=tf_lich",
+                "tf_knights=tf_trophy_pedestal",
+                "tf_ur_ghast=tf_knights,tf_hydra,tf_glacier",
+                "tf_yeti=tf_lich",
+                "tf_glacier=tf_yeti",
+                "tf_troll=tf_merge",
+                "tf_thorns=tf_troll",
+                "tf_castle=tf_troll"
+        };
+
+        @Config.Name("Advancement Aliases")
+        @Config.Comment("modid:advancement=stage[,stage] lines. Twilight Forest, End Expansion and Dungeon Additions count the advancement as complete while the player holds every listed stage.")
+        public String[] advancementAliases = {
+                "twilightforest:root=visited_twilight_forest",
+                "twilightforest:progress_naga=tf_naga",
+                "twilightforest:progress_lich=tf_lich",
+                "twilightforest:progress_labyrinth=tf_labyrinth",
+                "twilightforest:progress_hydra=tf_hydra",
+                "twilightforest:progress_trophy_pedestal=tf_trophy_pedestal",
+                "twilightforest:progress_knights=tf_knights",
+                "twilightforest:progress_ur_ghast=tf_ur_ghast",
+                "twilightforest:progress_yeti=tf_yeti",
+                "twilightforest:progress_glacier=tf_glacier",
+                "twilightforest:progress_merge=tf_merge",
+                "twilightforest:progress_troll=tf_troll",
+                "twilightforest:progress_thorns=tf_thorns",
+                "twilightforest:progress_castle=tf_castle",
+                "ee:root=visited_end",
+                "minecraft:end/enter_end_gateway=ee_end_gateway",
+                "ee:kill_constructor=ee_kill_constructor",
+                "ee:kill_seeker=ee_kill_seeker",
+                "ee:kill_seeker_prime=ee_kill_seeker_prime",
+                "ee:kill_guilder=ee_kill_guilder",
+                "ee:kill_lamentor=ee_kill_lamentor",
+                "ee:kill_lidoped=ee_kill_lidoped",
+                "ee:kill_knights=ee_kill_knights",
+                "ee:kill_end_bug=ee_kill_end_bug",
+                "ee:kill_stalker=ee_kill_stalker",
+                "ee:kill_ultra_knight=ee_kill_ultra_knight",
+                "ee:kill_chomper=ee_kill_chomper",
+                "ee:kill_king=ee_kill_king",
+                "ee:find_arena_key=ee_find_arena_key",
+                "ee:find_purple=ee_find_purple",
+                "ee:find_red=ee_find_red",
+                "ee:find_cordium=ee_find_cordium",
+                "ee:find_core=ee_find_core",
+                "ee:find_soul=ee_find_soul",
+                "ee:craft_memory_stone=ee_craft_memory_stone",
+                "ee:craft_compulsor=ee_craft_compulsor",
+                "ee:craft_infused_crystal=ee_craft_infused_crystal",
+                "da:kill_void_blossom=da_void_blossom",
+                "da:kill_great_wyrk=da_great_wyrk",
+                "da:kill_night_lich=da_night_lich",
+                "da:kill_obsidilith=da_obsidilith",
+                "da:kill_voidclysm=da_voidclysm",
+                "da:kill_kobf=da_flame_knight",
+                "da:kill_high_king=da_high_king",
+                "da:craft_blood_pendant=da_blood_pendant",
+                "da:kill_imperial_halberd=da_imperial_halberd",
+                "da:kill_aegyptian_colossus=da_aegyptian_colossus",
+                "da:kill_aegyptian_warlord=da_aegyptian_warlord",
+                "da:kill_everator=da_everator",
+                "da:kill_fallen_stormvier=da_fallen_stormvier",
+                "da:kill_dauntless=da_dauntless",
+                "da:kill_apathyr=da_apathyr",
+                "da:kill_cursed_sentinel=da_cursed_sentinel",
+                "da:find_soul_star=da_find_soul_star"
+        };
+
+        @Config.Name("Research Stage Triggers")
+        @Config.Comment("researchKey=stage lines. Completing the Thaumcraft research grants the stage (live, announced) and is also checked on login (silent). Do not map the same key in Stage To Thaumcraft Research.")
+        public String[] researchStageTriggers = {
+                "UNLOCKALCHEMY=awakened"
+        };
+
+        @Config.Name("Stage Announcements")
+        @Config.Comment("stage=title|subtitle|chat|sound lines. Shown when the stage is granted live (not on login). Any part may be empty; sound empty uses Announcement Sound and - means no sound. Do not use | inside the text.")
+        public String[] stageAnnouncements = {
+                "awakened=Awakened|The arcane stirs in your blood once more.|The old magic wakes within you, as if it had only been sleeping.",
+                "hunted=Hunted|Something stirs in the dark as you cross worlds.|As you cross the border between worlds, you feel as if something beyond the veil has noticed you. The Cult is watching.",
+                "empowered=Empowered|Your strength returns as other worlds open.|With each world you explore, you feel your strength return.",
+                "harmonized=Harmonized|You stand at the summit of the old order.|You stand at the summit of what the old Arcanists achieved. Nothing of their craft remains beyond your mastery.",
+                "resonant=Resonant|The old limits fall; new power answers.|You press past the limits the Arcanists set, and new knowledge and strength answer your call.",
+                "ascendant=Ascendant|You have mastered all worlds and the void.|You have gained powers beyond anything the Arcanists ever comprehended. You are ready to face the threat that waits beyond the bounds of reality."
+        };
+
+        @Config.Name("Announcement Sound")
+        @Config.Comment("Sound event played to the player (only them) with each announcement. [default: aqtweaks:spine_stage]")
+        public String announcementSound = "aqtweaks:spine_stage";
+
+        @Config.Name("Announcement Sound Volume")
+        @Config.RangeDouble(min = 0.0, max = 4.0)
+        public double announcementSoundVolume = 1.0;
+
+        @Config.Name("Announcement Sound Min Gap Ticks")
+        @Config.Comment("A second announcement sound within this many ticks of the last one for the same player is skipped so the 15-second track never layers. 0 disables the guard. The text still shows.")
+        @Config.RangeInt(min = 0, max = 24000)
+        public int announcementSoundMinGapTicks = 320;
+
+        @Config.Name("Stage Health Bonuses")
+        @Config.Comment("stage=hitPoints lines (2 = one heart): max health added while the stage is held, on top of elixirs.")
+        public String[] stageHealthBonuses = {
+                "awakened=2",
+                "hunted=4",
+                "empowered=4",
+                "harmonized=6",
+                "resonant=8",
+                "ascendant=16"
+        };
+
+        @Config.Name("Stage Feather Bonuses")
+        @Config.Comment("stage=halfFeathers lines (2 = one feather): max stamina added while the stage is held, on top of SolCarrot milestones.")
+        public String[] stageFeatherBonuses = {
+                "awakened=2",
+                "hunted=2",
+                "empowered=2",
+                "harmonized=4",
+                "resonant=4",
+                "ascendant=6"
+        };
+    }
+
+    @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_harvest", category = "")
+    public static class HarvestModuleConfig {
+        @Config.Name("General")
+        @Config.Comment("Pack tool tiers: tool harvest level overrides for mods whose tool materials have no config.")
+        public static final HarvestGeneral general = new HarvestGeneral();
+    }
+
+    public static class HarvestGeneral {
+        @Config.Name("Enable Tool Tier Overrides")
+        @Config.Comment("When false, every tool keeps the harvest level its own mod gives it.")
+        public boolean enable = true;
+
+        @Config.Name("Tool Material Levels")
+        @Config.Comment("toolMaterialName=harvestLevel lines. Names are printed by /aqharvest dump (Tool materials). Metallurgy metals are set in metallurgy_reforged/materials.json instead.")
+        public String[] toolMaterialLevels = {
+                "embers:copper=1",
+                "KNIGHTMETAL=4",
+                "spartantwilight:knightly=4",
+                "STEELEAF=4",
+                "spartantwilight:steeleaf=4",
+                "octine=4",
+                "valonite=5",
+                "TERRASTEEL=5",
+                "VOID=6",
+                "AETHERIUM=6",
+                "ICHORIUM=7",
+                "TA_MOONSTONE=3",
+                "TA_AURORIANSTEEL=4",
+                "spartanweaponry:nickel=2",
+                "spartanweaponry:lead=2",
+                "spartanweaponry:silver=2",
+                "spartanweaponry:electrum=2",
+                "spartanweaponry:steel=3",
+                "spartanweaponry:platinum=6"
+        };
+
+        @Config.Name("Item Levels")
+        @Config.Comment("itemRegistryId=harvestLevel lines, checked before the material. For items that share a material with items at another tier.")
+        public String[] itemLevels = {
+                "astralsorcery:itemchargedcrystalaxe=4",
+                "astralsorcery:itemchargedcrystalpickaxe=4",
+                "astralsorcery:itemchargedcrystalshovel=4",
+                "astralsorcery:itemchargedcrystalsword=4"
+        };
     }
 
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_patchouli", category = "")
@@ -3074,6 +3546,28 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Inventory Tab")
         @Config.Comment("Patchouli's inventory guidebook button as a left-side tab (client only).")
         public static final PatchouliInventoryTab inventoryTab = new PatchouliInventoryTab();
+
+        @Config.Name("General")
+        @Config.Comment("Game Stage gating of Patchouli entries and the unlock feedback (client). Needs Patchouli's own 'Disable Advancement Locking' set to false in patchouli.cfg.")
+        public static final PatchouliGeneral general = new PatchouliGeneral();
+    }
+
+    public static class PatchouliGeneral {
+        @Config.Name("Enable Game Stage Gating")
+        @Config.Comment("An entry, page or turn-in whose advancement is gamestage:<stage> is unlocked while the player holds that stage. An advancement listed in Advancement Aliases (Twilight Forest progress, End Expansion and Dungeon Additions) is unlocked while the player holds its aliased stages.")
+        public boolean enableGameStageGating = true;
+
+        @Config.Name("Treat Unmapped Advancements As Done")
+        @Config.Comment("This pack disables vanilla advancements, so with Patchouli's advancement locking on every entry that names an ordinary advancement would stay locked forever (the Twilight Forest and Arcane Archives guides do). True treats those as done, so the books read as they do with locking off and only gamestage: and aliased entries are gated. False leaves them to Patchouli.")
+        public boolean treatUnmappedAdvancementsAsDone = true;
+
+        @Config.Name("Show Action Bar Notice")
+        @Config.Comment("Also show 'New entries unlocked' on the action bar when a stage unlocks Patchouli entries. Patchouli's own toast is the main alert.")
+        public boolean showActionBarNotice = false;
+
+        @Config.Name("Unlock Sound")
+        @Config.Comment("Thaumcraft sound played when a stage unlocks Patchouli entries: write, learn, or none. Needs Thaumcraft.")
+        public String unlockSound = "write";
     }
 
     public static class PatchouliInventoryTab {
@@ -3299,7 +3793,7 @@ public class ArcanaQuestTweaksConfig {
         public static final ReskillableRespite respite = new ReskillableRespite();
 
         @Config.Name("Starter Combat Perks")
-        @Config.Comment("Effect knobs for the Warrior, Archer, Scout and Miner class perks (Riposte, Steady Draw, Fleetfoot, Vein Rhythm). Layout stays under Perks.")
+        @Config.Comment("Effect knobs for the Warrior, Archer, Scout and Miner class perks (Hold the Line, Steady Draw, Fleetfoot, Vein Rhythm). Layout stays under Perks.")
         public static final ReskillableStarterCombatPerks starterCombat = new ReskillableStarterCombatPerks();
 
         @Config.Name("Starter Scholar Perks")
@@ -3414,19 +3908,20 @@ public class ArcanaQuestTweaksConfig {
 
     /** Class-perk effect numbers (plan 13). Cell, enable flag and parent skill live in {@link ReskillablePerks}. */
     public static class ReskillableStarterCombatPerks {
-        @Config.Name("Riposte Parry Window Ticks")
-        @Config.Comment("A hit counts as a parry when the shield was raised at most this many ticks before it.")
-        @Config.RangeInt(min = 1, max = 40)
-        public int riposteWindowTicks = 10;
+        @Config.Name("Hold the Line Range")
+        @Config.Comment("Blocks around the player in which hostile mobs (and mobs targeting the player) count for Hold the Line.")
+        @Config.RangeDouble(min = 2.0D, max = 32.0D)
+        public double holdLineRange = 8.0D;
 
-        @Config.Name("Riposte Stagger Ticks")
-        @Config.Comment("Stun applied to the attacker on a parry. 10 = half a second. 0 disables the stagger.")
-        @Config.RangeInt(min = 0, max = 200)
-        public int riposteStaggerTicks = 10;
+        @Config.Name("Hold the Line Per Enemy")
+        @Config.Comment("Damage reduction for each enemy beyond the first in range. 0.15 = 15 percent.")
+        @Config.RangeDouble(min = 0.0D, max = 0.5D)
+        public double holdLinePerEnemy = 0.15D;
 
-        @Config.Name("Riposte Free Parry Block")
-        @Config.Comment("A parried block costs no shield stamina.")
-        public boolean riposteFreeBlock = true;
+        @Config.Name("Hold the Line Cap")
+        @Config.Comment("Largest total damage reduction from Hold the Line. 0.60 = 60 percent (reached with five enemies at 0.15 each).")
+        @Config.RangeDouble(min = 0.0D, max = 0.95D)
+        public double holdLineCap = 0.60D;
 
         @Config.Name("Steady Draw Full Draw Ticks")
         @Config.Comment("Bow draw time at which the hold cost starts. Raise for modded bows that draw slower.")
@@ -3804,8 +4299,8 @@ public class ArcanaQuestTweaksConfig {
 
         // Starter class perks (ClassPerkSupport): free, unobtainable otherwise. Cost and requirements are forced; only
         // the cell, parent skill and enable flag matter. Cells chosen free of every Tweaks and stock perk (2026-11-18).
-        @Config.Name("Riposte")
-        public ReskillablePerkLayout riposte = new ReskillablePerkLayout(
+        @Config.Name("Hold the Line")
+        public ReskillablePerkLayout holdTheLine = new ReskillablePerkLayout(
                 1, 1, 0, "reskillable:defense");
 
         @Config.Name("Steady Draw")
@@ -4981,6 +5476,10 @@ public class ArcanaQuestTweaksConfig {
         @Config.RangeDouble(min = 0.1D, max = 20.0D)
         public double attackSpeed = 1.6D;
 
+        @Config.Name("Unbreakable")
+        @Config.Comment("The Infinity Blade never takes damage and has no durability bar. When false, Durability applies.")
+        public boolean unbreakable = true;
+
         @Config.Name("Durability")
         @Config.Comment("Durability of the Infinity Blade (default 6000).")
         @Config.RangeInt(min = 1, max = 1000000)
@@ -5187,6 +5686,10 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Subtitle Style")
         @Config.Comment("ICON (a symbol before the tier name) or CLEAN (text only). [default: ICON]")
         public String subtitleStyle = "ICON";
+
+        @Config.Name("Hotbar Name Style")
+        @Config.Comment("The item name popup above the hotbar: ALL_TIERS (each tier's color replaces any color in the name; Mythic is the rainbow; Common stays white), MYTHIC_ONLY (only the Mythic rainbow) or OFF (vanilla white). [default: ALL_TIERS]")
+        public String hotbarNameStyle = "ALL_TIERS";
     }
 
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_praetor")
@@ -5227,6 +5730,14 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Praetor Bypass Blink")
         @Config.Comment("The Praetor blinks past a hazard, short wall, liquid stretch or gap on its way to a target instead of walking into it (uses the shared ai.bypass tuning; costs half the normal blink cooldown; not used below the escape health fraction).")
         public static boolean bypassBlink = true;
+
+        @Config.Name("Praetor Roam Across Hazards")
+        @Config.Comment("When idle (no target and no player in range), the Praetor blinks across pits, liquids and hazards to wander, within ai.roam.leashRadius of where it spawned and only with clear line of sight to the landing (never through a wall).")
+        public static boolean roamAcrossHazards = true;
+
+        @Config.Name("Praetor Never Despawns")
+        @Config.Comment("The Praetor is never removed by natural despawning, so leaving the area and waiting does not get rid of it.")
+        public static boolean neverDespawn = true;
 
         @Config.Name("Praetor Blink Cooldown")
         @Config.Comment("Ticks between two blinks.")
@@ -5353,6 +5864,68 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("Chance per Looting level of one extra primordial grain.")
         @Config.RangeDouble(min = 0.0D, max = 1.0D)
         public static double lootingGrainChance = 0.10D;
+    }
+
+    @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_traders")
+    public static class TradersConfig {
+        @Config.Name("Enable Dawn Spawn")
+        @Config.Comment("Wandering traders (Traders Backport) are scheduled by Tweaks: at the first tick of each game day every home whose owner is online and not cooling down rolls once. Requires tradersSpawn=false in config/traders/spawning.cfg so the mod's own timer is off.")
+        public static boolean enableDawnSpawn = true;
+
+        @Config.Name("Enable Home Spawn")
+        @Config.Comment("Scheduler spawns appear within Trader Home Radius of the owner's home bed instead of at the player's position (no village snap).")
+        public static boolean enableHomeSpawn = true;
+
+        @Config.Name("Trader Home Radius")
+        @Config.Comment("Blocks around the home bed searched for the trader's spawn spot (the Traders Backport searches 48).")
+        @Config.RangeInt(min = 4, max = 128)
+        public static int traderHomeRadius = 32;
+
+        @Config.Name("Trader Max Chance")
+        @Config.Comment("Cap of a home's spawn chance (percent). The first roll uses the Traders Backport's spawnChance, each failed roll adds its spawnChanceIncrement. 100 = a trader is guaranteed after enough days.")
+        @Config.RangeInt(min = 1, max = 100)
+        public static int traderMaxChance = 100;
+
+        @Config.Name("Trader Home Cooldown Days")
+        @Config.Comment("Game days (dawns, so sleeping through the night still counts) after a home gets a trader before it rolls again. 2 = no roll the next dawn, rolls again the dawn after.")
+        @Config.RangeInt(min = 0)
+        public static int traderHomeCooldownDays = 2;
+
+        @Config.Name("Enable Trader Notice")
+        @Config.Comment("Tell the home owner (chat, no sound) when a trader arrives at their home.")
+        public static boolean enableTraderNotice = true;
+
+        @Config.Name("Enable Trader Lifetime")
+        @Config.Comment("Stamp traders and trader llamas with an expiry day when they first load. At that dawn a loaded trader leaves (never mid-trade) and an unloaded one is removed on its next chunk load. Set despawnDelay in config/traders/entities.cfg high (72000) so the mod's own counter is only a backstop.")
+        public static boolean enableTraderLifetime = true;
+
+        @Config.Name("Trader Lifetime Days")
+        @Config.Comment("Full game days a trader stays, then it leaves at the next dawn. A dawn spawn leaves at the dawn this many days later; a spawn later in the day (admin command) stays one extra day so it always gets the full time.")
+        @Config.RangeInt(min = 1)
+        public static int traderLifetimeDays = 1;
+
+        @Config.Name("Enable Trader Walk Away")
+        @Config.Comment("An expiring trader walks away from its home before it disappears instead of vanishing on the spot.")
+        public static boolean enableTraderWalkAway = true;
+
+        @Config.Name("Trader Walk Away Min")
+        @Config.Comment("Blocks from the home bed (or the trader's own spot if no home is near) at which a leaving trader is removed.")
+        @Config.RangeInt(min = 4, max = 128)
+        public static int traderWalkAwayMin = 30;
+
+        @Config.Name("Trader Walk Away Max")
+        @Config.Comment("The leaving trader's destination is picked between Walk Away Min and this many blocks from the origin.")
+        @Config.RangeInt(min = 4, max = 160)
+        public static int traderWalkAwayMax = 40;
+
+        @Config.Name("Trader Walk Away Timeout Ticks")
+        @Config.Comment("A leaving trader that has not gotten far enough (blocked path) is removed after this many ticks. 1200 = 60 seconds.")
+        @Config.RangeInt(min = 20)
+        public static int traderWalkAwayTimeoutTicks = 1200;
+
+        @Config.Name("Trader Entity Ids")
+        @Config.Comment("Registry ids that get the lifetime stamp.")
+        public static String[] traderEntityIds = new String[] {"traders:wandering_trader", "traders:trader_llama"};
     }
 
     @Mod.EventBusSubscriber(modid = ArcanaQuestTweaks.MODID)

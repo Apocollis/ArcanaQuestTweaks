@@ -137,7 +137,8 @@ public class CarminiteReactorRitualHandler {
         }
 
         EntityPlayer player = event.getEntityPlayer();
-        if (!GameStageHelper.hasStage(player, "adamantine")) {
+        String stage = com.apocollis.aqtweaks.ArcanaQuestTweaksConfig.TwilightForestModuleConfig.reactor.phlogistonRequiredStage;
+        if (stage != null && !stage.trim().isEmpty() && !GameStageHelper.hasStage(player, stage.trim())) {
             if (!world.isRemote) {
                 TextComponentTranslation lead = new TextComponentTranslation(
                         "chat.aqtweaks.twilightforest.reactor_unlearned");

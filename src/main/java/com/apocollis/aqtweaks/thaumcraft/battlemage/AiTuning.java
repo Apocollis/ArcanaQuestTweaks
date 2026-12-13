@@ -113,10 +113,12 @@ public final class AiTuning implements Cloneable {
     public int bypassMaxGap = 12;
     /** A bypass blink sets this fraction of the normal blink cooldown. */
     public double bypassCooldownFactor = 0.5D;
-    /** How long a hold (no blink available) lasts before the normal checks resume; re-applied every tick while the path still runs into the hazard. */
-    public int bypassHoldTicks = 20;
     /** Ticks between two bypass checks. */
     public int bypassCheckIntervalTicks = 5;
+    /** Idle roaming crossings never land farther than this from the cultist's spawn point (blocks). */
+    public double roamLeashRadius = 32.0D;
+    /** Base ticks between two idle roaming crossing attempts (a random extra up to the same again). */
+    public int roamIntervalTicks = 80;
     /** Candidate points sampled per blink. */
     public int blinkSamples = 16;
     /** A blink never travels farther than this from where the mage stands. */

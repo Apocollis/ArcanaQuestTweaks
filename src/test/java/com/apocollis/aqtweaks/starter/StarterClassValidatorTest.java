@@ -20,7 +20,7 @@ class StarterClassValidatorTest {
         final Set<String> kits = new HashSet<>(Arrays.asList(
                 "warrior", "archer", "scout", "miner", "homesteader", "scholar"));
         final Set<String> perks = new HashSet<>(Arrays.asList(
-                "aqtweaks:riposte", "aqtweaks:steady_draw", "aqtweaks:fleetfoot", "aqtweaks:vein_rhythm",
+                "aqtweaks:hold_the_line", "aqtweaks:steady_draw", "aqtweaks:fleetfoot", "aqtweaks:vein_rhythm",
                 "aqtweaks:hearthkeeper", "aqtweaks:studious"));
         List<String> drift = Collections.emptyList();
 
@@ -59,7 +59,7 @@ class StarterClassValidatorTest {
     @Test
     void duplicateAndEmptyIdsAreRejected() {
         List<StarterClassDef> defs = new ArrayList<>();
-        defs.add(def("warrior", "warrior", "aqtweaks:riposte"));
+        defs.add(def("warrior", "warrior", "aqtweaks:hold_the_line"));
         defs.add(def("warrior", "archer", "aqtweaks:steady_draw"));
         defs.add(def("  ", "scout", "aqtweaks:fleetfoot"));
         defs.add(null);
@@ -70,7 +70,7 @@ class StarterClassValidatorTest {
 
     @Test
     void unknownKitSkillAndBadLevelAreRejected() {
-        StarterClassDef noKit = def("a", "missing", "aqtweaks:riposte");
+        StarterClassDef noKit = def("a", "missing", "aqtweaks:hold_the_line");
         StarterClassDef noSkill = def("b", "archer", "aqtweaks:steady_draw").skill("reskillable:nothing", 2);
         StarterClassDef zero = def("c", "scout", "aqtweaks:fleetfoot").skill("reskillable:mining", 0);
         StarterClassValidator.Result r =
@@ -82,8 +82,8 @@ class StarterClassValidatorTest {
     @Test
     void aPerkMustBeAClassPerkAndCannotBeShared() {
         StarterClassDef unknownPerk = def("a", "warrior", "aqtweaks:power_attack");
-        StarterClassDef first = def("b", "archer", "aqtweaks:riposte");
-        StarterClassDef second = def("c", "scout", "aqtweaks:riposte");
+        StarterClassDef first = def("b", "archer", "aqtweaks:hold_the_line");
+        StarterClassDef second = def("c", "scout", "aqtweaks:hold_the_line");
         StarterClassValidator.Result r =
                 StarterClassValidator.validate(Arrays.asList(unknownPerk, first, second), new FakeEnv());
         assertEquals(1, r.valid.size());
@@ -103,7 +103,7 @@ class StarterClassValidatorTest {
         FakeEnv env = new FakeEnv();
         env.drift = Arrays.asList("0:8");
         StarterClassValidator.Result r =
-                StarterClassValidator.validate(Arrays.asList(def("a", "warrior", "aqtweaks:riposte")), env);
+                StarterClassValidator.validate(Arrays.asList(def("a", "warrior", "aqtweaks:hold_the_line")), env);
         assertTrue(r.valid.isEmpty());
         assertEquals(1, r.errors.size());
     }

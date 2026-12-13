@@ -19,6 +19,29 @@ Pack parent: `Patchouli-1.0-28.jar` (compile-hard, in `libs/`; see [compatibilit
 | Inventory Tab Offset X | `0` | Pixels added to the tab X |
 | Inventory Tab Offset Y | `0` | Pixels added to the tab Y |
 
+## Game Stage gating (`mixins.aqtweaks.patchouli.json`)
+
+Client mixin `MixinClientAdvancements` (string-free, compile-hard on Patchouli; `required: false`, queued only if `patchouli` and `gamestages` are loaded) injects at HEAD of `ClientAdvancements.hasDone(String)`, which Patchouli calls for entry locks, page locks and quest turn-ins:
+
+- `gamestage:<stage>` is true while the player holds the stage (`AqGameStages.hasStage`, the client copy).
+- An advancement listed in `Advancement Aliases` ([gamestages.md](gamestages.md)) is true while the player holds its aliased stages. This gates the Twilight Forest guide's `progress_*` entries by the player's Twilight Forest stages.
+- Any other advancement is treated as done (`Treat Unmapped Advancements As Done`, true). Vanilla advancements are disabled in this pack, so otherwise every entry naming an ordinary advancement would stay locked forever (the Twilight Forest guide has about 166 such ids and the Arcane Archives guide 4, mostly `gemcutters_table`).
+
+This only works with Patchouli's own **`Disable Advancement Locking = false`** in `patchouli.cfg` (DEVBOX is set to false); with it true Patchouli never locks a non-secret entry, and `PatchouliStageUnlockHandler.register` logs a warning. Entries are gated from the book JSON: `"advancement": "gamestage:harmonized"`.
+
+## Unlock feedback
+
+`patchouli/PatchouliStageUnlockHandler` (client; `ClientProxy.init` registers it with `AqGameStagesClient.registerSyncListener` when `patchouli` and `gamestages` are loaded) runs on the client thread after each Game Stages sync. The first sync of a connection only calls `ClientAdvancements.updateLockStatus(true)`: locks refresh and nothing is announced at login. Later syncs snapshot the locked `BookEntry` objects, call `ClientAdvancements.setDoneAdvancements(true, false)` (Patchouli recomputes and shows its own book toast when `showToasts` is on), and if at least one entry went from locked to unlocked, plays the Thaumcraft sound (`write` by default, `learn` or `none`; a no-op without Thaumcraft) and, if enabled, shows `chat.aqtweaks.patchouli.entries_unlocked` on the action bar. A stage that unlocks nothing makes no sound.
+
+### Config (`aqtweaks_patchouli.cfg`, category `General`)
+
+| Key | Default | Use |
+| --- | --- | --- |
+| Enable Game Stage Gating | `true` | Turns the mixin answers and the feedback off |
+| Treat Unmapped Advancements As Done | `true` | Keeps books that name ordinary advancements readable |
+| Show Action Bar Notice | `false` | Extra action-bar line on unlock |
+| Unlock Sound | `write` | `write`, `learn` or `none` |
+
 ## Verify
 
 Open the inventory with Patchouli's `Inventory Button Book` set: the crafting-grid book button is gone, the tab sits between the Skills tab and the Comfort tab with the book icon, shows the pulsing marker when there are unread entries, the tooltip names the book, and a click opens it. Set `Move Inventory Button To Sidebar` false or clear `Inventory Button Book`: stock behavior.
