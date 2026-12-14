@@ -2,6 +2,24 @@
 
 Stay on version **1.10** until a plan bumps `ArcanaQuestTweaks.VERSION`.
 
+## 2026-12-13 — Compile jar refresh
+
+- `build_gradle.ps1` and `libs/` follow the DEVBOX update: CraftTweaker 4.1.20.718, Recurrent Complex Volts 2.0.1.4, RTG 9.0.4, Thaumic Tweaker 1.3.8, InControl 3.10.5, Embers 1.27.0, Farmer's Delight Legacy 1.2.0-beta4, Extra Delight Legacy 1.2.0, Chunk Steward 2.0, Had Enough Items 4.39.0, Dynamic Surroundings 4.0.1 (`dynamicsurroundings-forge`), OreLib 3.6.0.2 (`orelib-forge`). Old names are in the stale list. No source change needed; mixin target check at baseline. Compatibility matrix updated (also MixinBooter 12.7 and Fugue 0.25.5).
+
+## 2026-12-13 — Feral Goblin
+
+- `MixinEntityGaiaGoblinFeral` (`mixins.aqtweaks.gaia.json`): the bomber Feral Goblin no longer explodes when killed (Gaia's `onDeath` called `explode()`); the fuse explosion stays. Config `Feral Goblin Explodes On Death` (default false) in [grimoire-of-gaia.md](grimoire-of-gaia.md).
+
+## 2026-12-13 — Geographicraft 1.0.1 crash fix
+
+- `MixinDimensionManager`'s redirect is now `require = 0`: Geographicraft 1.0.1 dropped the client-only `getBiomeName` call, and the required redirect crashed world load on client and server ([server.md](server.md)).
+
+## 2026-12-13 — Armor module (takeover from Universal Tweaks)
+
+- New [armor.md](armor.md): Tweaks owns the armor/toughness curve (exact Universal Tweaks formulas), armor degradation and the enchant step via three early mixins (`MixinEntityLivingBaseArmor`, `MixinCombatRulesArmor`, `MixinItemStackArmorDegradation`). Config `aqtweaks_armor.cfg`.
+- Protection enchants now add armor equal to a share of the wearer's own gear armor (2% per point at 25 armor, scaling with armor, no point cap); armor-bypassing hits get 1% per point; Magic Protection stacks its own handler. Applies to mobs. Universal Tweaks `[1] Armor Curve Toggle` set to false.
+- Reskillable boundary reworded: the module never changes the curves.
+
 ## 2026-12-11 — Furnace fallback, stage research bridge
 
 - **Patchouli Game Stage gating** ([patchouli.md](patchouli.md)): `MixinClientAdvancements` answers `gamestage:<stage>` and aliased advancements from Game Stages, unmapped advancements count as done, and `PatchouliStageUnlockHandler` plays a Thaumcraft sound (and optionally an action-bar line) when a stage unlocks entries. DEVBOX `patchouli.cfg` now has `Disable Advancement Locking=false`.

@@ -76,6 +76,7 @@ Player-only for melee skip and bolt/bomb retype. Archer tip skip is at shoot tim
 | Name | Default | Live? | Meaning |
 | --- | --- | --- | --- |
 | Disable Piercing Damage (`aqtweaks_grimoireofgaia.cfg`) | true | yes (Forge sync) | Drop extras + retype bolts/bombs + apply JSON bases |
+| Feral Goblin Explodes On Death (`aqtweaks_grimoireofgaia.cfg`) | false | yes | `MixinEntityGaiaGoblinFeral` redirects the `explode()` in `onDeath` (`func_70645_a`, mob type 2); the fuse explosion in `onUpdate` is untouched. True is Gaia vanilla |
 | Enable Deep Dwarf | true | no (register at load) | Register `aqtweaks:deep_dwarf` when Gaia is loaded |
 | `gaia_mob_damage.json` | T1/T2/T3 attack seeds; Deep Dwarf attack **10**; HP/armor pack-live | no (preInit) | Per-id attack **base** (including Deep Dwarf); `health`/`armor` bases; spell/bomb multipliers |
 
@@ -89,6 +90,7 @@ Player-only for melee skip and bolt/bomb retype. Archer tip skip is at shoot tim
 - `gaia/GaiaDeepDwarfRegistry.java` / `gaia/EntityDeepDwarf.java` — hostile clone
 - `gaia/client/RenderDeepDwarf.java`, `ModelDeepDwarf.java`, `DeepDwarfSkin.java` — purple flesh bake, white hair and beard, red eyes
 - `gaia/client/GaiaDeepDwarfClient.java` — client `preInit`: registers the Deep Dwarf renderer; `LayerDeepDwarfGlow.java` (red additive eyes) and `LayerDeepDwarfHeldItem.java` (held weapon) are its render layers
+- `mixin/gaia/MixinEntityGaiaGoblinFeral.java` (bomber Feral Goblin no longer explodes on every kill; do not remove the fuse explosion)
 - `mixin/gaia/MixinEntityMobHostileBase.java`, `MixinEntityMobAssistBase.java`, `MixinGaiaMagicProjectile.java`, `MixinEntityGaiaProjectileBomb.java`, `MixinRanged.java`, `MixinEntityGaiaDeathword.java`
 - `mixins.aqtweaks.gaia.json`
 

@@ -36,6 +36,9 @@
     "MixinChunkProviderServerHome",
     "MixinPlayerInteractionManagerMining",
     "MixinWorldProviderDrySpawn",
-    "vanilla.AccessorEntityLivingNavigator"
+    "vanilla.AccessorEntityLivingNavigator",
+    "armor.MixinEntityLivingBaseArmor",
+    "armor.MixinCombatRulesArmor",
+    "armor.MixinItemStackArmorDegradation"
   ]
 }

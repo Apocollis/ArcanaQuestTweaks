@@ -503,6 +503,16 @@ Build, deploy, play with Traveler's Titles installed. Docs: [titles.md](titles.m
 | An existing character from before the module logs in | No menu, no lockdown | [starter-classes.md](starter-classes.md) |
 | `/aqclass reset <player> confirm`, `skip`, `regrant`, `info` | Each does what the page says | [starter-classes.md](starter-classes.md) |
 
+## Armor module
+Needs a launch (early mixins). Universal Tweaks `[1] Armor Curve Toggle` must be `false`.
+1. Log: no mixin injection failure for `mixins.aqtweaks.early.json` (`armor.*`).
+2. Plain gear: a hit on iron versus diamond gives the same damage as before the takeover (curve unchanged).
+3. `/summon minecraft:zombie ~ ~ ~ {ArmorItems:[{},{},{},{id:"minecraft:iron_helmet",Count:1,tag:{ench:[{id:0,lvl:4}]}}]}` hit by a skeleton or your own test: enchanted gear takes less than plain; protection IV iron gains less than protection IV on better gear.
+4. Fire Protection only: reduces fire damage, not melee. Projectile Protection: arrows only.
+5. Armor-bypassing hits (magic, potion of harming, fall): protection IV set takes about 16% off; Magic Protection IV set about 34% off a magic hit.
+6. Defense skill armor is not multiplied; relog shows identical values; broken (low durability) armor protects less.
+7. `Apply To Mobs` off: mob enchant bonus disappears.
+
 ## Doc drift check
 
 Run `python scripts/doc_audit.py` (stdlib only, read-only). Expect `OK 0 hard findings`. It checks: every `docs/*.md` is linked from the README and every README link resolves; every class file named in a doc (written with its package path and .java suffix) exists (history and changelog are skipped); every `Mixin*` class and non-mixin class is named in some doc; every `mixins.aqtweaks*.json` appears in the docs and names no missing class; every `Mixin*` class is registered in a json; every `@Config.Name` appears in a doc (category objects and perk layouts excepted); the README `@Mod` dependency string equals the code. The last section, table row names that are not config keys, is informational (many rows are labels). A new config key, class or mixin json without a doc line fails the check: add the line, do not add an exclusion.

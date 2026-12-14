@@ -11,6 +11,7 @@
     "MixinGaiaMagicProjectile",
     "MixinEntityGaiaProjectileBomb",
     "MixinRanged",
-    "MixinEntityGaiaDeathword"
+    "MixinEntityGaiaDeathword",
+    "MixinEntityGaiaGoblinFeral"
   ]
 }

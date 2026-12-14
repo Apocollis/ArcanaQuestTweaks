@@ -8,7 +8,7 @@ Vanilla / RTG / Geographicraft / Recurrent Complex / Charm roles: [villagegen_in
 
 ## How the parent mods work
 
-### Realistic Terrain Generation (RTG 9.0.3)
+### Realistic Terrain Generation (RTG 9.0.4)
 
 RTG replaces the Overworld chunk generator. `ChunkGeneratorRTG.func_185932_a` roughly:
 
@@ -55,7 +55,7 @@ Keep **what** villages create (vanilla pieces + Recurrent Complex, plus at most 
 
 - Stay version **1.9**.
 - **New chunks only.** Flattening writes RTG `landscape.noise` before `generateTerrain`. Village-pad columns are resealed after caves/ravines. Existing chunks are not recarved.
-- RTG jar in this pack: `RTG-1.12.2-9.0.3.jar`. RTG has **no** village terrain queue of its own (its `LatePopulatingChunk` queue is for post-terrain populate only).
+- RTG jar in this pack: `RTG-1.12.2-9.0.4.jar`. RTG has **no** village terrain queue of its own (its `LatePopulatingChunk` queue is for post-terrain populate only).
 - Production RTG chunk method is `func_185932_a` (`remap = false`). Injects that replace the return need `CallbackInfoReturnable<Chunk>`.
 - Mixin targets use SRG names. Do not use DeferredRegister / 1.16-style registries.
 - Village mixins live in **required** `mixins.aqtweaks.json` (Forge, RTG, Recurrent Complex assumed present). Astral / Cambion / Mystical hut mixins are **optional** json (`required: false`).

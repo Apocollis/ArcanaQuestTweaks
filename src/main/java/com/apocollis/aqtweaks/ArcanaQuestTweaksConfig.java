@@ -1581,6 +1581,41 @@ public class ArcanaQuestTweaksConfig {
         public static boolean enableFrostOverlay = true;
     }
 
+    @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_armor")
+    public static class ArmorModuleConfig {
+        @Config.Name("Enable Armor Module")
+        @Config.Comment("Tweaks owns the armor/toughness curve, armor degradation and the enchant step (replaces the Universal Tweaks armor curve; set its [1] Armor Curve Toggle to false). Off leaves vanilla math.")
+        public static boolean enable = true;
+
+        @Config.Name("Armor Cap")
+        @Config.Comment("Armor is clamped to this value inside the formula (was Universal Tweaks [17]).")
+        @Config.RangeDouble(min = 1.0, max = 1000.0)
+        public static double armorCap = 40.0;
+
+        @Config.Name("Toughness Cap")
+        @Config.Comment("Toughness is clamped to this value inside the formula (was Universal Tweaks [19]).")
+        @Config.RangeDouble(min = 1.0, max = 1000.0)
+        public static double toughnessCap = 40.0;
+
+        @Config.Name("Armor Degradation")
+        @Config.Comment("Scale the attribute modifiers of damageable worn gear by remaining durability / max durability (was Universal Tweaks [5]).")
+        public static boolean armorDegradation = true;
+
+        @Config.Name("Enchant Bonus Per Point At 25 Armor")
+        @Config.Comment("Protection enchants add armor equal to points * share * gear armor, where share = this value * gear armor / 25. 0.02 means each enchant point adds 2% of the gear armor when the gear armor is 25 (0.64% at 8, 1.68% at 21). Gear armor only (not skills, buffs or potions). No cap on points; the Armor Cap is the only bound.")
+        @Config.RangeDouble(min = 0.0, max = 1.0)
+        public static double enchantBonusPerPointAt25Armor = 0.02;
+
+        @Config.Name("Bypass Reduction Per Point")
+        @Config.Comment("Armor-bypassing damage (magic, fall, drowning...): share of damage removed per enchant point (the per-source enchant sum, including Magic Protection levels). 0.01 means 16 points remove 16%. Limited to 90% total.")
+        @Config.RangeDouble(min = 0.0, max = 0.5)
+        public static double bypassReductionPerPoint = 0.01;
+
+        @Config.Name("Apply To Mobs")
+        @Config.Comment("Off: mobs use the vanilla enchant step instead of the armor-scaled bonus (not recommended).")
+        public static boolean applyToMobs = true;
+    }
+
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_somnia")
     public static class SomniaModuleConfig {
         @Config.Name("Enable Somnia Module")
@@ -1616,6 +1651,10 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Disable Piercing Damage")
         @Config.Comment("When true, drop Gaia melee/archer extra MAGIC pierce, retype bolts/bombs, and apply per-mob attack JSON. When false, Gaia vanilla.")
         public static boolean disablePiercingDamage = true;
+
+        @Config.Name("Feral Goblin Explodes On Death")
+        @Config.Comment("Gaia's bomber Feral Goblin explodes on any kill. False (default): it only explodes when its fuse runs out, like a creeper. True: Gaia vanilla.")
+        public static boolean feralGoblinExplodesOnDeath = false;
 
         @Config.Name("Enable Deep Dwarf")
         @Config.Comment("Register aqtweaks:deep_dwarf, a hostile Gaia dwarf clone. Requires Grimoire of Gaia.")

@@ -12,7 +12,7 @@ Magic **schools** stay in this module. They borrow existing mixin json when the 
 
 ## Locked intent
 
-Linear drip on every skill level (`bonus = level × k`, assumed cap **32**). Traits/perks stay the spikes. Do **not** mixin CombatRules. Do **not** gate recipes (pack Recipe Stages). Do **not** apply vanilla `REACH_DISTANCE`.
+Linear drip on every skill level (`bonus = level × k`, assumed cap **32**). Traits/perks stay the spikes. The Reskillable module never changes the damage curves or the calculation (the armor module owns `CombatRules`, see [armor.md](armor.md)); the Defense skill only adds flat armor through the attribute. Do **not** gate recipes (pack Recipe Stages). Do **not** apply vanilla `REACH_DISTANCE`.
 
 ## How the parent mods work
 
@@ -441,6 +441,6 @@ Exact `@Config.Name` strings and code defaults, so the doc and the cfg cannot dr
 ## Out of scope unless asked
 
 - Recipe/item gating (Recipe Stages / Game Stages / CrT)
-- Shipping Universal Tweaks Armor Curve in this jar
+- Changing curves from the Reskillable module (the armor module in [armor.md](armor.md) owns them)
 
 Weapon Tempo: `StaminaPerks.tempoFree` (called first in `StaminaModule.onAttackEntity`) reads the live DSS combo through `DssComboTempo` (imports DSS types; only used when `dynamicswordskills` is loaded). The attack about to land is combo hit `numHits + 1`; hits 1 and 2 are never free; hit N is free when `N % Weapon Tempo Free Hit Interval == 0` (3, 6, 9, 12) or, on the other hits, with chance `Weapon Tempo Bonus Chance Per Level` (0.05) x Basic Technique level (`SwordBasic`, max 10), rolled once with the player RNG. A free hit pays nothing, skips Power Attack and cannot take the empty-stamina penalty. No lock-on, no combo (timed out, finished, damage tolerance) means no effect. Expected free share of a full combo at 5% per level: 33% at level 1, 40% at level 4, 49% at level 7, 58% at level 10. Icons `melee_efficiency.png` (vanilla iron sword + feather) and `weapon_tempo.png` (iron sword + five gold ticks) come from `scripts/generate_efficiency_icons.py` and `scripts/icon_sources/`. Attack-tree cells used: (0,1) (1,1) (2,1) (4,1) (2,2) (3,2) (4,2) (1,3) (2,3) (3,3) (4,3).

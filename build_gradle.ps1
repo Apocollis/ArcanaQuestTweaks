@@ -24,7 +24,19 @@ $stale = @(
     "WearableBackpacks-RLCraft-1.12.2-3.2.7.jar",
     "RoguelikeDungeons-Arcana-1.12.2-2.5.0.jar",
     "RTG-1.12.2-7.3.3.6.jar",
-    "ChunkSteward-0.3.jar"
+    "ChunkSteward-0.3.jar",
+    "CraftTweaker2-1.12-4.1.20.715.jar",
+    "RecurrentComplexVolts-1.12.2-2.0.0.9.jar",
+    "RTG-1.12.2-9.0.3.jar",
+    "thaumictweaker-1.3.4.jar",
+    "incontrol-1.12-3.10.4.jar",
+    "embers-1.26.1.jar",
+    "FarmersDelightLegacy-1.1.7.jar",
+    "extra-delight-legacy-1.1.6.jar",
+    "ChunkSteward-1.1.jar",
+    "HadEnoughItems_1.12.2-4.37.3.jar",
+    "DynamicSurroundings-1.12.2-3.6.3.jar",
+    "OreLib-1.12.2-3.6.0.1.jar"
 )
 foreach ($old in $stale) {
     $oldPath = Join-Path $libsDir $old
@@ -34,12 +46,12 @@ foreach ($old in $stale) {
 $deps = @(
     "ElenaiDodge2Extended-1.12.2-1.1.3.jar",
     "bewitchment-1.12.2-0.0.22.65.jar",
-    "CraftTweaker2-1.12-4.1.20.715.jar",
+    "CraftTweaker2-1.12-4.1.20.718.jar",
     "CoFHWorld-1.12.2-1.4.0.1-universal.jar",
     "bettercaves-1.12.2-2.0.4.jar",
-    "RecurrentComplexVolts-1.12.2-2.0.0.9.jar",
+    "RecurrentComplexVolts-1.12.2-2.0.1.4.jar",
     "IvToolkit-1.3.3-1.12.jar",
-    "RTG-1.12.2-9.0.3.jar",
+    "RTG-1.12.2-9.0.4.jar",
     "astralsorcery-1.12.2-1.10.27.jar",
     "mysticalworld-1.12.2-1.11.0.jar",
     "GrimoireOfGaia3-1.12.2-1.7.2.jar",
@@ -47,8 +59,8 @@ $deps = @(
     "Patchouli-1.0-28.jar",
     "effortlessbuilding-1.12.2-2.16.jar",
     "Thaumcraft-1.12.2-6.1.BETA26.jar",
-    "thaumictweaker-1.3.4.jar",
-    "incontrol-1.12-3.10.4.jar",
+    "ThaumicTweaker-1.12.2-1.3.8.jar",
+    "incontrol-1.12-3.10.5.jar",
     "animania-1.12.2-base-2.0.3.28.jar",
     "animania-1.12.2-farm-1.0.2.28.jar",
     "Somnia-1.0.1.jar",
@@ -68,7 +80,7 @@ $deps = @(
     "GameStages-1.12.2-2.0.123.jar",
     "recipestages-2.0.1.jar",
     "QualityTools-1.0.7_for_1.12.2.jar",
-    "embers-1.26.1.jar",
+    "embers-1.27.0.jar",
     "Botania r1.10-364.4.jar",
     "BaublesEX-1.12.2-2.3.7.jar",
     "PotionCore-1.9_for_1.12.2.jar",
@@ -76,8 +88,8 @@ $deps = @(
     "DynamicStealth-1.12.2.120.jar",
     "FantasticLib-1.12.2.070.jar",
     "PlayerRevive_v1.2.40_mc1.12.2.jar",
-    "FarmersDelightLegacy-1.1.7.jar",
-    "extra-delight-legacy-1.1.6.jar",
+    "FarmersDelightLegacy-1.2.0-beta4.jar",
+    "extra-delight-legacy-1.2.0.jar",
     "prospectus-1.8.jar",
     "simpletomb-1.12.2-1.0.0.jar",
     "grappling_hook_mod-1.12.2-v13.jar",
@@ -87,14 +99,14 @@ $deps = @(
     "depthsupdate-1.12.2-1.0.0-a12.jar",
     "SereneSeasons-1.12.2-1.2.18-universal.jar",
     "unseens_dungeon_additions-1.7.5.jar",
-    "ChunkSteward-1.1.jar",
-    "HadEnoughItems_1.12.2-4.37.3.jar",
+    "ChunkSteward-2.0.jar",
+    "HadEnoughItems_1.12.2-4.39.0.jar",
     "solcarrot-1.12.2-1.8.4.jar",
     "comforts-1.12.2-1.4.1.3.jar",
     "ThaumicAugmentation-1.12.2-2.1.14.jar",
     "Atum-1.12.2-2.0.20.jar",
-    "DynamicSurroundings-1.12.2-3.6.3.jar",
-    "OreLib-1.12.2-3.6.0.1.jar",
+    "dynamicsurroundings-forge-1.12.2-4.0.1.jar",
+    "orelib-forge-1.12.2-3.6.0.2.jar",
     "theaurorian-1.12.2-1.2.jar",
     "SauriaLib 3-3.2.1-beta.jar",
     "TravelersTitles-1.12.2-1.1.0.jar",
@@ -113,7 +125,7 @@ foreach ($dep in $deps) {
     }
 }
 
-$incontrolJar = Join-Path $libsDir "incontrol-1.12-3.10.4.jar"
+$incontrolJar = Join-Path $libsDir "incontrol-1.12-3.10.5.jar"
 $mcjtyToolsJar = Join-Path $libsDir "mcjtytools-1.12-0.0.21.jar"
 if (Test-Path $incontrolJar) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem

@@ -22,6 +22,8 @@ The name only feeds the log string. It is not compared, looked up or branched on
 
 `mixin/geographicraft/MixinDimensionManager` (`@Mixin(targets = "climateControl.DimensionManager", remap = false)`) has one `@Redirect` on the `INVOKE` of `Lnet/minecraft/world/biome/Biome;func_185359_l()Ljava/lang/String;` inside `salvageSpawn(Lnet/minecraft/world/World;LclimateControl/api/ClimateControlSettings;)V`. The handler returns `biome.getRegistryName().toString()` (for example `minecraft:ocean`), or `"unknown"` when the registry name is null. The log line on both sides shows the registry id instead of the display name.
 
+The redirect has `require = 0`. Geographicraft **1.0.1** no longer calls `getBiomeName` in `salvageSpawn` (verified with `javap`; every remaining call is server-safe), so on 1.0.1 the redirect finds no target and is skipped; with the default `defaultRequire: 1` it crashed world load (`InjectionError`, then `NoClassDefFoundError: climateControl/DimensionManager`). Keep `require = 0` so 1.0 servers stay protected and 1.0.1 is harmless.
+
 ### Loading
 
 `mixins.aqtweaks.geographicraft.json` (`required: false`, `defaultRequire: 1`, common array). `AQTweaksLateMixinLoader.shouldMixinConfigQueue` queues it only when `Loader.isModLoaded("geographicraft")`. GeographiCraft is not compile-hard and not in `libs/`.
