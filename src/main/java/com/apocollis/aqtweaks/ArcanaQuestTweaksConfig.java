@@ -1046,12 +1046,12 @@ public class ArcanaQuestTweaksConfig {
                 "ingotGold=0",
                 "ingotCopper=1", "ingotTin=1", "ingotZinc=1", "ingotPrometheum=1", "ingotBrass=1",
                 "ingotIron=2", "ingotBronze=2", "ingotDeepIron=2", "ingotAluminum=2", "ingotAluminium=2", "ingotNickel=2", "ingotLead=2",
-                "ingotSilver=2", "ingotElectrum=2", "ingotColdIron=2", "ingotInfuscolium=2", "ingotManganese=2",
+                "ingotElectrum=2", "ingotInfuscolium=2", "ingotManganese=2",
                 "twilightforest:ironwood_ingot=2",
-                "ingotSteel=3", "ingotBlackSteel=3", "ingotDamascusSteel=3", "ingotShadowIron=3", "ingotThaumium=3", "ingotManasteel=3",
+                "ingotSilver=3", "ingotSteel=3", "ingotBlackSteel=3", "ingotDamascusSteel=3", "ingotShadowIron=3", "ingotThaumium=3", "ingotManasteel=3",
                 "ingotElvenElementium=3", "ingotDawnstone=3", "minecraft:diamond=3",
                 "theaurorian:moonstoneingot=3", "theaurorian:aurorianiteingot=3", "theaurorian:crystallineingot=3", "theaurorian:umbraingot=3", "theaurorian:ceruleaningot=3", "theaurorian:auroriansteel=4",
-                "ingotCeruclase=4", "ingotIgnatius=4", "ingotKalendrite=4", "ingotVulcanite=4", "ingotSanguinite=4", "ingotVyroxeres=4",
+                "ingotColdIron=4", "ingotCeruclase=4", "ingotIgnatius=4", "ingotKalendrite=4", "ingotVulcanite=4", "ingotSanguinite=4", "ingotVyroxeres=4",
                 "ingotOrichalcum=4", "ingotAstralSilver=4", "ingotAstralStarmetal=4", "ingotCarmot=4",
                 "twilightforest:knightmetal_ingot=4", "twilightforest:steeleaf_ingot=4", "twilightforest:fiery_ingot=4",
                 "thebetweenlands:octine_ingot=4", "aether_legacy:gravitite_gemstone=4", "aether_legacy:zanite_gemstone=4",
@@ -1059,13 +1059,13 @@ public class ArcanaQuestTweaksConfig {
                 "ee:amber_ingot=5", "ee:dark_ingot=5", "ee:star_shard=5",
                 "da:aegyptia_metal_ingot=5", "da:draugr_ingot=5", "da:frost_ingot=5",
                 "da:gaelon_ingot=5", "da:knight_ingot=5", "da:lightning_ingot=5",
-                "ingotPlatinum=6", "ingotMithril=6", "ingotAtlarus=6", "ingotEximite=6", "ingotCelenegil=6", "ingotShadowSteel=6",
-                "ingotDesichalkos=6", "ingotAmordrine=6", "ingotQuicksilver=6", "ingotVoid=6",
+                "ingotPlatinum=5", "ingotEximite=5", "ingotCelenegil=5", "ingotShadowSteel=5", "ingotDesichalkos=5", "ingotAmordrine=5",
+                "ingotMithril=6", "ingotAtlarus=6", "ingotQuicksilver=6", "ingotVoid=6",
                 "ingotTartarite=7"
         };
 
         @Config.Name("Enable Gear Tier Tooltip")
-        @Config.Comment("Add the same 'Tier: N' line to weapons and armor. Mining tools already show their Harvest Level.")
+        @Config.Comment("Add the same 'Tier: N' line to weapons, armor and mining tools (tools keep their Harvest Level stars as well).")
         public boolean enableGearTier = true;
 
         @Config.Name("Gear Tiers")

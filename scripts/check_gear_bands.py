@@ -13,6 +13,15 @@ PICK_DUR = {1: (120, 190), 2: (200, 350), 3: (1200, 1500), 4: (1500, 1900), 5: (
 PICK_EFF = {1: (4.5, 6.5), 2: (6, 7.5), 3: (7.5, 9), 4: (8.5, 10.5), 5: (9, 10), 6: (10, 12), 7: (11, 13)}
 ARM = {1: (7, 9), 2: (13, 16), 3: (18, 20), 4: (20, 22), 5: (21, 23), 6: (22, 24), 7: (24, 25)}
 
+# Items that are not in the pack (user 2026-12-15): the 16 Metallurgy metals disabled by
+# scripts/crafttweaker/disable_metallurgy_metals.zs, Embers electrum (inactive) and Mystical World copper and silver (disabled).
+DISABLED_METALS = ('adamantine', 'haderoth', 'osmium', 'krik', 'lutetium', 'inolashite', 'alduorite', 'carmot', 'rubracium',
+                   'midasium', 'oureclase', 'angmallen', 'hepatizon', 'lemurite', 'electrum', 'etherium')
+SKIP_PREFIXES = tuple('metallurgy:%s_' % m for m in DISABLED_METALS) + ('embers:pickaxe_electrum', 'mysticalworld:copper_', 'mysticalworld:silver_')
+
+def skipped(name):
+    return name.startswith(SKIP_PREFIXES)
+
 def num(x):
     try: return float(x)
     except ValueError: return None
@@ -30,7 +39,7 @@ def main(path):
     bad = 0
     print('== pickaxes outside their harvest-level band')
     for r in sec.get('Tools', [])[1:]:
-        if len(r) < 10 or 'pickaxe=' not in r[2]: continue
+        if len(r) < 10 or 'pickaxe=' not in r[2] or skipped(r[0]): continue
         lvl = int(r[2].split('pickaxe=')[1].split(',')[0])
         dur, eff = num(r[3]), num(r[4])
         if lvl not in PICK_DUR or dur is None or dur < 0: continue
@@ -40,7 +49,7 @@ def main(path):
         if flags: bad += 1; print('  T%d %-45s %s' % (lvl, r[0], ', '.join(flags)))
     print('== armor materials off plan')
     for r in sec.get('Armor materials', [])[1:]:
-        if len(r) < 8: continue
+        if len(r) < 8 or skipped(r[0]): continue
         name, total, chest, tough = r[0], num(r[5]), num(r[6]), num(r[7])
         key = name[len('metallurgy:'):] if name.startswith('metallurgy:') else None
         if name in ARM_TARGETS:

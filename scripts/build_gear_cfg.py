@@ -25,8 +25,17 @@ def fmt(v):
     return ('%g' % v)
 
 lines_items = {}
+gear_tiers = {}   # registry id or material name -> tier, written to Gear Tiers in aqtweaks_client.cfg
 def item(i, dur=None, eff=None, dmg=None, spd=None, arm=None, tough=None):
     lines_items[i] = '%s=%s' % (i, ','.join(fmt(x) for x in (dur, eff, dmg, spd, arm, tough)))
+
+def tier_of(chest):
+    """Tier whose chestplate durability (MID) is nearest the given one."""
+    return min(MID, key=lambda t: abs(MID[t] - chest))
+
+def set_tier(names, tier):
+    for n in names:
+        gear_tiers[n] = tier
 
 def armor_set(ids, total, tough, chest, mode=None):
     """ids: dict slot_index -> registry id(s) (str or list)."""
@@ -37,6 +46,7 @@ def armor_set(ids, total, tough, chest, mode=None):
         v = ids[s] if isinstance(ids[s], list) else [ids[s]]
         for i in v:
             item(i, dur=round(chest * DUR[s] / 16), arm=arm[s], tough=tough / 4)
+            gear_tiers[i] = tier_of(chest)
 
 def four(ns, stem, *suffix):  # helmet chestplate leggings boots
     names = suffix or ('helmet', 'chestplate', 'leggings', 'boots')
@@ -58,10 +68,18 @@ tools = {
  'MANASTEEL': ',7.5,7,', 'B_ELEMENTIUM': '1500,8.5,8,', 'TERRASTEEL': ',,9,',
  'cold_iron': '1500,8.5,8,', 'silver': '1200,9,7,',
 }
-item('thaumcraft:primal_crusher', 1900, 10, 9.5)
-item('thebetweenlands:valonite_greataxe', 5000)          # stays an outlier
+# tier of each tool material (the plan's tier; swords, axes, pickaxes and shovels of that material show it)
+tool_tiers = {
+ 'THAUMIUM': 3, 'VOID': 6, 'THAUMIUM_ELEMENTAL': 5, 'CVOID': 6, 'CULTIST': 4, 'PRIMALVOID': 6,
+ 'IRONWOOD': 3, 'STEELEAF': 4, 'KNIGHTMETAL': 4, 'FIERY': 5,
+ 'bone': 3, 'octine': 3, 'valonite': 5, 'TA_AURORIANSTEEL': 4,
+ 'amber_set': 5, 'amber_set_reinforced': 5, 'unholy': 5, 'end_fall': 6, 'endfall_pickaxe': 6,
+ 'khnumite': 4, 'MANASTEEL': 3, 'B_ELEMENTIUM': 4, 'TERRASTEEL': 5, 'cold_iron': 4, 'silver': 3,
+}
+item('thaumcraft:primal_crusher', 1900, 10, 9.5); set_tier(['thaumcraft:primal_crusher'], 6)
+item('thebetweenlands:valonite_greataxe', 5000); set_tier(['thebetweenlands:valonite_greataxe'], 5)   # stays an outlier
 # End Expansion axes and reinforced swords (damage 9-10 band)
-item('ee:amber_axe', 1900, None, 10)
+item('ee:amber_axe', 1900, None, 10); set_tier(['ee:amber_axe'], 5)
 item('ee:red_axe', None, None, 10); item('ee:red_axe_reinforced', None, None, 10); item('ee:red_sword_reinforced', None, None, 10)
 
 # ---------------- armor materials (full 4-piece sets) ----------------
@@ -101,6 +119,7 @@ for s in ('witches', 'alchemist', 'besmirched', 'green_witch'):
     for i, a, sl in ((head, 2, 0), (['bewitchment:%s_robes' % s], 5, 1), (['bewitchment:%s_pants' % s], 3, 2)):
         for n in i:
             item(n, dur=round(MID[2] * DUR[sl] / 16), arm=a, tough=0)
+            gear_tiers[n] = 2
 # Twilight Forest
 armor_set({1: 'twilightforest:naga_chestplate', 2: 'twilightforest:naga_leggings'}, 18, 4, MID[3], 'full')
 armor_set({0: 'twilightforest:phantom_helmet', 1: 'twilightforest:phantom_chestplate'}, 21, 12, MID[5], 'full')
@@ -114,7 +133,7 @@ for s, tot, th, ch in (('zanite', 18, 4, MID[3]), ('gravitite', 20, 10, MID[4]),
                        ('obsidian', 20, 10, MID[4]), ('valkyrie', 21, 12, MID[5])):
     armor_set(four('aether_legacy', s), tot, th, ch)
 # Aurorian slime boots (special case: durability kept)
-item('theaurorian:aurorianslimeboots', None, None, None, None, 3, 0)
+item('theaurorian:aurorianslimeboots', None, None, None, None, 3, 0); set_tier(['theaurorian:aurorianslimeboots'], 2)
 # Astral mantle: durability only
 item('astralsorcery:itemcape', 500)
 # End Expansion partial sets
@@ -146,24 +165,25 @@ for tot, th, ch, ids in DA:
 # DA weapons: durability floor of the weapon's tier (T4 1500, T5 1900, T6 2300); unassigned weapons are T4 (user 2026-12-14)
 for w in ('adventure_sword', 'ambition_sword', 'champion_axe', 'colossus_mace', 'dark_dagger', 'dark_sicle', 'exalted_kopis',
           'frost_sword', 'knight_rapier', 'kopis', 'nightfall_gauntlets', 'spear_staff', 'spear_weapon', 'stormvier_trident'):
-    item('da:' + w, 1500)
+    item('da:' + w, 1500); set_tier(['da:' + w], 4)
 for w in ('flame_blade', 'novik_sword', 'imperial_halberd'):
-    item('da:' + w, 1900)
+    item('da:' + w, 1900); set_tier(['da:' + w], 5)
 for w in ('void_dagger', 'void_hammer', 'king_claw', 'apathyr_axe'):
-    item('da:' + w, 2300)
+    item('da:' + w, 2300); set_tier(['da:' + w], 6)
 # Atum weapons
 for w, dmg in (('anputs_hunger', 9.5), ('anubiss_wrath', 9.5), ('atums_will', 9.5), ('horuss_ascension', 9.5), ('nuits_ire', 9.5), ('nuits_quarter', 9.5), ('seths_sting', 9.5)):
-    item('atum:' + w, 2300, None, dmg)
-for w in ('gebs_might', 'tefnuts_blessing', 'gebs_toil', 'montus_strike', 'shus_exile'): item('atum:' + w, 2300)
-item('atum:ptahs_decadence', 2300, 9.5); item('atum:ptahs_undoing', 2300)
+    item('atum:' + w, 2300, None, dmg); set_tier(['atum:' + w], 5)
+for w in ('gebs_might', 'tefnuts_blessing', 'gebs_toil', 'montus_strike', 'shus_exile'): item('atum:' + w, 2300); set_tier(['atum:' + w], 5)
+item('atum:ptahs_decadence', 2300, 9.5); item('atum:ptahs_undoing', 2300); set_tier(['atum:ptahs_decadence', 'atum:ptahs_undoing'], 5)
 for w, dmg in (('iron_club', None), ('iron_dagger', None), ('iron_greatsword', None), ('iron_khopesh', 7), ('iron_scimitar', 7), ('dagger_poison', None)):
-    item('atum:' + w, 1200, None, dmg)
+    item('atum:' + w, 1200, None, dmg); set_tier(['atum:' + w], 3)
 # Aether tools (stats only)
 for t, dmg in (('sword', 7), ('pickaxe', None), ('axe', None), ('shovel', None)):
-    item('aether_legacy:zanite_' + t, 1200, None, dmg)
+    item('aether_legacy:zanite_' + t, 1200, None, dmg); set_tier(['aether_legacy:zanite_' + t], 3)
 item('aether_legacy:gravitite_sword', None, None, 8); item('lost_aether:phoenix_sword', None, None, 8)
-for t in ('axe', 'shovel'): item('aether_legacy:valkyrie_' + t, 2300)
-item('aether_legacy:valkyrie_pickaxe', 2300, 9)
+set_tier(['aether_legacy:gravitite_sword', 'lost_aether:phoenix_sword'], 4)
+for t in ('axe', 'shovel'): item('aether_legacy:valkyrie_' + t, 2300); set_tier(['aether_legacy:valkyrie_' + t], 5)
+item('aether_legacy:valkyrie_pickaxe', 2300, 9); set_tier(['aether_legacy:valkyrie_pickaxe'], 5)
 
 # ---------------- write ----------------
 def write_list(text, key, entries):
@@ -175,6 +195,45 @@ def write_list(text, key, entries):
     body = ''.join('        ' + e + '\n' for e in entries)
     return text[:m.start(2)] + body + text[m.end(2):]
 
+
+# tiers that are not banded (kept from the earlier config): Kami Ichorium and the Infinity Blade sit above the ladder
+FIXED_TIERS = {'ICHORIUM': 7, 'TA_MOONSTONE': 3, 'aqtweaks:infinity_blade': 7}
+# Ingot Tiers that moved with the stat bands (plan 20261210-2200): ore dictionary name or registry id -> tier
+INGOT_FIXES = {'ingotSilver': 3, 'ingotColdIron': 4, 'ingotPlatinum': 5, 'ingotShadowSteel': 5, 'ingotCelenegil': 5,
+               'ingotEximite': 5, 'ingotDesichalkos': 5, 'ingotAmordrine': 5}
+
+def gear_tiers_all():
+    """Item ids first, then material names; a material name used by two lists must agree."""
+    out = dict(FIXED_TIERS)
+    mats = dict(tool_tiers)
+    for k, v in arm.items():
+        t = tier_of(v[2])
+        if k in mats and mats[k] != t:
+            print('CLASH material', k, mats[k], t)
+        mats[k] = t
+    out.update(mats)
+    out.update(gear_tiers)
+    return out
+
+def write_client(d):
+    import re
+    p = os.path.join(d, 'aqtweaks_client.cfg')
+    if not os.path.exists(p):
+        print('no aqtweaks_client.cfg, Gear Tiers not written')
+        return
+    t = open(p, encoding='utf-8', newline='').read()
+    t = write_list(t, 'Gear Tiers', ['%s=%d' % kv for kv in sorted(gear_tiers_all().items())])
+    m = re.search(r'(S:"Ingot Tiers" <\r?\n)(.*?)(^[ \t]*>)', t, re.S | re.M)
+    body = m.group(2)
+    for k, v in INGOT_FIXES.items():
+        pat = re.compile(r'^([ \t]*)%s=\d+' % re.escape(k), re.M)
+        if pat.search(body):
+            body = pat.sub(lambda mm: '%s%s=%d' % (mm.group(1), k, v), body)
+        else:
+            eol = '\r\n' if '\r\n' in body else '\n'
+            body += '        %s=%d%s' % (k, v, eol)
+    t = t[:m.start(2)] + body + t[m.end(2):]
+    open(p, 'w', encoding='utf-8', newline='').write(t)
 
 def main(d):
     g = os.path.join(d, 'aqtweaks_gearstats.cfg'); h = os.path.join(d, 'aqtweaks_harvest.cfg')
@@ -206,7 +265,8 @@ def main(d):
     ht = merge(ht, 'Tool Material Levels', mats)
     ht = merge(ht, 'Item Levels', itemsl)
     open(h, 'w', encoding='utf-8', newline='').write(ht)
-    print('items', len(lines_items), 'tool mats', len(tools), 'armor mats', len(arm))
+    write_client(d)
+    print('items', len(lines_items), 'tool mats', len(tools), 'armor mats', len(arm), 'gear tiers', len(gear_tiers_all()))
 
 if __name__ == '__main__':
     main(sys.argv[1])

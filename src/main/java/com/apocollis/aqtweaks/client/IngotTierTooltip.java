@@ -21,7 +21,7 @@ import net.minecraftforge.oredict.OreDictionary;
  * Shows the pack's "Tier: N" line (coloured on the eight-step ladder) on ingots, weapons and armor. Ingots use
  * {@code Ingot Tiers} (ore dictionary name or registry id); Metallurgy's own Tier line is replaced so the ladder is the only
  * one. Weapons and armor use {@code Gear Tiers} (registry id, then material name), then the tier of their repair ingot.
- * Mining tools are skipped: they already show a Harvest Level.
+ * Mining tools ({@link ItemTool}) show it too, next to their own Harvest Level stars (a separate block from the client module).
  */
 @SideOnly(Side.CLIENT)
 public final class IngotTierTooltip {
@@ -47,12 +47,12 @@ public final class IngotTierTooltip {
             return;
         }
         Item item = stack.getItem();
-        if (item.getRegistryName() == null || item instanceof ItemTool) {
+        if (item.getRegistryName() == null) {
             return;
         }
         Map<String, Integer> tiers = ingots(cfg.ingotTiers);
         Integer tier;
-        if (item instanceof ItemArmor || item instanceof ItemSword) {
+        if (item instanceof ItemArmor || item instanceof ItemSword || item instanceof ItemTool) {
             if (!cfg.enableGearTier) {
                 return;
             }
@@ -85,8 +85,8 @@ public final class IngotTierTooltip {
             ItemArmor.ArmorMaterial am = ((ItemArmor) item).getArmorMaterial();
             material = am.getName();
             repair = am.getRepairItemStack();
-        } else if (item instanceof ItemSword) {
-            material = ((ItemSword) item).getToolMaterialName();
+        } else if (item instanceof ItemSword || item instanceof ItemTool) {
+            material = item instanceof ItemSword ? ((ItemSword) item).getToolMaterialName() : ((ItemTool) item).getToolMaterialName();
             try {
                 repair = Item.ToolMaterial.valueOf(material).getRepairItemStack();
             } catch (IllegalArgumentException ignored) {
