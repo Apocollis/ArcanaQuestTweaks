@@ -195,6 +195,35 @@ public class AtumOutdoorDustEmitter {
 
         int lifetime = (int) lerp(55.0D, 33.0D, storm01);
 
+        // Perimeter veil: the storm has no fog, so a dense ring of small sand grains around the eye limits the view
+        // (same idea as the Moonfrost snow veil). Needs open air and sky at the cell and a clear line from the eye, so
+        // nothing spawns inside a room; grains already moving keep going through a doorway.
+        if (config.sandstormVeilDensity > 0.0D && storm01 > 0.0F) {
+            int veilAttempts = (int) (config.sandstormVeilDensity * 600.0D * storm01 * Math.max(0.2D, strength));
+            double radius = Math.max(3.0D, config.sandstormVeilRadius);
+            double minR = Math.max(3.0D, 0.7D * radius);
+            double maxR = radius + 8.0D;
+            for (int i = 0; i < veilAttempts; i++) {
+                if (ParticleAtumDustSheet.ACTIVE_COUNT.get() >= particleLimit) break;
+                double r = minR + (maxR - minR) * triangular(radius, minR, maxR);
+                double theta = rand.nextDouble() * Math.PI * 2.0D;
+                double phi = (rand.nextDouble() - 0.5D) * Math.PI * 0.8D;
+                double cx = eyeVec.x + Math.cos(theta) * Math.cos(phi) * r;
+                double cz = eyeVec.z + Math.sin(theta) * Math.cos(phi) * r;
+                double cy = eyeVec.y + Math.sin(phi) * r * 0.6D;
+                checkPos.setPos(cx, cy, cz);
+                if (!world.isAirBlock(checkPos) || !world.canSeeSky(checkPos)) continue;
+                Vec3d target = new Vec3d(cx, cy, cz);
+                RayTraceResult ray = world.rayTraceBlocks(eyeVec, target, false, true, false);
+                if (ray != null && ray.typeOfHit == RayTraceResult.Type.BLOCK) continue;
+                float scale = 0.6F + rand.nextFloat() * 0.5F;
+                float alpha = (float) lerp(0.45D, Math.min(0.95F, 0.55F + strength * 0.40F), storm01);
+                float speed = (float) (windSpeed * 1.15D);
+                int life = lifetime + rand.nextInt(Math.max(1, (int) lerp(12.0D, 8.0D, storm01)));
+                mc.effectRenderer.addEffect(new ParticleAtumDustSheet(world, cx, cy, cz, speed, scale, alpha, life));
+            }
+        }
+
         for (int i = 0; i < attempts; i++) {
             if (ParticleAtumDustSheet.ACTIVE_COUNT.get() >= particleLimit) break;
 
@@ -282,6 +311,14 @@ public class AtumOutdoorDustEmitter {
             );
             mc.effectRenderer.addEffect(particle);
         }
+    }
+
+    /** Triangular distribution on [min, max] with its peak at {@code mode}; returns the position as a 0 to 1 fraction. */
+    private double triangular(double mode, double min, double max) {
+        double u = rand.nextDouble();
+        double c = (mode - min) / (max - min);
+        double x = u < c ? Math.sqrt(u * c) : 1.0D - Math.sqrt((1.0D - u) * (1.0D - c));
+        return x;
     }
 
     private static double lerp(double a, double b, double t) {

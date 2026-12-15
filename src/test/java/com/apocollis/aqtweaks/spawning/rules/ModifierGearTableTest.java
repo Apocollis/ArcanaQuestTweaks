@@ -38,6 +38,18 @@ class ModifierGearTableTest {
     }
 
     @Test
+    void aModifierRowCanRequireAGameStage() {
+        ModifierTable table = modifiers("[\n"
+                + "{ \"mob\": \"minecraft:zombie\", \"gamestage\": \"empowered\", \"healthmultiply\": 2.0, \"stop\": true },\n"
+                + "{ \"mob\": \"minecraft:zombie\", \"healthmultiply\": 1.25 }\n]");
+        FakeQuery q = new FakeQuery();
+        q.mob = "minecraft:zombie";
+        assertEquals(12.5, table.decide(q).expected("health", 10.0), 1e-9, "without the stage the second row decides");
+        q.stages.add("empowered");
+        assertEquals(20.0, table.decide(q).expected("health", 10.0), 1e-9, "with the stage the first row decides");
+    }
+
+    @Test
     void aStopRowEndsTheSearchAfterItApplies() {
         ModifierTable table = modifiers("[\n"
                 + "{ \"mob\": \"minecraft:zombie\", \"healthmultiply\": 2.0, \"stop\": true },\n"

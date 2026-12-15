@@ -40,7 +40,7 @@ The Swarm Mage and Bombardier take their tier's body, gear, drops and tuning; th
 
 **Stage 1 scope.** Entity, the five Thaumcraft target mixins, the focus library, per-focus cooldowns, and a brain with `ENGAGE` / `CAST` / `REPOSITION`.
 
-**Stage 2 scope (loadout and combat core; historical milestone — Stage 3 defence/Blink/Rift/shield/heal budget/drops and Stage 4 phases/boss bar/variants are now built below, leaving only the Hunt spawn event unbuilt).** The loadout roller, per-tier cast power and body numbers, the cast budget and burst rhythm, openers, Spell Bat upkeep, the cloud refire rule, the melee burst, Stun resistance, the Soul Sight entry, a versioned library migration, and the six-slot drop-chance fix. Spawn them with `/summon aqtweaks:cultist_battlemage`, `/summon aqtweaks:cultist_master_battlemage`, `/summon aqtweaks:cultist_swarm_mage` or `/summon aqtweaks:cultist_bombardier_mage`; there is a spawn egg for each.
+**Stage 2 scope (loadout and combat core; historical milestone — Stage 3 defence/Blink/Rift/shield/heal budget/drops and Stage 4 phases/boss bar/variants are now built below, the Hunt spawn event is now built (see "Cultist Hunt")).** The loadout roller, per-tier cast power and body numbers, the cast budget and burst rhythm, openers, Spell Bat upkeep, the cloud refire rule, the melee burst, Stun resistance, the Soul Sight entry, a versioned library migration, and the six-slot drop-chance fix. Spawn them with `/summon aqtweaks:cultist_battlemage`, `/summon aqtweaks:cultist_master_battlemage`, `/summon aqtweaks:cultist_swarm_mage` or `/summon aqtweaks:cultist_bombardier_mage`; there is a spawn egg for each.
 
 ## Entity
 
@@ -253,7 +253,7 @@ Built 2026-11-19, not verified in game.
 * **Drops (`BattlemageDrops`, `BattlemageDropEvents`, JSON `drops` and `baubleDrops` per tier).** Only on a player kill (`isRecentlyHit`). The tier table (coin, crimson fabric and plate, void seed, rare and legendary runes materials, the loot crate `lootchests:loot_crate:3`, the spatial rift tear; Tier 2 larger) with Looting adding chance and max count; one worn gear piece by weight (sword 1, chestplate 1, caster 2, helmet 2, leggings 2, boots 2) and one faked runic bauble (ring 5, amulet 3, girdle 2 for Tier 2), a second of each with Looting (`+15%` per level, cap 2); and **two distinct foci** cloned from the mage's own loadout (authored item and tag, performed foci included), weighted fixed 1, rolled 3, Tier 2 only 5, or a focus's `dropWeight`. Variants use their tier's table and their own loadout (plan 18.9). Vanilla equipment drop chances stay 0. The JSON file has no schema bump: an existing config copy needs the new keys copied in (the DEVBOX copy was replaced by the bundled file).
 * **Gear and Quality Tools.** The paladin armor, boots, blade and Mystical caster with their Quality modifiers were built with stage 2.1; the modifiers are applied directly by `GearAttributes.applyQuality` (see "Entity" above), because Quality Tools itself only handles players. `potioncore.*` attributes only apply if PotionCore registers them on the mob.
 * **Surge (Ley-Rupture) interaction.** In an active Twilight Forest surge a mage standing outdoors is overchanneled: its casts are doubled in power and each costs it backlash damage (never warp); its shield stops refilling. Below `ai.defense.surgeLowHealthFraction` (10%) health it may only cast healing foci, blink and rift, and melee (`SurgeCastRules`): ranged, bolt, debuff, area, summon upkeep and the Knock Back peel are held back until it is healed above the threshold or out of the surge. See [twilightforest.md](twilightforest.md).
-* **Not built from the plan.** The spawn announcement belongs to the Cultist Hunt event (not built), so there is no chat line on spawn; no per-cast (rather than per-hit) cap.
+* **Not built from the plan.** The Cultist Hunt sends no chat line when a party arrives (only the portal and its sound), so there is none on spawn; no per-cast (rather than per-hit) cap.
 * Tests: `Stage4Test`, `SurgeCastRulesTest`; files `BattlemagePhase`, `DropEntry`, `DropRules`, `BattlemageDrops`, `BattlemageDropEvents`, `SurgeCastRules`.
 
 ### Stage 4 checks
@@ -449,3 +449,28 @@ Built 2026-11-30, not verified in game. Plan: `.plans/20261130-1100-crimson-prae
 | Praetor Foci Dropped | 2 | How many of them drop (distinct, random, no Looting) |
 | Praetor Bauble Drop Chance | 1.0 | One runic bauble from the list, no Looting |
 | Praetor Bauble List Tier | 2 | Battlemage tier whose bauble list is used (1: ring, amulet; 2: plus girdle) |
+
+## Cultist Hunt
+
+A periodic Crimson Cult party for players who hold `hunted` (`thaumcraft/huntparty/`, plan `20261214-0600-cult-hunting-party`; config `aqtweaks_cult_hunt.cfg`).
+
+* **Clock.** `HuntSchedule` (pure): one countdown per player, kept in the player's persisted data (`aqtweaks_hunt_remaining`), set to the interval (`Interval Minutes` 30) plus or minus `Interval Jitter Minutes` (10) when first needed and again after each party. It runs only while the player is alive and awake, not creative or spectator (`Skip Creative And Spectator`), not in an `Excluded Dimensions` id and not inside a `Prohibited Structures` name (default `Home`, answered by In Control's `StructureCache`, which Tweaks answers from the home registry). The same interval applies at `hunted` and `empowered`.
+* **Party.** `HuntPicker` (pure): `Hunted Party` (1 `thaumcraft:cultistcleric`, 2 `thaumcraft:cultistknight`, 1 `crimsonrevelations:cultist_archer`) before `empowered`; from `empowered` the `Empowered Party` (2 clerics, 3 knights, 2 archers) or, with chance `Empowered Battlemage Chance` (0.10, rolled once per party), a single `Battlemage Entity` (`aqtweaks:cultist_battlemage`) instead of those 7. The members join the world normally, so `spawn_modifiers.json` gives them their level (scout, dimension buff or full) and `spawn_gear.json` dresses them.
+* **Arrival.** `HuntPartyHandler` picks a floor spot `Min Distance` to `Max Distance` (24 to 40) blocks away (8 tries; solid floor, 3 free blocks above, no liquid, loaded, not in a prohibited structure), opens an `EntityEscortPortal` there and drops the members one by one (`EscortSpawner` timing), aiming them at the player. No spot or `Nearby Cult Mob Cap` (8) cult mobs within `Cap Radius` (64) blocks: the party waits `Retry Seconds` (30) and tries again. A party in the middle of arriving is not saved; a restart drops the members still to come.
+* **Testing.** Set `Interval Minutes` to 1 and `Interval Jitter Minutes` to 0 and grant `hunted` (`/gamestage add <player> hunted`); the handler logs `[CultHunt] N cult members arrive for <player>` to the `AQTweaks-CultHunt` logger. The handler is registered when Thaumcraft, Game Stages and In Control are loaded.
+
+| Setting (`aqtweaks_cult_hunt.cfg`) | Default | Does |
+| --- | --- | --- |
+| Enable Cult Hunt | true | Turns the hunting parties on or off |
+| Interval Minutes | 30 | Average minutes of play between two parties for one player |
+| Interval Jitter Minutes | 10 | The next party comes after the interval plus or minus up to this |
+| Hunted Party | cleric 1, knight 2, archer 1 | `entityRegistryId=count` lines for the party at `hunted` |
+| Empowered Party | cleric 2, knight 3, archer 2 | The party from `empowered` |
+| Empowered Battlemage Chance | 0.10 | Chance that an empowered party is a single Battlemage instead |
+| Battlemage Entity | `aqtweaks:cultist_battlemage` | The mage that can replace the party |
+| Min Distance / Max Distance | 24 / 40 | How far from the player the portal opens |
+| Nearby Cult Mob Cap / Cap Radius | 8 / 64 | A party waits while this many cult mobs are within this radius |
+| Retry Seconds | 30 | Wait before trying again when no spot or the cap blocks it |
+| Prohibited Structures | Home | Structure names where the clock stops and no portal opens |
+| Excluded Dimensions | none | Dimension ids where no party arrives |
+| Skip Creative And Spectator | true | Creative and spectator players are never hunted |

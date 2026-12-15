@@ -50,7 +50,8 @@ public final class ToolTierOverrides {
         return current;
     }
 
-    private static String materialName(Item item) {
+    /** Tool material name as the dump prints it, or null when the item is not a tool. */
+    public static String materialName(Item item) {
         if (item instanceof ItemTool) {
             return ((ItemTool) item).getToolMaterialName();
         }

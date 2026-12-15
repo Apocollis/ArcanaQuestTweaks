@@ -1099,6 +1099,16 @@ public class ArcanaQuestTweaksConfig {
         @Config.RangeInt(min = 100, max = 25000)
         public int maxSandstormDustParticles = 20000;
 
+        @Config.Name("Sandstorm Veil Density")
+        @Config.Comment("Multiplier on the dense ring of sand kept around the player in a sandstorm (the storm has no fog; this limits visibility). 0 turns the veil off.")
+        @Config.RangeDouble(min = 0.0, max = 4.0)
+        public double sandstormVeilDensity = 1.0;
+
+        @Config.Name("Sandstorm Veil Radius")
+        @Config.Comment("Blocks from the player where the sand veil is densest (it spreads from about 0.7 times this to this plus 8).")
+        @Config.RangeDouble(min = 3.0, max = 30.0)
+        public double sandstormVeilRadius = 10.0;
+
         @Config.Name("Enable Dynamic Wind Direction")
         @Config.Comment("If true, desert wind direction dynamically veers over time and all active particles follow the shifting wind in unison.")
         public boolean enableDynamicWindDirection = true;
@@ -3399,8 +3409,9 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("stage=all(a,b) or stage=any(a,b) lines. The stage is granted once its condition holds, re-checked whenever any stage is added and on login.")
         public String[] compositeRules = {
                 "tf_merge=all(tf_hydra,tf_ur_ghast,tf_glacier)",
-                "hunted=any(visited_nether,visited_end,visited_aether,visited_twilight_forest,visited_beneath,visited_atum,visited_betweenlands,visited_aurorian,visited_emptiness)",
-                "empowered=all(visited_nether,visited_aether)",
+                "crossed=any(visited_nether,visited_end,visited_aether,visited_twilight_forest,visited_beneath,visited_atum,visited_betweenlands,visited_aurorian,visited_emptiness)",
+                "hunted=all(da_void_blossom,da_aegyptian_colossus,da_aegyptian_warlord,da_great_wyrk)",
+                "empowered=all(hunted,da_flame_knight,aether_sun_spirit)",
                 "harmonized=all(tf_merge)",
                 "resonant=all(betweenlands_malevolence)",
                 "ascendant=all(ee_kill_king)"
@@ -3491,8 +3502,9 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("stage=title|subtitle|chat|sound lines. Shown when the stage is granted live (not on login). Any part may be empty; sound empty uses Announcement Sound and - means no sound. Do not use | inside the text.")
         public String[] stageAnnouncements = {
                 "awakened=Awakened|The arcane stirs in your blood once more.|The old magic wakes within you, as if it had only been sleeping.",
-                "hunted=Hunted|Something stirs in the dark as you cross worlds.|As you cross the border between worlds, you feel as if something beyond the veil has noticed you. The Cult is watching.",
-                "empowered=Empowered|Your strength returns as other worlds open.|With each world you explore, you feel your strength return.",
+                "crossed=Crossed|Something stirs in the dark as you cross worlds.|As you cross the border between worlds, you feel as if something beyond the veil has noticed you.",
+                "hunted=Hunted|The Cult has marked you.|Beneath, in the dunes and under the frozen castle, the old guardians have fallen to you. The Cult has taken notice, and it is hunting you now.",
+                "empowered=Empowered|Your strength returns as the guardians fall.|With the Knight of Burning Flame and the Sun Spirit defeated, you feel your strength return. The Cult will not let it stand.",
                 "harmonized=Harmonized|You stand at the summit of the old order.|You stand at the summit of what the old Arcanists achieved. Nothing of their craft remains beyond your mastery.",
                 "resonant=Resonant|The old limits fall; new power answers.|You press past the limits the Arcanists set, and new knowledge and strength answer your call.",
                 "ascendant=Ascendant|You have mastered all worlds and the void.|You have gained powers beyond anything the Arcanists ever comprehended. You are ready to face the threat that waits beyond the bounds of reality."
@@ -3515,23 +3527,101 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("stage=hitPoints lines (2 = one heart): max health added while the stage is held, on top of elixirs.")
         public String[] stageHealthBonuses = {
                 "awakened=2",
+                "crossed=2",
                 "hunted=4",
-                "empowered=4",
-                "harmonized=6",
+                "empowered=6",
+                "harmonized=8",
                 "resonant=8",
-                "ascendant=16"
+                "ascendant=10"
         };
 
         @Config.Name("Stage Feather Bonuses")
         @Config.Comment("stage=halfFeathers lines (2 = one feather): max stamina added while the stage is held, on top of SolCarrot milestones.")
         public String[] stageFeatherBonuses = {
                 "awakened=2",
+                "crossed=2",
                 "hunted=2",
                 "empowered=2",
                 "harmonized=4",
                 "resonant=4",
-                "ascendant=6"
+                "ascendant=4"
         };
+    }
+
+    @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_cult_hunt")
+    public static class CultHuntConfig {
+        @Config.Name("Enable Cult Hunt")
+        @Config.Comment("A Crimson Cult hunting party periodically arrives near each player who holds the hunted stage (see docs/cultist-battlemage.md).")
+        public static boolean enable = true;
+
+        @Config.Name("Interval Minutes")
+        @Config.Comment("Average minutes of play between two parties for one player (the clock stops while the player is somewhere prohibited, asleep or in an excluded dimension). Same at hunted and empowered.")
+        @Config.RangeInt(min = 1, max = 1440)
+        public static int intervalMinutes = 30;
+
+        @Config.Name("Interval Jitter Minutes")
+        @Config.Comment("The next party comes after the interval plus or minus up to this many minutes.")
+        @Config.RangeInt(min = 0, max = 720)
+        public static int jitterMinutes = 10;
+
+        @Config.Name("Hunted Party")
+        @Config.Comment("entityRegistryId=count lines: the party at the hunted stage.")
+        public static String[] huntedParty = {
+                "thaumcraft:cultistcleric=1",
+                "thaumcraft:cultistknight=2",
+                "crimsonrevelations:cultist_archer=1"
+        };
+
+        @Config.Name("Empowered Party")
+        @Config.Comment("entityRegistryId=count lines: the party once the player holds the empowered stage (extermination protocol).")
+        public static String[] empoweredParty = {
+                "thaumcraft:cultistcleric=2",
+                "thaumcraft:cultistknight=3",
+                "crimsonrevelations:cultist_archer=2"
+        };
+
+        @Config.Name("Empowered Battlemage Chance")
+        @Config.Comment("At the empowered stage, the chance that a party is a single Battlemage (Battlemage Entity) instead of the Empowered Party. Rolled once per party. 0 turns it off.")
+        @Config.RangeDouble(min = 0.0, max = 1.0)
+        public static double empoweredBattlemageChance = 0.10;
+
+        @Config.Name("Battlemage Entity")
+        @Config.Comment("Registry id of the mage that can replace an empowered party.")
+        public static String battlemageEntity = "aqtweaks:cultist_battlemage";
+
+        @Config.Name("Min Distance")
+        @Config.Comment("The portal opens at least this many blocks from the player.")
+        @Config.RangeInt(min = 8, max = 96)
+        public static int minDistance = 24;
+
+        @Config.Name("Max Distance")
+        @Config.RangeInt(min = 12, max = 128)
+        public static int maxDistance = 40;
+
+        @Config.Name("Nearby Cult Mob Cap")
+        @Config.Comment("A party is held back (retried) while this many cult mobs from the party lists are already within Cap Radius blocks of the player. The empowered party has 7 members, so keep this at 8 or more.")
+        @Config.RangeInt(min = 1, max = 64)
+        public static int nearbyCap = 8;
+
+        @Config.Name("Cap Radius")
+        @Config.RangeInt(min = 16, max = 256)
+        public static int capRadius = 64;
+
+        @Config.Name("Retry Seconds")
+        @Config.Comment("When a party cannot arrive (no spot, cap reached), try again after this many seconds.")
+        @Config.RangeInt(min = 5, max = 3600)
+        public static int retrySeconds = 30;
+
+        @Config.Name("Prohibited Structures")
+        @Config.Comment("Structure names (In Control's structure test, so Home works): the clock stops while the player is in one, and no party portal opens in one.")
+        public static String[] prohibitedStructures = {"Home"};
+
+        @Config.Name("Excluded Dimensions")
+        @Config.Comment("Dimension ids where the clock stops and no party arrives.")
+        public static int[] excludedDimensions = new int[0];
+
+        @Config.Name("Skip Creative And Spectator")
+        public static boolean skipCreative = true;
     }
 
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_harvest", category = "")
@@ -3578,6 +3668,31 @@ public class ArcanaQuestTweaksConfig {
                 "astralsorcery:itemchargedcrystalshovel=4",
                 "astralsorcery:itemchargedcrystalsword=4"
         };
+    }
+
+    @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_gearstats", category = "")
+    public static class GearStatsModuleConfig {
+        @Config.Name("General")
+        @Config.Comment("Pack gear stats: durability, mining efficiency, attack damage and speed, armor and toughness for items whose mod has no stat config (docs/gear-stats.md).")
+        public static final GearStatsGeneral general = new GearStatsGeneral();
+    }
+
+    public static class GearStatsGeneral {
+        @Config.Name("Enable Gear Stat Overrides")
+        @Config.Comment("When false, every item keeps the stats its own mod gives it. Metallurgy, Embers tools, The Aurorian and a few End Expansion weapons are edited in their own config files instead.")
+        public boolean enable = true;
+
+        @Config.Name("Tool Materials")
+        @Config.Comment("toolMaterialName=durability,efficiency,damage,speed lines. Blank field keeps the item's own value. Names are printed by /aqharvest dump (Tool materials). damage is the full sword damage the dump prints; speed is attacks per second.")
+        public String[] toolMaterials = {};
+
+        @Config.Name("Armor Materials")
+        @Config.Comment("armorMaterialName=setArmor,setToughness,chestplateDurability lines. setArmor is split over the four pieces in the ratio of the material's own values (remainder to the chestplate); setToughness is divided by four; piece durability follows the vanilla 11:16:15:13 ratio. Names are printed by /aqharvest dump (Armor materials).")
+        public String[] armorMaterials = {};
+
+        @Config.Name("Items")
+        @Config.Comment("itemRegistryId=durability,efficiency,damage,speed,pieceArmor,pieceToughness lines, checked before the material. For items that share a material with items at another tier, and for sets with missing pieces. pieceArmor and pieceToughness are for that one piece; durability is that item's own maximum.")
+        public String[] items = {};
     }
 
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_patchouli", category = "")

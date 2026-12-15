@@ -513,6 +513,15 @@ Needs a launch (early mixins). Universal Tweaks `[1] Armor Curve Toggle` must be
 6. Defense skill armor is not multiplied; relog shows identical values; broken (low durability) armor protects less.
 7. `Apply To Mobs` off: mob enchant bonus disappears.
 
+## Gear stats
+
+1. Deploy with `aqtweaks_gearstats.cfg` lists empty: run `/aqharvest dump` and confirm the tables match the previous dump (no-op baseline; only the Armor materials totals can differ, since missing pieces no longer count).
+2. Add one line per list (a tool material, an armor material, one item), reload: the tooltip, the dump and the item bar show the new durability; a swing or a block break shows the new damage or speed; armor shows the new points and toughness.
+3. Wear a damaged piece: the armor shown scales with remaining durability (degradation applies to the overridden value).
+4. A tool that overrides its own damage or speed methods (Thaumcraft elemental, Botania terrasteel) still follows its entry.
+5. With `Enable Gear Stat Overrides` false every item returns to its own mod's stats.
+6. Band check: after `/aqharvest dump`, run `python scripts/check_gear_bands.py config/arcanaquesttweaks/harvest_audit.tsv`; it lists pickaxes outside their tier band and armor materials that differ from the plan's targets (`scripts/build_gear_cfg.py`, `scripts/apply_metallurgy_bands.py` hold the numbers).
+
 ## Doc drift check
 
 Run `python scripts/doc_audit.py` (stdlib only, read-only). Expect `OK 0 hard findings`. It checks: every `docs/*.md` is linked from the README and every README link resolves; every class file named in a doc (written with its package path and .java suffix) exists (history and changelog are skipped); every `Mixin*` class and non-mixin class is named in some doc; every `mixins.aqtweaks*.json` appears in the docs and names no missing class; every `Mixin*` class is registered in a json; every `@Config.Name` appears in a doc (category objects and perk layouts excepted); the README `@Mod` dependency string equals the code. The last section, table row names that are not config keys, is informational (many rows are labels). A new config key, class or mixin json without a doc line fails the check: add the line, do not add an exclusion.

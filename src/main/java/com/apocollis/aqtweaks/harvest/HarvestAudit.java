@@ -138,12 +138,12 @@ public final class HarvestAudit {
                 row.noClass = classes == null || classes.isEmpty();
                 row.levels = row.noClass ? "(no tool class)" : levels.toString();
                 row.durability = stack.getMaxDamage();
-                row.stone = item.getDestroySpeed(stack, stone);
-                row.log = item.getDestroySpeed(stack, log);
-                row.dirt = item.getDestroySpeed(stack, dirt);
+                row.stone = stack.getDestroySpeed(stone);
+                row.log = stack.getDestroySpeed(log);
+                row.dirt = stack.getDestroySpeed(dirt);
                 row.enchantability = item.getItemEnchantability(stack);
                 row.sword = item instanceof ItemSword;
-                Multimap<String, AttributeModifier> mods = item.getAttributeModifiers(EntityEquipmentSlot.MAINHAND, stack);
+                Multimap<String, AttributeModifier> mods = stack.getAttributeModifiers(EntityEquipmentSlot.MAINHAND);
                 row.damage = attribute(mods, SharedMonsterAttributes.ATTACK_DAMAGE.getName(), 1.0F);
                 row.speed = attribute(mods, SharedMonsterAttributes.ATTACK_SPEED.getName(), 4.0F);
                 rows.add(row);
@@ -255,8 +255,21 @@ public final class HarvestAudit {
 
     // ---- armor ---------------------------------------------------------------------------------------------
 
+    private static final EntityEquipmentSlot[] ARMOR_SLOTS = {
+        EntityEquipmentSlot.HEAD, EntityEquipmentSlot.CHEST, EntityEquipmentSlot.LEGS, EntityEquipmentSlot.FEET
+    };
+
+    /** Effective (gear-stat overrides included) armor row for one material, built from its piece items. */
+    private static final class ArmorRow {
+        final int[] armor = {-1, -1, -1, -1};
+        double toughness = Double.NaN;
+        int chestDurability = -1;
+        int enchantability;
+        String example;
+    }
+
     private static ReportTable armorTable() {
-        Map<String, String[]> seen = new LinkedHashMap<>();
+        Map<String, ArmorRow> seen = new java.util.TreeMap<>();
         for (Item item : ForgeRegistries.ITEMS) {
             if (!(item instanceof ItemArmor)) {
                 continue;
@@ -264,28 +277,63 @@ public final class HarvestAudit {
             try {
                 ItemArmor armor = (ItemArmor) item;
                 ItemArmor.ArmorMaterial m = armor.getArmorMaterial();
-                String name = m.getName();
-                if (seen.containsKey(name)) {
+                ArmorRow row = seen.computeIfAbsent(m.getName(), k -> new ArmorRow());
+                EntityEquipmentSlot slot = armor.getEquipmentSlot();
+                int idx = java.util.Arrays.asList(ARMOR_SLOTS).indexOf(slot);
+                if (idx < 0) {
                     continue;
                 }
-                int total = m.getDamageReductionAmount(EntityEquipmentSlot.HEAD) + m.getDamageReductionAmount(EntityEquipmentSlot.CHEST)
-                        + m.getDamageReductionAmount(EntityEquipmentSlot.LEGS) + m.getDamageReductionAmount(EntityEquipmentSlot.FEET);
-                seen.put(name, new String[] {name, Integer.toString(m.getDamageReductionAmount(EntityEquipmentSlot.HEAD)),
-                        Integer.toString(m.getDamageReductionAmount(EntityEquipmentSlot.CHEST)),
-                        Integer.toString(m.getDamageReductionAmount(EntityEquipmentSlot.LEGS)),
-                        Integer.toString(m.getDamageReductionAmount(EntityEquipmentSlot.FEET)), Integer.toString(total),
-                        Integer.toString(m.getDurability(EntityEquipmentSlot.CHEST)),
-                        f(m.getToughness()), Integer.toString(m.getEnchantability()),
-                        String.valueOf(item.getRegistryName())});
+                ItemStack stack = new ItemStack(item);
+                Multimap<String, AttributeModifier> mods = stack.getAttributeModifiers(slot);
+                double a = flatSum(mods, SharedMonsterAttributes.ARMOR.getName());
+                if (row.armor[idx] < 0) {
+                    row.armor[idx] = (int) Math.round(a);
+                    row.example = row.example == null ? String.valueOf(item.getRegistryName()) : row.example;
+                    row.enchantability = m.getEnchantability();
+                    if (Double.isNaN(row.toughness)) {
+                        row.toughness = flatSum(mods, SharedMonsterAttributes.ARMOR_TOUGHNESS.getName());
+                    }
+                    if (idx == 1) {
+                        row.chestDurability = stack.getMaxDamage();
+                    }
+                }
             } catch (Throwable ignored) {
                 // an armor item with an odd material is skipped
             }
         }
-        List<String[]> rows = new ArrayList<>(seen.values());
-        rows.sort(Comparator.comparing((String[] r) -> r[0]));
-        return new ReportTable("Armor materials (one row per material; durability is the chestplate; example item last)",
+        List<String[]> rows = new ArrayList<>();
+        for (Map.Entry<String, ArmorRow> e : seen.entrySet()) {
+            ArmorRow r = e.getValue();
+            if (r.example == null) {
+                continue;
+            }
+            int total = 0;
+            String[] cells = new String[10];
+            cells[0] = e.getKey();
+            for (int i = 0; i < 4; i++) {
+                total += Math.max(0, r.armor[i]);
+                cells[1 + i] = r.armor[i] < 0 ? "-" : Integer.toString(r.armor[i]);
+            }
+            cells[5] = Integer.toString(total);
+            cells[6] = r.chestDurability < 0 ? "-" : Integer.toString(r.chestDurability);
+            cells[7] = f((float) (Double.isNaN(r.toughness) ? 0 : r.toughness));
+            cells[8] = Integer.toString(r.enchantability);
+            cells[9] = r.example;
+            rows.add(cells);
+        }
+        return new ReportTable("Armor materials (one row per material; effective values of the worn pieces; durability is the chestplate; toughness is per piece; example item last)",
                 new String[] {"Material", "Head", "Chest", "Legs", "Feet", "Total armor", "Chest durability", "Toughness", "Enchantability",
                         "Example item"}, rows);
+    }
+
+    private static double flatSum(Multimap<String, AttributeModifier> mods, String name) {
+        double sum = 0;
+        for (AttributeModifier m : mods.get(name)) {
+            if (m.getOperation() == 0) {
+                sum += m.getAmount();
+            }
+        }
+        return sum;
     }
 
     // ---- duplicate metals ----------------------------------------------------------------------------------

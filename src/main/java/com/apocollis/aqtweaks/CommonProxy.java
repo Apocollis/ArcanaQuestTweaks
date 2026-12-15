@@ -131,6 +131,9 @@ public class CommonProxy {
             MinecraftForge.EVENT_BUS.register(new ThaumcraftModule());
             ThaumcraftModule.enableVisBatterySubtypes();
             com.apocollis.aqtweaks.thaumcraft.studious.StudiousModule.init();
+            if (net.minecraftforge.fml.common.Loader.isModLoaded("gamestages") && net.minecraftforge.fml.common.Loader.isModLoaded("incontrol")) {
+                MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.thaumcraft.huntparty.HuntPartyHandler());
+            }
             MinecraftForge.EVENT_BUS.register(com.apocollis.aqtweaks.thaumcraft.ThaumcraftFocusHooks.class);
             com.apocollis.aqtweaks.thaumcraft.ThaumcraftFocusHooks.warnNerfedHealFocus();
             DeepCrystalGenerator.register();

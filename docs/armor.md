@@ -19,7 +19,7 @@ Universal Tweaks `config/Universal Tweaks - Tweaks.cfg`, section `armor curve`, 
 ## Hooks (all early, `mixins.aqtweaks.early.json`)
 - `armor.MixinEntityLivingBaseArmor`: `applyArmorCalculations` and `applyPotionDamageCalculations` HEAD and RETURN. HEAD fills `ArmorContext` (enchant bonus armor, enchant mode) for the hit; RETURN clears it.
 - `armor.MixinCombatRulesArmor`: `getDamageAfterAbsorb` HEAD (cancellable) runs the curve with `totalArmor + bonus`, both clamped; `getDamageAfterMagicAbsorb` HEAD applies the enchant mode.
-- `armor.MixinItemStackArmorDegradation`: `getAttributeModifiers` RETURN scales every attribute modifier of damageable worn gear by `remaining/max` (Universal Tweaks behaviour, cached one second per stack).
+- `armor.MixinItemStackArmorDegradation`: `getAttributeModifiers` RETURN scales every attribute modifier of damageable worn gear by `remaining/max` (Universal Tweaks behaviour, cached one second per stack). The gear stat overrides ([gear-stats.md](gear-stats.md)) inject into the same method at priority 900, so they replace the item's armor and toughness first and degradation scales the result.
 
 ## Enchants
 Each hit reads the per-source enchant sum (`EnchantmentHelper.getEnchantmentModifierDamage`, the value vanilla passes), so Fire, Blast, Projectile and Feather Falling specialty and Bewitchment Magic Protection (1 point per level against magic) are included.

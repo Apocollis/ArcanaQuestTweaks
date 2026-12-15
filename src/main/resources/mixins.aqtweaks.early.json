@@ -31,6 +31,7 @@
     "MixinItemStackRarity",
     "MixinItemRarity",
     "MixinItemHarvestLevel",
+    "MixinItemToolHarvestLevel",
     "MixinBlockCropsSeed",
     "MixinEntityCreeperPowered",
     "MixinChunkProviderServerHome",
@@ -39,6 +40,8 @@
     "vanilla.AccessorEntityLivingNavigator",
     "armor.MixinEntityLivingBaseArmor",
     "armor.MixinCombatRulesArmor",
-    "armor.MixinItemStackArmorDegradation"
+    "armor.MixinItemStackArmorDegradation",
+    "gear.AccessorItemTool",
+    "gear.MixinItemStackGearStats"
   ]
 }

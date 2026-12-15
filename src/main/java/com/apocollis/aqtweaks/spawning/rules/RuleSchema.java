@@ -68,6 +68,7 @@ public final class RuleSchema {
         CONDITIONS.put("generate", Type.GENERATE);
 
         MODIFIERS.putAll(MATCH);
+        MODIFIERS.put("gamestage", Type.STRING);
         List<String> actions = new ArrayList<String>();
         for (String stat : new String[] {"health", "damage", "speed", "armor", "armortoughness",
                 "knockbackresistance", "followrange", "flyingspeed"}) {

@@ -113,7 +113,7 @@ One entry per mob that may spawn by day on the surface. It carries what the two 
 
 ## spawn_modifiers.json
 
-Runs at join, once per mob. Match keys: the same as conditions, except `phase`, `result`, the count keys, `spawner` and `notcolliding`, which do not apply here.
+Runs at join, once per mob. Match keys: the same as conditions, except `phase`, `result`, the count keys, `spawner` and `notcolliding`, which do not apply here. `gamestage` is accepted (the nearest player's stage, as in conditions), so a row can give a mob a stronger level once the player holds a stage.
 
 Actions (In Control's names; `multiply` acts on the base value, `add` is added, `x * multiply + add`):
 

@@ -2,6 +2,29 @@
 
 Stay on version **1.10** until a plan bumps `ArcanaQuestTweaks.VERSION`.
 
+## 2026-12-14 — Spine stages, stage names, mob buffs and the Cultist Hunt
+
+- **New stage `crossed`** (first time in any other dimension, the rule `hunted` had) sits between `awakened` and `hunted`. `hunted` now needs the Dungeon Additions bosses of three realms (`da_void_blossom` in the Beneath, `da_aegyptian_colossus` and `da_aegyptian_warlord` in Atum, `da_great_wyrk` in the Aurorian); `empowered` needs `hunted` plus the Nether and the Aether visited. Announcements, `Stage Health Bonuses` (2, 2, 4, 6, 8, 8, 10 = 20 hearts) and `Stage Feather Bonuses` (2, 2, 2, 2, 4, 4, 4 = 10 feathers) follow ([gamestages.md](gamestages.md)). Config defaults in `ArcanaQuestTweaksConfig` match the DEVBOX file.
+- **DEVBOX only:** `Void Blossom Arena Dimensions allowed in!`=10 and the top part off (`UnseensDungeonAdditions/world_config.cfg`) so the cave generates in the Beneath.
+- **Legacy spawn stages renamed** in the spawn tables, `mob_stages.zs`, `mob_staged_dayspawns.json` and the generator: `elite` to `empowered`, `crimsoncult` to `hunted`, `dragon` to `harmonized` (the old names were never granted). Tier names are unchanged.
+- **Mob buff rescale:** the dimension buffs (Beneath 1.5, Atum 1.6, Aurorian 1.6 and +2 armor, Nether and Aether 1.75 and +4, Twilight Forest 2.0 and +6, Betweenlands 2.25 and +8, End 2.5 and +10, Emptiness 3.0 and +12) and the Overworld depth steps (Y <= 29 1.4 / 1.3, Y <= -1 1.6 / 1.45 and +2, Y <= -30 2.5 / 2.5 and +10) in `spawn_modifiers.json`, `mob_spawnrules.cfg` and the generator defaults ([spawn-tables-format.md](spawn-tables-format.md)).
+- **Crimson cultists** get a level by place and stage: full (2.0 / 2.5 / +8) in the depths and anywhere once the nearest player holds `empowered`, the dimension buff in a dimension, and a scout level (1.25 / 1.25) in the Overworld before `empowered`. `spawn_modifiers.json` rows now accept `gamestage` (`RuleSchema`, test in `ModifierGearTableTest`).
+- **Cultist Hunt** (new, `thaumcraft/huntparty/`, config `aqtweaks_cult_hunt.cfg`): once a player holds `hunted`, a party arrives through an escort portal 24 to 40 blocks away every 30 minutes plus or minus 10 of play (the clock stops asleep, in a prohibited structure such as a player home, or in an excluded dimension): 1 cleric, 2 knights and 1 archer, and at `empowered` 2 clerics, 3 knights and 2 archers or, 10% of the time, a single Crimson Battlemage. Held back while 8 cult mobs are within 64 blocks. [cultist-battlemage.md](cultist-battlemage.md).
+
+## 2026-12-14 — Atum sandstorm: no fog, dust veil
+
+- `AtumFogHandler` no longer closes the terrain fog in during a storm and no longer clears it under a roof: it is always `0.75` to `1.0` of the far plane, so looking out from cover and stepping through a doorway show no fog change ([client.md](client.md)).
+- `AtumOutdoorDustEmitter` adds a perimeter veil of small grains around the eye in a storm (new `Sandstorm Veil Density` 1.0 and `Sandstorm Veil Radius` 10 in `Atum Fog`), spawning only with open air, open sky and a clear line from the eye.
+
+## 2026-12-14 — Tool tier overrides now reach material-built tools
+
+- New `MixinItemToolHarvestLevel` (early json) applies `ToolTierOverrides` to the final result of `ItemTool.getHarvestLevel`. The existing `Item.getHarvestLevel` inject saw -1 for tools built from a material (Forge's `ItemTool` falls back to the material level after calling `Item`), so `Tool Material Levels` entries (KNIGHTMETAL, VOID, valonite and the rest) had no effect; only `Item Levels` entries worked ([harvest-audit.md](harvest-audit.md)).
+- Gear stats: a `Tool Materials` entry's damage and speed now apply to swords of that material only; axes, pickaxes and hoes keep their own ([gear-stats.md](gear-stats.md)).
+
+## 2026-12-13 — Gear stat overrides
+
+- New module ([gear-stats.md](gear-stats.md)): `MixinItemStackGearStats` (`mixins.aqtweaks.early.json`, priority 900) and `AccessorItemTool` override durability, tool efficiency, attack damage and speed, armor and toughness from `aqtweaks_gearstats.cfg` (item id or tool / armor material name), for gear whose mod has no stat config. Lists are empty by default. `/aqharvest dump` now reads effective values (stack-level calls, armor table from the piece items).
+
 ## 2026-12-13 — Compile jar refresh
 
 - `build_gradle.ps1` and `libs/` follow the DEVBOX update: CraftTweaker 4.1.20.718, Recurrent Complex Volts 2.0.1.4, RTG 9.0.4, Thaumic Tweaker 1.3.8, InControl 3.10.5, Embers 1.27.0, Farmer's Delight Legacy 1.2.0-beta4, Extra Delight Legacy 1.2.0, Chunk Steward 2.0, Had Enough Items 4.39.0, Dynamic Surroundings 4.0.1 (`dynamicsurroundings-forge`), OreLib 3.6.0.2 (`orelib-forge`). Old names are in the stale list. No source change needed; mixin target check at baseline. Compatibility matrix updated (also MixinBooter 12.7 and Fugue 0.25.5).

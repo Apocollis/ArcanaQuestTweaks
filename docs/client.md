@@ -118,6 +118,8 @@ Light reaches the client only inside chunk data, or when the client runs its own
 | Hide Turret Skin Tooltip | true | Removes Mystical Gears' "Can be used to skin a mechanical turret" line (`MystGearsTooltipFilter`, lowest priority, only when `mystgears` is loaded) |
 | Default World Type | "RTG" | Category "world creation". Registry name (e.g. RTG), not button label. Empty keeps Default |
 | Disable Underground Fog | true | Category "Atum Fog". Completely cancels Atum's yellow EXP fog and 2D screen sandstorm in favor of linear fog and 3D particles |
+| Sandstorm Veil Density | 1.0 | Category "Atum Fog". Multiplier on the dense grain ring around the player in a storm (0 to 4; 0 off) |
+| Sandstorm Veil Radius | 10 | Category "Atum Fog". Blocks from the player where the veil is densest |
 | Enable Outdoor Dust Particles | true | Category "Atum Fog". Spawns volumetric 3D drifting sand particles in open outdoor air |
 | Max Outdoor Dust Particles | 250 | Category "Atum Fog". Baseline cap on active simultaneous outdoor dust particles in clear weather |
 | Max Sandstorm Dust Particles | 20000 | Category "Atum Fog". Cap during a sandstorm. Range 100..25000. A saved cfg value overrides this default |
@@ -138,13 +140,14 @@ Atum 2's default visuals have two major issues:
 
 ### Tweaks Overhaul (`client/atum/` & `mixin/atum/`):
 - **Late Mixin (`MixinAtumClientEvents`):** Injects at `HEAD` of `renderFog` and `renderSand(float, int...)` when `disableUndergroundFog` is enabled, canceling Atum's yellow EXP fog and 2D screen storm entirely.
-- **Uniform Linear Fog (`AtumFogHandler`):** Enforces clean `FogMode.LINEAR`. The sky pass stays `0.0F` to `farPlane`. The terrain pass is `0.75 * farPlane` to `farPlane` in clear weather and under a roof (`canSeeSky` false at the camera), including during a storm. Outdoors in a sandstorm the terrain fog closes with storm strength: at full strength it starts at 0 and ends near `0.12 * farPlane`. Horizon colors are untouched. Atum's yellow exponential fog stays off.
+- **Uniform Linear Fog (`AtumFogHandler`):** Enforces clean `FogMode.LINEAR`. The sky pass stays `0.0F` to `farPlane`. The terrain pass is always `0.75 * farPlane` to `farPlane`: the storm has no fog, so nothing changes at a doorway or under a roof, and visibility in a storm comes from the dust veil below. Horizon colors are untouched. Atum's yellow exponential fog stays off.
 - **Volumetric 3D Dust Particles (`AtumOutdoorDustEmitter` & `ParticleAtumDustSheet`):**
   - Particles render in true 3D space (`FX_LAYER_TRANSLUCENT`, depth blending enabled) with sandy golden tint `(0.92, 0.78, 0.44)`.
   - **Single Unified Wind Direction:** `AtumWindHelper` picks one heading from world time (a slow veer, plus a faster veer in a storm) when dynamic wind is on. Every particle uses that same vector.
   - **Dynamic Surroundings & Weather Suppression:** Late mixin `MixinDustJetEffect` suppresses DSurround's block dust motes in Atum, while `AtumOutdoorDustEmitter` installs an `IRenderHandler` weather suppressor to block DSurround's diagonal rain/dust precipitation, ensuring only one unified wind particle effect exists.
   - **Atmospheric Particle Mixture:** In a storm, 85% small flecks (0.6–1.1 blocks) and 15% moderate sheets (3.6–5.2 blocks). In clear weather, 65% flecks and 35% sheets. Sizes do not grow in a storm. Storm flecks fade up to about 0.95 alpha and sheets up to about 0.85, scaled by storm strength.
   - **Wind-aligned band:** Outdoor spawns sit on a rectangle around the player. In a storm the along-wind offset is −50 to +16 blocks (50 blocks of sand upwind) and the crosswind offset is ±35. In clear weather both axes are ±25. Indoor candidates stay in the look cone.
+  - **Sandstorm veil:** the storm closes the view with a dense ring of small grains around the eye instead of fog (as the Moonfrost storm does with snow). Spawn points sit on a vertically flattened sphere whose radius is drawn from a triangular distribution peaking at `Sandstorm Veil Radius` (default 10, from 0.7 times it to it plus 8); attempts a tick are `Sandstorm Veil Density` x 600 x storm blend x strength. A cell needs air, open sky and a clear line from the eye, so nothing spawns inside a room. The veil shares the `Max Sandstorm Dust Particles` cap with the band.
   - **Openings:** A spawn still requires open sky, so sand does not appear inside a room. Once spawned, a particle keeps moving under a roof and through a doorway until it hits a solid block or its life ends. Storm life starts at 33 ticks.
   - Clear weather keeps the base breeze untouched (`max(6, 32 * breezeFactor)` attempts, speed `0.16 + 0.16 * breezeFactor`) and the clear-weather cap.
   - During sandstorms (`/atumweather sandstorm`), wind speed is `2.05 + stormStrength * 1.05` blocks/tick (small flecks reach up to 3.56 blocks/tick). Spawn attempts are `1050 + stormStrength * 1550`. The cap is `Max Sandstorm Dust Particles` (default 20000).
