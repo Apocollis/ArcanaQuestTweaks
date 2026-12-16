@@ -18,6 +18,7 @@ Each file covers: what Tweaks changes, how the **parent mod** implements the fea
 
 | Module | Parent mod(s) | Doc |
 | --- | --- | --- |
+| Questing | Better Questing Unofficial + Game Stages: the `aqtweaks:gamestage` task type | [questing.md](questing.md) |
 | Stamina | Elenai Dodge 2 Extended, Grappling Hook, Dynamic Sword Skills, Embers, Reskillable, Simple Difficulty, Spartan Weaponry | [stamina.md](stamina.md) |
 | Temperature | Simple Difficulty + optional Serene Seasons (greenhouse glass by registry name) | [temperature.md](temperature.md) |
 | Armor | Vanilla (`CombatRules`, `EntityLivingBase`, `ItemStack`); replaces the Universal Tweaks armor curve: curve, relative enchants, bypass reduction, degradation | [armor.md](armor.md) |

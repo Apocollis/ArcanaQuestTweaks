@@ -394,3 +394,6 @@ got.m_aq_deeper=You have journeyed into the core of the world and marveled at it
 
 # Wandering traders
 aqtweaks.trader.arrived=A wandering trader has arrived at your home.
+aqtweaks.task.gamestage.name=Game Stage
+aqtweaks.task.gamestage.reach=Reach stage: %s
+aqtweaks.task.gamestage.field=Stage name (lowercase)

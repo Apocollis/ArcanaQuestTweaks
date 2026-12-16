@@ -194,6 +194,11 @@ public class CommonProxy {
             com.apocollis.aqtweaks.somnia.SomniaSleepHandler.init();
         }
 
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("betterquesting")
+                && net.minecraftforge.fml.common.Loader.isModLoaded("gamestages")) {
+            com.apocollis.aqtweaks.questing.FactoryTaskGameStage.register();
+        }
+
         if (net.minecraftforge.fml.common.Loader.isModLoaded("stats_keeper")) {
             MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.statskeeper.LifeElixirCapHandler());
         }

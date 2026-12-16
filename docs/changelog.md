@@ -2,6 +2,10 @@
 
 Stay on version **1.10** until a plan bumps `ArcanaQuestTweaks.VERSION`.
 
+## 2026-12-15 — Game Stage quest task
+
+- **New Better Questing task type `aqtweaks:gamestage`** ("Game Stage"): complete once the player holds one named stage. One stage per task; several tasks in one quest mean all of them. Registered only when `betterquesting` and `gamestages` are loaded. Better Questing Unofficial 4.3.2 has no Game Stages support of its own. [questing.md](questing.md). Plan `20261215-0900`.
+
 ## 2026-12-14 — Spine stages, stage names, mob buffs and the Cultist Hunt
 
 - **New stage `crossed`** (first time in any other dimension, the rule `hunted` had) sits between `awakened` and `hunted`. `hunted` now needs the Dungeon Additions bosses of three realms (`da_void_blossom` in the Beneath, `da_aegyptian_colossus` and `da_aegyptian_warlord` in Atum, `da_great_wyrk` in the Aurorian); `empowered` needs `hunted` plus the Knight of Burning Flame (Nether) and the Sun Spirit (Aether) defeated. Announcements, `Stage Health Bonuses` (2, 2, 4, 6, 8, 8, 10 = 20 hearts) and `Stage Feather Bonuses` (2, 2, 2, 2, 4, 4, 4 = 10 feathers) follow ([gamestages.md](gamestages.md)). Config defaults in `ArcanaQuestTweaksConfig` match the DEVBOX file.
