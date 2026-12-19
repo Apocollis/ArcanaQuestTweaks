@@ -43,6 +43,7 @@ public class SomniaSleepHandler {
     public static void init() {
         applyConfigOverrides();
         MinecraftForge.EVENT_BUS.register(new SomniaSleepHandler());
+        MinecraftForge.EVENT_BUS.register(new SleepyNoticeHandler());
     }
 
     public static void applyConfigOverrides() {

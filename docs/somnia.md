@@ -33,6 +33,12 @@ Configured via `config/arcanaquesttweaks/aqtweaks_somnia.cfg`.
    - Sneak dismounts cleanly, block break or player logout destroys the seat entity.
    - **One message:** Somnia's "You're not tired yet" action-bar line and vanilla's "Press SHIFT to dismount" used to draw over each other. `mixin/somnia/MixinNetHandlerPlayClientBedSeat` (early json, client) shows `aqtweaks.somnia.resting` ("You're not tired yet. Press SHIFT to get up.") instead of the vanilla hint when the vehicle is `EntityBedSeat` (matched by class name); `somnia/client/RestMessageHandler` cancels Somnia's own `somnia.status.cooldown` action-bar message while this option is on, except when armor blocks sleep (no seat follows). Other mounts keep vanilla's hint.
    - Respects Somnia's armor sleeping rule (will not sit if `sleepWithArmor` is disabled and armor is equipped).
+6. **Skills while resting (client, needs Reskillable):**
+   - `somnia/client/SleepSkillsHandler` (registered in `ClientProxy.init` with the other Reskillable client code) adds a **Skills** button above "Leave Bed" on the vanilla sleep screen (`GuiSleepMP`, button id 9157). It opens Reskillable's `GuiSkills`.
+   - **Reminder line:** while resting (`isPlayerSleeping()` or riding `EntityBedSeat`, not creative) it shows "You can afford a skill level." when an enabled skill with a level button is not capped and `experienceLevel >= PlayerSkillInfo.getLevelUpCost()` (the test Reskillable's level-up button uses, with `ConfigHandler.enableLevelUp`), and "You have unspent skill points." when any enabled skill has points. Checked once a second. It draws on the sleep screen, and over the hotbar with the Skills key name while sitting on a bed seat (which has no screen; Reskillable's own key opens the screen there).
+   - **Screen handover:** `Minecraft.runTick` reopens `GuiSleepMP` whenever the player is asleep and no screen is open, so closing the skills screen returns to the sleep screen with no code. Vanilla closes the sleep screen on waking only if it is the current screen, so the handler closes a Reskillable screen it opened when the player stops resting. A Reskillable screen opened some other way is left alone.
+   - **Still asleep, single player pauses:** the screen is client only, so the player stays asleep for Somnia's sleep count and the Case A/B/C logic while it is open (`isPlayerSleeping` is server state, and Somnia's sleep clock overlay keeps drawing). Vanilla `GuiScreen.doesGuiPauseGame` is true and Reskillable's screens do not override it, so in a single-player world not opened to LAN the game pauses while the screen is open and the night resumes when it closes. That is accepted (a single-player sleeper is always Case A, so the night passes quickly anyway). Servers and LAN worlds never pause. A mixin that kept time moving was built and removed on 2026-12-18; see the changelog if it is ever wanted.
+7. **Tiredness notice (server):** `SleepyNoticeHandler` (registered by `SomniaSleepHandler.init`) checks each player once a second (`PlayerTickEvent` END, from 2 s after joining). The tier is the highest active of `somnia:sleepy` (1), `somnia:exhausted` (2), `somnia:fading` (3). When it rises above the tier already announced, one action-bar line is sent (`aqtweaks.somnia.notice.<tier>`), and a player who logs in already tired gets the line for their tier once (the record is dropped on logout). The announced tier is lowered only after 5 checks in a row below it, so Somnia refreshing or briefly dropping an effect does not repeat the line. The longer `.slow` variant ("Your stamina will recover more slowly until you rest") is used only when `StaminaRegenPace` really slows that tier: `Regen Pace` `Enable State Regen` on, `Enable Somnia Fatigue Regen Slowdown` on and that tier's multiplier above 1.0 ([stamina.md](stamina.md)).
 
 ## How the parent works
 
@@ -56,6 +62,8 @@ Configured via `config/arcanaquesttweaks/aqtweaks_somnia.cfg`.
 | --- | --- |
 | `somnia/SomniaOptimizationHandler.java` | Core lighting check optimization, duplicate tracker, sleep check, and proximity-priority awake drain (paced via `StewardPacing` when Chunk Steward is present) |
 | `somnia/SomniaSleepHandler.java` | 3-tier sleep state logic, Case B time advancement & fatigue recovery, Morpheus notifications, and bed/hammock seat mounting on non-tired sleep refusal |
+| `somnia/client/SleepSkillsHandler.java` | Skills button and reminder line on the sleep screen and bed seat |
+| `somnia/SleepyNoticeHandler.java` | One-time action-bar line per Somnia fatigue tier, and at login |
 | `somnia/EntityBedSeat.java` | Invisible, non-colliding mount entity positioned on beds, hammocks, or sleeping bags; auto-despawns when riderless or block removed |
 | `somnia/client/RenderBedSeat.java` | Client no-op renderer for `EntityBedSeat` |
 | `mixin/somnia/MixinSomniaUtil.java` | `@Overwrite SomniaUtil.chunkLightCheck` |
@@ -75,6 +83,9 @@ Configured via `config/arcanaquesttweaks/aqtweaks_somnia.cfg`.
 | `Fatigue Recovered Per In-Game Hour` | `10.0` | double | Fatigue points recovered per in-game hour (1,000 ticks) in bed |
 | `Enable Sleep Notifications` | `true` | boolean | Morpheus-style chat notifications |
 | `Rest on Beds When Not Tired` | `true` | boolean | Sit on beds, hammocks, and sleeping bags when Somnia detects player is not tired enough to sleep |
+| `Announce Sleepiness` | `true` | boolean | One action-bar line per fatigue tier, and once at login if already tired |
+| `Sleep Skills Button` | `true` | boolean | Client. Skills button on the sleep screen (needs Reskillable) |
+| `Sleep Skills Reminder` | `true` | boolean | Client. Reminder line when a level is affordable or points are unspent |
 
 ## Cross-module integrations
 

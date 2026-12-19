@@ -15,5 +15,6 @@ Better Questing Unofficial 4.3.2 and BQUTweaker have no Game Stages support. Twe
 Files: `questing/TaskGameStage`, `FactoryTaskGameStage`, `StageNames`, `questing/client/PanelTaskGameStage`, `GuiEditTaskGameStage`; lang keys `aqtweaks.task.gamestage.*`. Compile: BQ jar in `libs/`, `lwjgl_util` compile-only.
 
 ## Do not regress
+- `TaskGameStage` must not construct or return client screens itself; it calls `client/TaskGameStageGuis`. Returning a `GuiEditTaskGameStage` as a `GuiScreen` makes the verifier load `GuiScreen` when `TaskGameStage` loads, which crashes a dedicated server (`NoClassDefFoundError: net/minecraft/client/gui/GuiScreen`, 2026-12-16).
 - The BQ-importing classes are only constructed behind the `CommonProxy` gate.
 - Keep the editor's save packet the same shape as BQ's (`questID`, `config`, `action` 0).

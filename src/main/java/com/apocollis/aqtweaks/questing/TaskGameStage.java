@@ -135,11 +135,11 @@ public class TaskGameStage implements ITask, ITaskTickable {
 
     @Override
     public IGuiPanel getTaskGui(IGuiRect rect, DBEntry<IQuest> quest) {
-        return new com.apocollis.aqtweaks.questing.client.PanelTaskGameStage(rect, this);
+        return com.apocollis.aqtweaks.questing.client.TaskGameStageGuis.panel(rect, this);
     }
 
     @Override
     public GuiScreen getTaskEditor(GuiScreen parent, DBEntry<IQuest> quest) {
-        return new com.apocollis.aqtweaks.questing.client.GuiEditTaskGameStage(parent, quest, this);
+        return com.apocollis.aqtweaks.questing.client.TaskGameStageGuis.editor(parent, quest, this);
     }
 }

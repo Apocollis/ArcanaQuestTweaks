@@ -202,7 +202,7 @@ public final class GearStats {
             r.pieceToughness = byItem[5];
         }
         if (item instanceof ItemArmor) {
-            double[] byMaterial = armors.get(((ItemArmor) item).getArmorMaterial().getName());
+            double[] byMaterial = armors.get(ArmorMaterialNames.of(((ItemArmor) item).getArmorMaterial()));
             if (byMaterial != null) {
                 r.setArmor = byMaterial[0];
                 r.setToughness = byMaterial[1];

@@ -277,7 +277,7 @@ public final class HarvestAudit {
             try {
                 ItemArmor armor = (ItemArmor) item;
                 ItemArmor.ArmorMaterial m = armor.getArmorMaterial();
-                ArmorRow row = seen.computeIfAbsent(m.getName(), k -> new ArmorRow());
+                ArmorRow row = seen.computeIfAbsent(com.apocollis.aqtweaks.gear.ArmorMaterialNames.of(m), k -> new ArmorRow());
                 EntityEquipmentSlot slot = armor.getEquipmentSlot();
                 int idx = java.util.Arrays.asList(ARMOR_SLOTS).indexOf(slot);
                 if (idx < 0) {

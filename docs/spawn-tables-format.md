@@ -12,6 +12,8 @@ Files live in the pack folder (`config/arcanaquest/`) next to the classification
 
 Rows use In Control's own key names (`mob`, `dimension`, `minheight`, `seesky`, `gamestage`, `maxcount`, ...), so a row copies across from `spawn.json` unchanged and the old file can be converted by script.
 
+**Which file is live.** With `Spawn Rules Decide` on, Tweaks decides from `spawn_conditions.json`, `spawn_modifiers.json` and `spawn_gear.json` in the pack folder, and those files are edited directly. `Tools/regenerate_spawn_limits.py` writes only `config/incontrol/spawn.json` (In Control's legacy file, the fallback), so changing `mob_staged_dayspawns.json`, `mob_dayspawns.json` or the `surface_day_limit` in `mob_spawnrules.cfg` does not change the live rows. The `generate` placeholders are accepted by the schema but `ConditionTable.compile` skips them ("not built yet").
+
 ## Loading and checking (built)
 
 `spawning/rules/` reads the three files and checks every rule before anything uses it. A mistake is reported as `file:line: message`, where the line is the one the rule starts on: an unknown key (with a "did you mean" suggestion), a wrong type, a `result` or `phase` that is not allowed, a bad `time` window, a `biomecat` that is not in `biome_mappings.json`, a count in a form In Control does not accept, `minheight` above `maxheight`, a row that changes or equips nothing, a malformed or unclosed rule. A file with any problem is not used.

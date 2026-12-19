@@ -118,6 +118,7 @@ public class ClientProxy extends CommonProxy {
         MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.comfort.ComfortToggleButton());
         if (net.minecraftforge.fml.common.Loader.isModLoaded("reskillable")) {
             MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.reskillable.client.PerkToggleClient());
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.somnia.client.SleepSkillsHandler());
         }
         if (net.minecraftforge.fml.common.Loader.isModLoaded("patchouli")) {
             // After the Comfort tab so it is already in the button list when this one picks a slot.

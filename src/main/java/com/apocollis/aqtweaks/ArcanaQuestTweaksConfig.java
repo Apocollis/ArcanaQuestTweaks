@@ -1654,6 +1654,18 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Rest on Beds When Not Tired")
         @Config.Comment("When Somnia detects the player is not tired enough to sleep, sit on beds and hammocks instead of doing nothing.")
         public static boolean restOnBedsWhenNotTired = true;
+
+        @Config.Name("Announce Sleepiness")
+        @Config.Comment("Shows one action-bar line when a player first reaches each Somnia fatigue tier (Sleepiness, Exhaustion, Fading) and once at login if already tired. The line mentions slower stamina regen only when Regen Pace really slows that tier.")
+        public static boolean announceSleepiness = true;
+
+        @Config.Name("Sleep Skills Button")
+        @Config.Comment("Client. Adds a Skills button to the sleep screen that opens Reskillable's skills screen. Needs Reskillable.")
+        public static boolean sleepSkillsButton = true;
+
+        @Config.Name("Sleep Skills Reminder")
+        @Config.Comment("Client. While in bed or sitting on a bed seat, shows a line when the player can afford a skill level or has unspent skill points. Needs Reskillable.")
+        public static boolean sleepSkillsReminder = true;
     }
 
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_grimoireofgaia")
