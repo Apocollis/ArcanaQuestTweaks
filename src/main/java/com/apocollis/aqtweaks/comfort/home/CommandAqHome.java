@@ -96,6 +96,13 @@ public final class CommandAqHome extends CommandBase {
         send(sender, TextFormatting.GOLD, HomeNames.format(HomeConfig.nameFormat, primary.ownerName)
                 + "  [" + (area.isReady() ? (region.isBox() ? "box" : "enclosed") : "not built")
                 + (area.isBuilding() ? ", filling" : "") + (area.isDirty() ? ", dirty" : "") + "]");
+        send(sender, area.isHome() ? TextFormatting.GREEN : TextFormatting.YELLOW,
+                area.isHome() ? "a home" : "a claimed bed, not a home yet (see below)");
+        if (area.isReady()) {
+            send(sender, TextFormatting.GRAY, "sheltered: " + (area.sheltered ? "yes" : "no") + "  comfort pieces: "
+                    + (area.pieces < 0 ? "not counted" : area.pieces) + " of " + HomeConfig.minPieces
+                    + "  rule: " + HomeConfig.qualifyMode);
+        }
         send(sender, TextFormatting.GRAY, "owners: " + owners(area) + "  dimension " + area.dimension()
                 + "  bed " + primary.bed.getX() + " " + primary.bed.getY() + " " + primary.bed.getZ()
                 + "  hearthkeeper: " + area.anyHearthkeeper());
@@ -123,6 +130,7 @@ public final class CommandAqHome extends CommandBase {
             HomeRegion region = area.region();
             send(sender, TextFormatting.GRAY, owners(area) + " dim " + area.dimension() + " bed "
                     + area.primary().bed.getX() + " " + area.primary().bed.getY() + " " + area.primary().bed.getZ()
+                    + (area.isHome() ? "" : " [claimed bed]")
                     + " " + (region == null ? "not built" : (region.isBox() ? "box" : region.cellCount() + " cells")));
         }
     }

@@ -80,8 +80,9 @@ public final class SleepSkillsHandler {
             return;
         }
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
-        GuiScreen gui = event.getGui();
-        font.drawStringWithShadow(line, (gui.width - font.getStringWidth(line)) / 2.0F, gui.height - 80, 0xFFD27F);
+        // Somnia's sleep timer ("x7.6 (01:04)") is drawn at x 20 and ends near y 38 in scaled coordinates, above the
+        // chat history; the line goes directly under it, left-aligned with it. The bottom of the screen is the chat.
+        font.drawStringWithShadow(line, 20.0F, 40.0F, 0xFFD27F);
     }
 
     @SubscribeEvent

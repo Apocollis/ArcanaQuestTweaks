@@ -1,6 +1,7 @@
 package com.apocollis.aqtweaks.comfort;
 
 import com.apocollis.aqtweaks.comfort.home.HomeArea;
+import com.apocollis.aqtweaks.comfort.home.HomeBeds;
 import com.apocollis.aqtweaks.comfort.home.HomeRegion;
 import com.apocollis.aqtweaks.comfort.home.HomeRegistry;
 import com.apocollis.aqtweaks.simpledifficulty.SimpleDifficultyHelper;
@@ -508,6 +509,52 @@ public class ComfortSystemHandler {
         // Pets belong to the resting player, so they are added per scan.
         addPets(player, world, player.getPosition(), pieces);
         return aggregate(pieces, entry);
+    }
+
+    /**
+     * Counts the comfort pieces of a home region for the "is this a home" test: blocks the comfort list gives a
+     * non-structure category (hearth, bedding, seating, decor and so on). Walls, floors, roof and unlisted blocks do
+     * not count, and neither do beds, so a bare room never qualifies by its shell. Stops as soon as {@code stopAt}
+     * pieces are found. Reads only loaded blocks.
+     */
+    public static int countHomeFurnishings(World world, HomeRegion region, int stopAt) {
+        int found = 0;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        if (region.isBox()) {
+            for (int x = region.minX(); x <= region.maxX(); x++) {
+                for (int z = region.minZ(); z <= region.maxZ(); z++) {
+                    for (int y = region.minY(); y <= region.maxY(); y++) {
+                        cursor.setPos(x, y, z);
+                        if (isFurnishing(world, cursor) && ++found >= stopAt) {
+                            return found;
+                        }
+                    }
+                }
+            }
+            return found;
+        }
+        for (long cell : region.cells()) {
+            cursor.setPos(HomeRegion.unpackX(cell), HomeRegion.unpackY(cell), HomeRegion.unpackZ(cell));
+            if (isFurnishing(world, cursor) && ++found >= stopAt) {
+                return found;
+            }
+        }
+        for (long p : region.boundary()) {
+            cursor.setPos(HomeRegion.unpackX(p), HomeRegion.unpackY(p), HomeRegion.unpackZ(p));
+            if (isFurnishing(world, cursor) && ++found >= stopAt) {
+                return found;
+            }
+        }
+        return found;
+    }
+
+    private static boolean isFurnishing(World world, BlockPos.MutableBlockPos cursor) {
+        if (!world.isBlockLoaded(cursor)) return false;
+        IBlockState state = world.getBlockState(cursor);
+        if (state.getMaterial() == Material.AIR) return false;
+        CozyConfig config = cozyFor(state.getBlock());
+        if (config == null || config.weight <= 0.0f || "structure".equals(config.category)) return false;
+        return !HomeBeds.isBed(world, cursor);
     }
 
     private static HomePieces collectHome(World world, HomeRegion region) {

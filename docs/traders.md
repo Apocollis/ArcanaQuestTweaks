@@ -38,7 +38,7 @@ The mod spawns a wandering trader (`traders:wandering_trader`) with two llamas (
 
 ## Files
 
-- `traders/TraderScheduler.java`, `TraderSchedule.java` (pure), `TraderSavedData.java`, `TraderHomeAnchor.java`, `TraderLifetime.java`, `TraderLeaving.java`; `comfort/home/HomeRegistry.records()`.
+- `traders/TraderScheduler.java`, `TraderSchedule.java` (pure), `TraderSavedData.java`, `TraderHomeAnchor.java`, `TraderLifetime.java`, `TraderLeaving.java`; `comfort/home/HomeRegistry.records()`. Only qualified homes (sheltered or furnished, see comfort.md "Claimed bed or home") get a dawn roll; a bare claimed bed does not.
 - `mixin/traders/MixinWanderingTraderSpawner.java`; `mixins.aqtweaks.traders.json`; `AQTweaksLateMixinLoader` queue gate.
 - Tests: `TraderScheduleTest`.
 

@@ -15,6 +15,24 @@ public final class HomeArea {
     HomeFiller filler;
     boolean dirty;
     long lastBuildStart = Long.MIN_VALUE / 2;
+    /** World time of the latest block change inside the home, and of the first change since the last build. */
+    long lastChange = Long.MIN_VALUE / 2;
+    long dirtySince = Long.MIN_VALUE / 2;
+    /** What the owner was last told about a box result: 0 nothing, 1 open to the sky, 2 too large or open. */
+    int announced;
+    /** Result of the last judgement, for /aqhome info: whether the fill closed, and the comfort pieces counted (-1 = not counted). */
+    boolean sheltered;
+    int pieces = -1;
+
+    /** True when at least one record here is a qualified home. */
+    public boolean isHome() {
+        for (HomeRecord r : records) {
+            if (r.qualified) {
+                return true;
+            }
+        }
+        return false;
+    }
     long builtAt;
     int version;
 

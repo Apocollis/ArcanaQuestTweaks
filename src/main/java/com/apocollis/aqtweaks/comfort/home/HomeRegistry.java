@@ -6,7 +6,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.block.BlockBed;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -53,9 +52,15 @@ public final class HomeRegistry {
         return new ArrayList<>(RECORDS.values());
     }
 
-    /** A snapshot of every registered home record (one per owner). Server thread only. */
+    /** A snapshot of every registered home record that qualifies (one per owner). Server thread only. */
     public static List<HomeRecord> records() {
-        return allRecords();
+        List<HomeRecord> homes = new ArrayList<>();
+        for (HomeRecord record : RECORDS.values()) {
+            if (record.qualified) {
+                homes.add(record);
+            }
+        }
+        return homes;
     }
 
     public static List<HomeArea> areas() {
@@ -89,6 +94,7 @@ public final class HomeRegistry {
         }
         HomeRecord record = new HomeRecord(owner.getUniqueID(), owner.getName(), dim, bed,
                 com.apocollis.aqtweaks.comfort.HearthkeeperHooks.keeper(owner));
+        record.qualified = false; // a claimed bed until its build is judged (see judge)
         HomeArea join = null;
         for (HomeArea area : AREAS) {
             HomeRegion region = area.region;
@@ -99,6 +105,9 @@ public final class HomeRegistry {
             }
         }
         attach(record, join);
+        if (record.area.region != null) {
+            judge(world, record.area); // joined a built region: no rebuild is coming, so judge now
+        }
         save();
         HomeHotspots.markChanged();
         return record;
@@ -158,6 +167,8 @@ public final class HomeRegistry {
             AREAS.remove(area);
         } else if (area.region != null && area.region.isBox()) {
             area.dirty = true; // the box was centred on a bed that is gone
+            area.lastChange = Long.MIN_VALUE / 2;
+            area.dirtySince = Long.MIN_VALUE / 2;
         }
     }
 
@@ -169,10 +180,15 @@ public final class HomeRegistry {
             return;
         }
         int dim = world.provider.getDimension();
+        long now = world.getTotalWorldTime();
         for (HomeArea area : AREAS) {
             if (area.dimension == dim && area.region != null
                     && area.region.affectedBy(pos.getX(), pos.getY(), pos.getZ())) {
+                if (!area.dirty) {
+                    area.dirtySince = now;
+                }
                 area.dirty = true;
+                area.lastChange = now;
             }
         }
     }
@@ -184,6 +200,8 @@ public final class HomeRegistry {
         }
         area.dirty = true;
         area.lastBuildStart = Long.MIN_VALUE / 2;
+        area.lastChange = Long.MIN_VALUE / 2;
+        area.dirtySince = Long.MIN_VALUE / 2;
         return startBuild(world, area);
     }
 
@@ -204,8 +222,8 @@ public final class HomeRegistry {
         HomeArea box = null;
         for (HomeArea area : AREAS) {
             HomeRegion region = area.region;
-            if (area.dimension != dim || region == null) {
-                continue;
+            if (area.dimension != dim || region == null || !area.isHome()) {
+                continue; // a claimed bed that is not a home yet is invisible here
             }
             boolean in = occupy ? region.occupies(x, y, z) : region.contains(x, y, z);
             if (!in) {
@@ -252,10 +270,14 @@ public final class HomeRegistry {
             }
             if (area.region == null) {
                 startBuild(world, area);
-            } else if (area.dirty && now - area.lastBuildStart >= HomeConfig.rebuildCooldownTicks) {
+            } else if (area.dirty && now - area.lastBuildStart >= HomeConfig.rebuildCooldownTicks
+                    && (now - area.lastChange >= HomeConfig.rebuildQuietTicks
+                        || now - area.dirtySince >= HomeConfig.rebuildMaxDeferTicks)) {
                 startBuild(world, area);
-            } else if (now - area.builtAt >= HomeConfig.recheckTicks()) {
+            } else if (!area.dirty && now - area.builtAt >= HomeConfig.recheckTicks()) {
                 area.dirty = true;
+                area.lastChange = Long.MIN_VALUE / 2;
+                area.dirtySince = Long.MIN_VALUE / 2;
                 startBuild(world, area);
             }
         }
@@ -283,7 +305,7 @@ public final class HomeRegistry {
             if (!world.isBlockLoaded(record.bed)) {
                 continue;
             }
-            if (!(world.getBlockState(record.bed).getBlock() instanceof BlockBed)) {
+            if (!HomeBeds.isBed(world, record.bed)) {
                 detach(record);
                 save();
                 HomeHotspots.markChanged();
@@ -325,10 +347,117 @@ public final class HomeRegistry {
         area.filler = null;
         area.version++;
         area.builtAt = world.getTotalWorldTime();
-        if (area.region.isBox()) {
-            // visible in /aqhome info; the reason says why the build fell back
-        } else {
+        if (!area.region.isBox()) {
             absorbOverlapping(area);
+        }
+        // a box result is visible in /aqhome info (the reason says why); the owner is also told, once per change
+        if (!judge(world, area)) {
+            announceLeak(world, area, false);
+        }
+    }
+
+    /**
+     * Decides whether the built area is a home (sheltered, furnished, or both per {@code home_qualify_mode}) and
+     * updates every record in it. A claimed bed is invisible to Comfort, traders, titles, hotspots and
+     * {@code structure:home}. Tells an online owner once per bed when it is not a home.
+     *
+     * @return true when a "not a home yet" line was sent (it already carries the reason, so the plain leak line is
+     *         skipped)
+     */
+    private static boolean judge(World world, HomeArea area) {
+        HomeRegion region = area.region;
+        if (region == null) {
+            return false;
+        }
+        boolean sheltered = !region.isBox();
+        int pieces = -1;
+        if (HomeQualifier.needsPieces(HomeConfig.qualifyMode, sheltered)) {
+            pieces = com.apocollis.aqtweaks.comfort.ComfortSystemHandler.countHomeFurnishings(world, region,
+                    Math.max(1, HomeConfig.minPieces));
+        }
+        boolean qualifies = HomeQualifier.qualifies(HomeConfig.qualifyMode, sheltered, pieces, HomeConfig.minPieces);
+        area.sheltered = sheltered;
+        area.pieces = pieces;
+        boolean told = false;
+        boolean changed = false;
+        for (HomeRecord record : area.records) {
+            if (record.qualified != qualifies) {
+                record.qualified = qualifies;
+                changed = true;
+            }
+            if (qualifies) {
+                record.told = false;
+            } else if (!record.told) {
+                EntityPlayer owner = world.getPlayerEntityByUUID(record.owner);
+                if (owner != null) {
+                    record.told = true;
+                    told = true;
+                    owner.sendStatusMessage(notHomeLine(region), true);
+                }
+            }
+        }
+        if (changed) {
+            save();
+            HomeHotspots.markChanged();
+        }
+        if (told) {
+            area.announced = leakKind(region); // the line above already explained an open build
+        }
+        return told;
+    }
+
+    private static net.minecraft.util.text.ITextComponent notHomeLine(HomeRegion region) {
+        int need = HomeConfig.minPieces;
+        if (HomeQualifier.isBoth(HomeConfig.qualifyMode)) {
+            return new net.minecraft.util.text.TextComponentTranslation("aqtweaks.home.notyet.both", need);
+        }
+        if (region.hasLeak()) {
+            return new net.minecraft.util.text.TextComponentTranslation("aqtweaks.home.notyet.open",
+                    region.leakX(), region.leakY(), region.leakZ(), need);
+        }
+        return new net.minecraft.util.text.TextComponentTranslation("aqtweaks.home.notyet", need);
+    }
+
+    /** 0 = closed region (or a box for another reason), 1 = open to the sky, 2 = too large or too open. */
+    private static int leakKind(HomeRegion region) {
+        if (region == null || !region.isBox()) {
+            return 0;
+        }
+        if (region.hasLeak()) {
+            return 1;
+        }
+        return region.reason() != null && region.reason().startsWith(HomeFiller.REASON_TOO_LARGE) ? 2 : 0;
+    }
+
+    /** Tells the online owners where their home is open. Sent when the kind of result changes, or when forced. */
+    private static void announceLeak(World world, HomeArea area, boolean force) {
+        int kind = leakKind(area.region);
+        if (kind == 0) {
+            area.announced = 0;
+            return;
+        }
+        if (!HomeConfig.leakMessage || (!force && kind == area.announced)) {
+            return;
+        }
+        area.announced = kind;
+        for (HomeRecord record : area.records) {
+            EntityPlayer owner = world.getPlayerEntityByUUID(record.owner);
+            if (owner == null) {
+                continue;
+            }
+            net.minecraft.util.text.ITextComponent line = kind == 1
+                    ? new net.minecraft.util.text.TextComponentTranslation("aqtweaks.home.open",
+                            area.region.leakX(), area.region.leakY(), area.region.leakZ())
+                    : new net.minecraft.util.text.TextComponentTranslation("aqtweaks.home.toolarge");
+            owner.sendStatusMessage(line, true);
+        }
+    }
+
+    /** On waking: repeats the open-home line if the owner's home currently ends as a box. */
+    public static void remindLeak(EntityPlayer player) {
+        HomeRecord record = RECORDS.get(player.getUniqueID());
+        if (record != null && record.qualified && record.area != null && record.area.region != null) {
+            announceLeak(player.world, record.area, true);
         }
     }
 

@@ -122,6 +122,8 @@ public final class LibraryParser {
             ai.upkeepIntervalTicks = Math.max(1, i(u, "intervalTicks", ai.upkeepIntervalTicks));
             ai.upkeepRadius = Math.max(8.0D, d(u, "radius", ai.upkeepRadius));
             ai.desiredActiveSpellBats = Math.max(0, i(u, "desiredActiveSpellBats", ai.desiredActiveSpellBats));
+            ai.upkeepRecastDelayTicks = Math.max(0, i(u, "recastDelayTicks", ai.upkeepRecastDelayTicks));
+            ai.upkeepMinGapTicks = Math.max(0, i(u, "minGapTicks", ai.upkeepMinGapTicks));
         }
         if (o.has("melee") && o.get("melee").isJsonObject()) {
             JsonObject m = o.getAsJsonObject("melee");

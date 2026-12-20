@@ -23,7 +23,7 @@
     "projectileSpeed": 1.5,
     "maxLeadTicks": 8,
     "castBudget": { "enabled": true, "max": 100.0, "regenPerSecond": 10.0, "costPerComplexity": 1.0, "holdBelowFraction": 0.25, "resumeFraction": 0.6 },
-    "upkeep": { "intervalTicks": 20, "radius": 48.0, "desiredActiveSpellBats": 0 },
+    "upkeep": { "intervalTicks": 20, "radius": 48.0, "desiredActiveSpellBats": 0, "recastDelayTicks": 400, "minGapTicks": 600 },
     "melee": { "triggerRange": 3.0, "reach": 2.5, "attackIntervalTicks": 14, "burstMin": 2, "burstMax": 3, "burstMaxTicks": 60, "burstCooldownTicks": 100, "retreatTicks": 30, "closeInChance": 0.6, "closeInMaxRange": 14.0, "strikeBlinkChance": 0.5, "strikeBlinkMaxRange": 24.0, "strikeInWindowTicks": 10, "strikeOutWindowTicks": 10 },
     "stun": { "durationScale": 0.5, "immunityTicks": 80 },
     "phases": { "empoweredBelow": 0.66, "desperateBelow": 0.33, "empoweredCooldownScale": 0.75, "desperateCooldownScale": 0.6, "empoweredRegenScale": 1.25, "desperateRegenScale": 1.5, "empoweredExtraBats": 1, "desperateExtraBats": 1, "desperateBlinkCooldownTicks": 60, "desperateHealRegenFactor": 0.6, "resetRange": 48.0, "resetAfterTicks": 600 },

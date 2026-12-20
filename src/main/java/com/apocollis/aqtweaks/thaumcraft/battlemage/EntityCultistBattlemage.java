@@ -248,6 +248,11 @@ public class EntityCultistBattlemage extends EntityCultist implements IStunResis
         return tracker;
     }
 
+    /** Delay and gap between Spell Bat recasts (see UpkeepPacing). */
+    public UpkeepPacing getUpkeepPacing() {
+        return upkeepPacing;
+    }
+
     public MeleeBurst getMelee() {
         return melee;
     }
@@ -504,6 +509,8 @@ public class EntityCultistBattlemage extends EntityCultist implements IStunResis
     }
 
     /** Reset rule (plan 3.13 item 10): no player within the range for a while and the fight is not fresh, so start over. */
+    private final UpkeepPacing upkeepPacing = new UpkeepPacing();
+
     private void resetCheck(AiTuning t) {
         if (t.resetRange <= 0.0D) {
             return;
@@ -531,6 +538,7 @@ public class EntityCultistBattlemage extends EntityCultist implements IStunResis
         applyPhase(t);
         this.setAttackTarget(null);
         getDefense().reset();
+        upkeepPacing.reset();
     }
 
     /** Stuck in a wall (plan 3.14): out at once after a few ticks inside a block, ignoring cooldown, Stun and health. */

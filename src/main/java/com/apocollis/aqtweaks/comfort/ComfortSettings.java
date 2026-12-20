@@ -22,10 +22,19 @@ public class ComfortSettings {
     public int scan_dy = 2;
     public boolean home_enabled = true;
     public boolean home_register_chunksteward_hotspots = true;
-    public int home_max_cells = 4000;
+    public int home_max_cells = 12000;
     public int home_fill_cells_per_tick = 400;
     public int home_recheck_minutes = 10;
     public int home_rebuild_cooldown_ticks = 100;
+    /** A dirty home waits until this many ticks pass with no block change inside it before rebuilding. */
+    public int home_rebuild_quiet_ticks = 100;
+    /** ...but rebuilds anyway after this many ticks of constant edits, so a long build does not leave stale scoring. */
+    public int home_rebuild_max_defer_ticks = 1200;
+    /** Tell the owner (action bar) when their home fill ends as a box, and where it is open. */
+    public boolean home_leak_message = true;
+    /** "either": sheltered OR at least home_min_pieces comfort pieces. "both": sheltered AND furnished. */
+    public String home_qualify_mode = "either";
+    public int home_min_pieces = 3;
     public int home_fallback_radius = 12;
     public int home_fallback_down = 6;
     public int home_fallback_up = 8;
@@ -35,7 +44,7 @@ public class ComfortSettings {
     public int home_door_ray_range = 16;
     public double home_door_exterior_fraction = 0.70;
     public double home_door_interior_fraction = 0.30;
-    public int home_door_probe_cells = 800;
+    public int home_door_probe_cells = 3000;
     public int home_max_doors = 24;
     public float repeat_decay = 0.6f;
     public Map<String, Float> repeat_decay_overrides = defaultDecayOverrides();

@@ -72,6 +72,9 @@ public final class HomeFiller {
 
     private static final int MAX_DEPTH = 6;
 
+    /** Start of the box reason when the fill ran out of room with no sky cell seen (caves, oversized halls). */
+    public static final String REASON_TOO_LARGE = "box: too large or too open to close";
+
     private static final int TAG_RAYS = 1;
     private static final int TAG_FILL = 2;
 
@@ -122,6 +125,9 @@ public final class HomeFiller {
     private boolean done;
     private String abortReason;
     private HomeRegion result;
+    /** First cell of the main fill that was exposed to the sky (see {@link #add}). */
+    private boolean hasLeak;
+    private long leakCell;
 
     public HomeFiller(Probe probe, int bedX, int bedY, int bedZ, int maxCells,
             int fallbackRadius, int fallbackDown, int fallbackUp) {
@@ -226,6 +232,12 @@ public final class HomeFiller {
         }
         f.queue.add(key);
         if (f.main) {
+            if (!hasLeak && probe.skyExposed(x, y, z)) {
+                // Not a stop: a walled courtyard open to the sky still closes. It only tells a failed fill
+                // where it first met the open sky, which is usually where the build is open.
+                hasLeak = true;
+                leakCell = key;
+            }
             if (visited.size() > maxCells) {
                 abortReason = "cell cap " + maxCells;
             }
@@ -551,10 +563,23 @@ public final class HomeFiller {
     private void finish() {
         done = true;
         if (abortReason != null) {
+            // "no start cell" is a different problem (the bed has no open space beside it); the others mean the
+            // fill ran out of room, which is either an opening to the outside or simply too much space.
+            boolean ranOut = abortReason.startsWith("cell cap") || abortReason.startsWith("unloaded");
+            String reason = "box: " + abortReason;
+            if (ranOut && hasLeak) {
+                reason = "box: open to the sky near " + HomeRegion.unpackX(leakCell) + " "
+                        + HomeRegion.unpackY(leakCell) + " " + HomeRegion.unpackZ(leakCell) + " (" + abortReason + ")";
+            } else if (ranOut) {
+                reason = REASON_TOO_LARGE + " (" + abortReason + ")";
+            }
             result = HomeRegion.box(
                     bedX - fallbackRadius, Math.max(0, bedY - fallbackDown), bedZ - fallbackRadius,
                     bedX + fallbackRadius, Math.min(255, bedY + fallbackUp), bedZ + fallbackRadius,
-                    "box: " + abortReason).withPortals(stats);
+                    reason).withPortals(stats);
+            if (ranOut && hasLeak) {
+                result.withLeak(leakCell);
+            }
         } else {
             Map<Long, Byte> boundary = frames.get(0).bnd;
             long[] cells = new long[visited.size()];

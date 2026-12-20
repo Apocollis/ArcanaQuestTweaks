@@ -248,6 +248,39 @@ class HomeFillerTest {
     }
 
     @Test
+    void aOneBlockHoleIsReportedAsOpenToTheSky() {
+        Grid grid = room();
+        grid.skylight = true;
+        grid.remove(6, 2, 3); // one block missing from the east wall
+        HomeRegion region = fill(grid, 3, 1, 3, 400);
+        assertTrue(region.isBox());
+        assertTrue(region.hasLeak());
+        assertTrue(region.reason().contains("open to the sky near"), region.reason());
+        // the first sky-exposed cell the fill meets is outside the east wall (inside is under the roof)
+        assertTrue(region.leakX() >= 6, "leak x " + region.leakX());
+    }
+
+    @Test
+    void aSealedRoomHasNoLeakAndCloses() {
+        Grid grid = room();
+        grid.skylight = true;
+        HomeRegion region = fill(grid, 3, 1, 3, 400);
+        assertFalse(region.isBox());
+        assertFalse(region.hasLeak());
+    }
+
+    @Test
+    void anOversizedEnclosureWithNoSkylightIsTooLargeNotOpen() {
+        Grid grid = new Grid(); // skylight false: a cave or an end-dimension hall
+        grid.shell(0, 0, 0, 30, 6, 30, true); // 29 x 5 x 29 interior, above the cap below
+        grid.put(3, 1, 3);
+        HomeRegion region = fill(grid, 3, 1, 3, 1000);
+        assertTrue(region.isBox());
+        assertFalse(region.hasLeak());
+        assertTrue(region.reason().startsWith(HomeFiller.REASON_TOO_LARGE), region.reason());
+    }
+
+    @Test
     void capHitFallsBackToTheBoxAroundTheBed() {
         HomeRegion region = fill(room(), 3, 1, 3, 50);
         assertTrue(region.isBox());

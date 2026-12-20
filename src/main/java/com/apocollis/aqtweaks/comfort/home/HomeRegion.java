@@ -30,6 +30,8 @@ public final class HomeRegion {
     private final byte[] boundaryRoles;
     private final String reason;
     private PortalStats portals = PortalStats.NONE;
+    private boolean hasLeak;
+    private long leakKey;
 
     private HomeRegion(boolean box, int minX, int minY, int minZ, int maxX, int maxY, int maxZ,
             long[] cells, long[] boundary, byte[] boundaryRoles, String reason) {
@@ -117,6 +119,29 @@ public final class HomeRegion {
     public HomeRegion withPortals(PortalStats stats) {
         this.portals = stats == null ? PortalStats.NONE : stats;
         return this;
+    }
+
+    /** Box fallback only: the first sky-exposed cell the fill reached, an approximate place where the home is open. */
+    public HomeRegion withLeak(long packedCell) {
+        this.hasLeak = true;
+        this.leakKey = packedCell;
+        return this;
+    }
+
+    public boolean hasLeak() {
+        return hasLeak;
+    }
+
+    public int leakX() {
+        return unpackX(leakKey);
+    }
+
+    public int leakY() {
+        return unpackY(leakKey);
+    }
+
+    public int leakZ() {
+        return unpackZ(leakKey);
     }
 
     /** True when the block is one of the solid blocks touching the home (walls, floors, roof, furnishings). */

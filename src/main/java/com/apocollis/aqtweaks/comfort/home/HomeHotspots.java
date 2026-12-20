@@ -78,7 +78,7 @@ public final class HomeHotspots {
         for (Integer dim : DimensionManager.getStaticDimensionIDs()) {
             byDimension.put(dim, new HashSet<>());
         }
-        for (HomeRecord record : HomeRegistry.allRecords()) {
+        for (HomeRecord record : HomeRegistry.records()) {
             byDimension.computeIfAbsent(record.dimension, d -> new HashSet<>())
                     .add(ChunkPos.asLong(record.bed.getX() >> 4, record.bed.getZ() >> 4));
         }

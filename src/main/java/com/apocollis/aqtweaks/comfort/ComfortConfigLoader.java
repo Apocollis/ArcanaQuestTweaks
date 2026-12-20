@@ -2,6 +2,7 @@ package com.apocollis.aqtweaks.comfort;
 
 import com.apocollis.aqtweaks.comfort.home.HomeConfig;
 import com.apocollis.aqtweaks.comfort.home.HomeNames;
+import com.apocollis.aqtweaks.comfort.home.HomeQualifier;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import java.io.File;
@@ -252,6 +253,11 @@ public class ComfortConfigLoader {
         HomeConfig.fillCellsPerTick = Math.max(20, s.home_fill_cells_per_tick);
         HomeConfig.recheckMinutes = Math.max(1, s.home_recheck_minutes);
         HomeConfig.rebuildCooldownTicks = Math.max(0, s.home_rebuild_cooldown_ticks);
+        HomeConfig.rebuildQuietTicks = Math.max(0, s.home_rebuild_quiet_ticks);
+        HomeConfig.rebuildMaxDeferTicks = Math.max(HomeConfig.rebuildQuietTicks, s.home_rebuild_max_defer_ticks);
+        HomeConfig.leakMessage = s.home_leak_message;
+        HomeConfig.qualifyMode = HomeQualifier.isBoth(s.home_qualify_mode) ? HomeQualifier.BOTH : HomeQualifier.EITHER;
+        HomeConfig.minPieces = Math.max(0, s.home_min_pieces);
         HomeConfig.fallbackRadius = Math.max(1, s.home_fallback_radius);
         HomeConfig.fallbackDown = Math.max(0, s.home_fallback_down);
         HomeConfig.fallbackUp = Math.max(0, s.home_fallback_up);

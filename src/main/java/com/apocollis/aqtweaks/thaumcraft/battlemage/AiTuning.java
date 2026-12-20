@@ -39,6 +39,10 @@ public final class AiTuning implements Cloneable {
     public double upkeepRadius = 48.0D;
     /** 0 means auto: max(1, ceil(castSize / 2)). */
     public int desiredActiveSpellBats;
+    /** Ticks the mage waits, from the moment its bat count fell below the wanted number, before it recasts. */
+    public int upkeepRecastDelayTicks = 400;
+    /** Fewest ticks between two upkeep casts. */
+    public int upkeepMinGapTicks = 600;
 
     // Melee burst (plan 3.2).
     public double meleeTriggerRange = 3.0D;

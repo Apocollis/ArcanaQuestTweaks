@@ -52,8 +52,11 @@ public final class HomeSavedData extends WorldSavedData {
             }
             UUID owner = new UUID(tag.getLong("OwnerMost"), tag.getLong("OwnerLeast"));
             BlockPos bed = new BlockPos(tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
-            loaded.add(new HomeRecord(owner, tag.getString("name"), tag.getInteger("dim"), bed,
-                    tag.getBoolean("hearthkeeper")));
+            HomeRecord record = new HomeRecord(owner, tag.getString("name"), tag.getInteger("dim"), bed,
+                    tag.getBoolean("hearthkeeper"));
+            // saves from before homes needed a check have no flag: they stay homes until their first rebuild judges them
+            record.qualified = !tag.hasKey("qualified") || tag.getBoolean("qualified");
+            loaded.add(record);
         }
     }
 
@@ -70,6 +73,7 @@ public final class HomeSavedData extends WorldSavedData {
             tag.setInteger("y", r.bed.getY());
             tag.setInteger("z", r.bed.getZ());
             tag.setBoolean("hearthkeeper", r.hearthkeeper);
+            tag.setBoolean("qualified", r.qualified);
             list.appendTag(tag);
         }
         nbt.setTag("homes", list);

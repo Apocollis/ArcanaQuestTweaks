@@ -214,11 +214,16 @@ public final class AIBattlemageCombat extends EntityAIBase {
             return false;
         }
         int desired = SummonUpkeep.desired(t.desiredActiveSpellBats + mage.phaseExtraBats(), castSize);
+        if (!mage.getUpkeepPacing().allowed(mage.ticksExisted, mage.getTracker().bats(), desired,
+                t.upkeepRecastDelayTicks, t.upkeepMinGapTicks)) {
+            return false;
+        }
         int pick = FocusSelector.pickUpkeep(entries, mage.getReadyAt(), mage.ticksExisted, mage.getTracker().bats(), desired);
         if (pick < 0) {
             return false;
         }
         mage.castFocus(pick, target, t);
+        mage.getUpkeepPacing().cast(mage.ticksExisted);
         return true;
     }
 

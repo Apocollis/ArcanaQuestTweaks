@@ -3339,6 +3339,7 @@ public class ArcanaQuestTweaksConfig {
                 "ee:end_lord=ee_kill_ultra_knight",
                 "ee:depths_chomper=ee_kill_chomper",
                 "ee:end_king=ee_kill_king",
+                "aqtweaks:nameless_one=nameless_one_defeated",
                 "da:void_blossom=da_void_blossom",
                 "da:great_wyrk=da_great_wyrk",
                 "da:night_lich=da_night_lich",
@@ -3600,6 +3601,19 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Battlemage Entity")
         @Config.Comment("Registry id of the mage that can replace an empowered party.")
         public static String battlemageEntity = "aqtweaks:cultist_battlemage";
+
+        @Config.Name("Enable Guaranteed Empowered Battlemage")
+        @Config.Comment("A player who holds empowered and not the Battlemage Encounter Stage gets one guaranteed Battlemage ambush after returning to the Overworld (outside prohibited structures), bypassing the interval and the chance roll. Needs Enable Cult Hunt.")
+        public static boolean guaranteedBattlemage = true;
+
+        @Config.Name("Guaranteed Battlemage Delay Seconds")
+        @Config.Comment("Seconds a player must stay in the Overworld, outside prohibited structures, before the guaranteed Battlemage arrives. Entering the Overworld or leaving a prohibited structure restarts the delay.")
+        @Config.RangeInt(min = 1, max = 600)
+        public static int guaranteedBattlemageDelaySeconds = 15;
+
+        @Config.Name("Battlemage Encounter Stage")
+        @Config.Comment("Game stage granted when the Battlemage ambush arrives, when a hunt party rolls the Battlemage, or when the player kills a Battlemage Entity. It also stops the guaranteed ambush from firing again. Blank turns the guaranteed ambush off.")
+        public static String battlemageEncounterStage = "encountered_battlemage";
 
         @Config.Name("Min Distance")
         @Config.Comment("The portal opens at least this many blocks from the player.")
