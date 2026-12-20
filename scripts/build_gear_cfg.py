@@ -61,7 +61,7 @@ tools = {
  'CULTIST': '1500,,8,', 'PRIMALVOID': '1900,10,,',
  'IRONWOOD': '1200,7.5,7,', 'STEELEAF': '1500,8.5,8,', 'KNIGHTMETAL': '1500,8.5,8,', 'FIERY': '1900,,9,',
  'bone': '1200,7.5,7,', 'octine': '1200,7.5,7,', 'valonite': '2300,9,,',
- 'TA_AURORIANSTEEL': ',,8,', 'TA_MOONSTONE': ',7.5,,',
+ 'TA_AURORIANSTEEL': ',,8,', 'TA_MOONSTONE': '1200,7.5,,',
  'amber_set': '1900,9,,', 'amber_set_reinforced': '1900,,,', 'unholy': '1900,,,',
  'end_fall': '2300,,11,', 'endfall_pickaxe': '2300,,,',
  'khnumite': '1500,,,',
