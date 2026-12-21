@@ -25,6 +25,10 @@ public final class DrySpawnHooks {
 
     /** @return {@code original}, or the nearest dry spot when {@code original} is in or on water. */
     public static BlockPos adjust(World world, BlockPos original) {
+        BlockPos site = world == null || world.isRemote ? null : com.apocollis.aqtweaks.rtg.spawnsite.SpawnSites.spawnPos(world);
+        if (site != null) {
+            return site;
+        }
         try {
             int radius = SpawningModuleConfig.general.dryWorldSpawnRadius;
             if (radius <= 0 || world == null || world.isRemote || original == null || !world.provider.hasSkyLight()

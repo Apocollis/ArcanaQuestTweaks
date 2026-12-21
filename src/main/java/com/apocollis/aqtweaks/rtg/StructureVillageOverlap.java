@@ -70,6 +70,8 @@ public final class StructureVillageOverlap {
             maxY = t;
         }
 
+        if (com.apocollis.aqtweaks.rtg.spawnsite.SpawnSites.overlaps(world, minX, maxX, minZ, maxZ)) return true;
+
         ensureVillageStarts(world);
         long seed = world.getSeed();
         int heightAbove = Math.max(0, ArcanaQuestTweaksConfig.RtgModuleConfig.surface.villageBoxHeight);

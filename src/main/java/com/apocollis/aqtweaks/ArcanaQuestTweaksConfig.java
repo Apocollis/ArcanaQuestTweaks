@@ -2476,6 +2476,24 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("Stone brick wall with a brick top on plate columns that drop 2+ blocks to non-plate ground or to water across a chunk edge. Level rims and yards keep the biome top.")
         public boolean villageOceanWall = true;
 
+        @Config.Name("Spawn Structure Enabled")
+        @Config.Comment("New worlds only: when an Overworld is created, find a dry site near the first spawn guess (the Dry World Spawn Far Radius, else Dry World Spawn Radius), level a rounded village-style plate there, paste the Recurrent Complex structure named below, and put the world spawn beside its Waystone. Worlds that already exist are not changed.")
+        public boolean spawnStructureEnabled = true;
+
+        @Config.Name("Spawn Structure File")
+        @Config.Comment("Recurrent Complex structure id to paste at the world spawn (a file in structures/active or structures/inactive without the .rcst). Its size and Waystone cell are the ArcanaSpawn measurements, so only change this to a structure of the same layout.")
+        public String spawnStructureFile = "ArcanaSpawn";
+
+        @Config.Name("Spawn Site Corner Radius")
+        @Config.Comment("Corner radius of the rounded plate under the spawn structure. 0 = square corners with a Euclidean pad (village behaviour). Clamped so the structure corners stay on the plate (at most 3.4 x Village Component Pad).")
+        @Config.RangeInt(min = 0, max = 41)
+        public int spawnSiteCornerRadius = 24;
+
+        @Config.Name("Spawn Structure Plate Y")
+        @Config.Comment("World Y of the structure ground layer. 0 = the median terrain height under the site, at least the village minimum well height.")
+        @Config.RangeInt(min = 0, max = 240)
+        public int spawnStructurePlateY = 0;
+
         @Config.Name("Village Shore Smooth")
         @Config.Comment("Open 1-block sand jetties off the coastal plate and close 1-block notches. Houses and roads stay plated.")
         public boolean villageShoreSmooth = true;

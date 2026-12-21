@@ -336,6 +336,9 @@ public final class VillageLandHelper {
      * and there is no dry land within retry distance. Dry land below min well Y is kept and raised.
      * Land wells too close to ocean still fail the coast buffer. Nearby river does not cancel a dry well.
      */
+    /** A village well closer than this to the spawn site plate is rejected, so village pieces never reach the site. */
+    private static final int SPAWN_SITE_VILLAGE_CLEARANCE = 112;
+
     public static String startRejectReason(World world, int chunkX, int chunkZ) {
         if (world == null) return null;
         return VillageWellCache.startRejectReason(
@@ -346,6 +349,9 @@ public final class VillageLandHelper {
         if (world == null) return null;
         int wellX = chunkX * 16 + 2;
         int wellZ = chunkZ * 16 + 2;
+        if (com.apocollis.aqtweaks.rtg.spawnsite.SpawnSites.near(world, wellX, wellZ, SPAWN_SITE_VILLAGE_CLEARANCE)) {
+            return "spawn_site";
+        }
         BiomeProvider provider = world.getBiomeProvider();
         Biome biome = StructureAccess.getBiome(provider, wellX, wellZ);
         if (isNeverRaiseAt(world, wellX, wellZ)) {

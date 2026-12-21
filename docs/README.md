@@ -39,7 +39,7 @@ Each file covers: what Tweaks changes, how the **parent mod** implements the fea
 | Twilight Forest | RandomPortals + Twilight Forest; Ley-Rupture hazard (`WarpMeter`, charging, overchanneling, updraft); Carminite phlogiston ritual (Thaumcraft, Game Stages, Betweenlands, ContentTweaker); Void Breach ritual (Thaumcraft, Thaumic Augmentation, Game Stages) | [twilightforest.md](twilightforest.md) |
 | Aether | RandomPortals + The Aether (`aether_legacy`); wind gusts and lightning storms with shared `Stun` | [aether.md](aether.md) |
 | Depths | Depths Update, YUNG's Better Caves, RTG, CoFH World, Recurrent Complex, optional Quark | [depths.md](depths.md) |
-| RTG | Realistic Terrain Generation + vanilla `MapGenVillage` + Recurrent Complex + Astral / Bewitchment Cambion / Mystical World huts | [rtg.md](rtg.md) |
+| RTG | Realistic Terrain Generation + vanilla `MapGenVillage` + Recurrent Complex + Astral / Bewitchment Cambion / Mystical World huts; spawn structure site (new worlds) | [rtg.md](rtg.md) |
 | Village gen (pack pipeline) | Vanilla + RTG + Geographicraft + Recurrent Complex + Charm + Tweaks overlay | [villagegen_info.md](villagegen_info.md) |
 | Client | Toughness Bar (optional), tooltip lines for non-Metallurgy tools, default world type (RTG), Atum underground fog, Comfort/Hazard HUDs & overlays | [client.md](client.md) |
 | MineMenu | Vanilla client mouse grab (MineMenu, Reskillable, Hwyla screens) | [minemenu.md](minemenu.md) |

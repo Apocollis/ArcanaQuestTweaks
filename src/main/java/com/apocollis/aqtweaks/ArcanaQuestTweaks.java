@@ -54,6 +54,13 @@ public class ArcanaQuestTweaks {
     }
 
     @Mod.EventHandler
+    public void serverStarted(net.minecraftforge.fml.common.event.FMLServerStartedEvent event) {
+        if (Loader.isModLoaded("rtg") && Loader.isModLoaded("reccomplex")) {
+            com.apocollis.aqtweaks.rtg.spawnsite.SpawnSitePaste.onServerStarted(net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance());
+        }
+    }
+
+    @Mod.EventHandler
     public void serverStopping(FMLServerStoppingEvent event) {
         com.apocollis.aqtweaks.world.PasteRelightQueue.flushAll();
         com.apocollis.aqtweaks.world.RtgLightFixQueue.flushAll();

@@ -266,6 +266,25 @@ Flooded for paths = never-raise **or** RTG lake (`noise < villageMinWellHeight`,
 
 Flatten does **not** use `villageBoxXZPad` as extra 100% plate or as detection; flatten uses per-component distance (`villageComponentPad`, default 12). `villageBoxXZPad` is swamp dock-approach only. Live `villageEdgeFalloff` may still be **48** (Forge keeps saved cfg); code default is 12. `written=256 pad=0` is falloff-only blend, not a missing component pad.
 
+## Spawn site
+
+New worlds only. `rtg/spawnsite/`: `SpawnSiteEvents` (`WorldEvent.CreateSpawnPosition`, overworld, RTG generator, `Spawn Structure Enabled`) takes the first spawn guess, walks `SpawnSiteSearch` (grid of 16 outward to `Dry World Spawn Far Radius`, land biome first, then the share of the 44 x 49 footprint that is water or below Y63; first fully dry wins, else the driest, 400 probes at most), saves `SpawnSiteData` (`aqtweaks_spawn_site`: origin, plate Y, pad, falloff, corner radius, placed), registers the `SpawnSite` in `SpawnSites`, sets the world spawn and cancels vanilla's own spawn search. Plate Y is the median terrain height under the footprint, at least `Village Min Well Height`, or `Spawn Structure Plate Y` when set. A world without saved data (every world made before this) is never touched.
+
+**Plate.** `SpawnSite` is pure geometry: the footprint box plus `Village Component Pad` (12) with corners rounded to `Spawn Site Corner Radius` (clamped to 3.4 x pad and half the short side of the expanded box, 34 at the default pad, so the structure corners stay on the plate); 100% plate inside, Hermite smoothstep over `Village Edge Falloff` beyond. `MixinChunkGeneratorRTGSpawnSite` (same two injection points as the village mixin, `generateTerrain` and `LatePopulatingChunk.<init>`) blends `landscape.noise` to the plate height before terrain, then seals plated columns from `max(Village Plate Min Y, plate - Village Plate Depth)` to the plate (biome top block, dirt, stone to Y4) and walls cliff columns with stone brick when `Village Ocean Wall` is on. The plate is forced: ocean, river and lake columns inside it are raised. It does not use `VillagePlate`, shore masks or bridges, and does nothing in chunks outside pad + falloff.
+
+**Paste and spawn.** `SpawnSitePaste` runs on `FMLServerStartedEvent` (before any login): loads the footprint chunks, then `StructureGenerator.structureID(id)` (RC resolves through `StructureRegistry.get`, which includes inactive files) with `lowerCoord` (origin, plate Y - 4, origin) and rotation `R0`. Local y4 of the structure is its grass layer, so its ground sits at the plate Y. The Waystone is at local (19, 5, 24); the player stands at (20, 5, 24). `DrySpawnHooks.adjust` returns that cell for new players and no-bed respawns while a site exists.
+
+**Keep-away.** `StructureVillageOverlap.overlapsVillage` also answers true over the site (RC natural structures and the mod pieces that use it retry elsewhere), and a village well within 112 blocks of the plate is rejected (`startRejectReason` returns `spawn_site`).
+
+| Key (`aqtweaks_rtg.cfg`, Surface) | Default | Does |
+| --- | --- | --- |
+| Spawn Structure Enabled | true | Master switch for the site (new worlds only) |
+| Spawn Structure File | ArcanaSpawn | RC structure id; same layout required (size and Waystone cell are fixed in `SpawnSite`) |
+| Spawn Site Corner Radius | 24 | Rounded plate corners; 0 = square corners with a Euclidean pad |
+| Spawn Structure Plate Y | 0 | Ground Y of the structure; 0 = median terrain height, at least the minimum well height |
+
+**Do not regress.** Do not give the site a `VillagePlate.Record`. Keep the paste off the chunk populate path (it runs once at server start). The log lines are on the `AQTweaks-SpawnSite` logger: `Spawn site: origin ...`, `Spawn structure ... placed`.
+
 ## `/aqvillage` (OP)
 
 Permission level **2** (same as `/locate`). Player sender only.

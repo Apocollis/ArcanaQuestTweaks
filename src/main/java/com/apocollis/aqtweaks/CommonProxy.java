@@ -262,6 +262,10 @@ public class CommonProxy {
             MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.rtg.RcStructureVillageOverlapHandler());
         }
 
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("rtg") && net.minecraftforge.fml.common.Loader.isModLoaded("reccomplex")) {
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.rtg.spawnsite.SpawnSiteEvents());
+        }
+
         if (net.minecraftforge.fml.common.Loader.isModLoaded("atum")) {
             MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.atum.AtumStormGameplayHandler());
             MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.atum.AtumWeatherSync());
