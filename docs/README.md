@@ -173,7 +173,7 @@ Charm village paste (`mixins.aqtweaks.charm.json`, `required: true`) is on the s
 | `mixins.aqtweaks.grapple.json` | false | Stamina | Skip |
 | `mixins.aqtweaks.dss.json` | false | Stamina (incl. `MixinCombo`, `MixinDSSCombatEvents`, client `MixinDSSClientEvents`) | Skip |
 | `mixins.aqtweaks.elenaidodge.json` | false | Stamina feather colors + armor tooltip weight | Skip |
-| `mixins.aqtweaks.baubles.json` | false | MineMenu + Thaumcraft ring models | Skip |
+| `mixins.aqtweaks.baubles.json` | false | MineMenu + Thaumcraft ring models (client); BaublesEX custom slot type fallback (common) | Skip |
 | `mixins.aqtweaks.toughnessbar.json` | false | Client HUD | Skip |
 | `mixins.aqtweaks.astral.json` | false | RTG shrines + Reskillable Astromancer altar + Cave Illuminator below Y 0 ([depths.md](depths.md)) | Skip |
 | `mixins.aqtweaks.bewitchment.json` | false | RTG Cambion + circle/menhir/wickerman; Reskillable Witch drain/Hearth/Stitch | Skip |
