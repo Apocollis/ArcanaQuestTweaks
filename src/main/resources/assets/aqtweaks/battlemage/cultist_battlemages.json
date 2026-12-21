@@ -24,10 +24,10 @@
     "maxLeadTicks": 8,
     "castBudget": { "enabled": true, "max": 100.0, "regenPerSecond": 10.0, "costPerComplexity": 1.0, "holdBelowFraction": 0.25, "resumeFraction": 0.6 },
     "upkeep": { "intervalTicks": 20, "radius": 48.0, "desiredActiveSpellBats": 0, "recastDelayTicks": 400, "minGapTicks": 600 },
-    "melee": { "triggerRange": 3.0, "reach": 2.5, "attackIntervalTicks": 14, "burstMin": 2, "burstMax": 3, "burstMaxTicks": 60, "burstCooldownTicks": 100, "retreatTicks": 30, "closeInChance": 0.6, "closeInMaxRange": 14.0, "strikeBlinkChance": 0.5, "strikeBlinkMaxRange": 24.0, "strikeInWindowTicks": 10, "strikeOutWindowTicks": 10 },
+    "melee": { "triggerRange": 3.0, "reach": 2.5, "attackIntervalTicks": 14, "burstMin": 2, "burstMax": 3, "burstMaxTicks": 60, "burstCooldownTicks": 100, "retreatTicks": 30, "closeInChance": 0.6, "closeInMaxRange": 14.0, "strikeBlinkChance": 0.5, "strikeBlinkMaxRange": 18.0, "strikeInWindowTicks": 10, "strikeOutWindowTicks": 10 },
     "stun": { "durationScale": 0.5, "immunityTicks": 80 },
-    "phases": { "empoweredBelow": 0.66, "desperateBelow": 0.33, "empoweredCooldownScale": 0.75, "desperateCooldownScale": 0.6, "empoweredRegenScale": 1.25, "desperateRegenScale": 1.5, "empoweredExtraBats": 1, "desperateExtraBats": 1, "desperateBlinkCooldownTicks": 60, "desperateHealRegenFactor": 0.6, "resetRange": 48.0, "resetAfterTicks": 600 },
-    "blink": { "cooldownTicks": 80, "repositionIntervalTicks": 200, "repositionChance": 0.4, "samples": 16, "maxTravel": 24.0, "allyMinDistance": 1.0, "allyMaxDistance": 2.0, "bandMinDistance": 8.0, "bandMaxDistance": 14.0, "cloudAvoidMargin": 0.75, "enemyCloudCost": 6.0 },
+    "phases": { "empoweredBelow": 0.66, "desperateBelow": 0.33, "empoweredCooldownScale": 0.75, "desperateCooldownScale": 0.6, "empoweredRegenScale": 1.25, "desperateRegenScale": 1.5, "empoweredExtraBats": 1, "desperateExtraBats": 1, "desperateBlinkCooldownTicks": 90, "desperateHealRegenFactor": 0.6, "resetRange": 48.0, "resetAfterTicks": 600 },
+    "blink": { "cooldownTicks": 120, "repositionIntervalTicks": 200, "repositionChance": 0.4, "samples": 16, "maxTravel": 18.0, "allyMinDistance": 1.0, "allyMaxDistance": 2.0, "bandMinDistance": 8.0, "bandMaxDistance": 14.0, "cloudAvoidMargin": 0.75, "enemyCloudCost": 6.0 },
     "close": { "meleeMin": 1, "meleeMax": 2, "maxTicks": 160 },
     "shield": { "rechargeIntervalTicks": 40, "breakWaitTicks": 40, "startFull": true, "brokenBandBonus": 3.0, "resumeFraction": 0.5, "staggerTicks": 10, "staggerDamageFraction": 0.15 },
     "healBudget": { "max": 4, "regenTicks": 100, "healHpFraction": 0.65, "retreatHpFraction": 0.5, "retreatResumeFraction": 0.75, "retreatMaxTicks": 160, "retreatCooldownTicks": 200 },
@@ -116,7 +116,7 @@
         { "item": "crimsonrevelations:runic_amulet", "nbt": "{\"TC.RUNIC\": 8b}", "weight": 3 },
         { "item": "crimsonrevelations:runic_girdle", "nbt": "{\"TC.RUNIC\": 10b}", "weight": 2 }
       ],
-      "loadout": { "fixed": ["heal_self", "knock_back", "blink", "rift"], "slots": ["bolt", "projectile", "summon", "aoe"], "wildcards": 2, "complexityBudget": 250, "complexityBias": 0.0, "maxPerRole": 2, "dimensionWeightBonus": 3.0, "heavyComplexity": 50, "maxHeavy": 3, "minHeavyArea": 1, "minHeavyOther": 1, "swarmChance": 0.2, "swarmId": "spell_bat_swarm" },
+      "loadout": { "fixed": ["heal_self", "knock_back", "blink", "rift"], "slots": ["bolt", "projectile", "summon", "aoe"], "wildcards": 2, "complexityBudget": 250, "complexityBias": 0.0, "maxPerRole": 2, "dimensionWeightBonus": 3.0, "heavyComplexity": 50, "maxHeavy": 3, "minHeavyArea": 1, "minHeavyOther": 1, "swarmChance": 0.0, "swarmId": "spell_bat_swarm" },
       "stage1Foci": [ "heal_self", "knock_back", "blink", "rift", "spell_bat_swarm", "tempest", "prismatic_bolt", "shock", "nethers_wrath", "enervate" ],
       "equipment": {
         "head": {
@@ -413,7 +413,8 @@
     {
       "id": "spell_bat_swarm",
       "summonCount": 5,
-      "minTier": 1,
+      "minTier": 3,
+      "dropWeight": 3,
       "role": "summon_upkeep",
       "slot": "summon",
       "complexity": 50,

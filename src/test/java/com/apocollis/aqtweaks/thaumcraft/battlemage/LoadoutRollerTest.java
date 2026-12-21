@@ -57,7 +57,7 @@ class LoadoutRollerTest {
         assertEquals(3, d.tier(2).loadout.maxHeavy);
         assertEquals(1, d.tier(2).loadout.minHeavyArea);
         assertEquals(1, d.tier(2).loadout.minHeavyOther);
-        assertEquals(0.2D, d.tier(2).loadout.swarmChance);
+        assertEquals(0.0D, d.tier(2).loadout.swarmChance);
         assertEquals(0.0D, d.tier(1).loadout.swarmChance);
     }
 
@@ -110,28 +110,14 @@ class LoadoutRollerTest {
     }
 
     @Test
-    void swarmIsAboutAFifthOfTierTwoAndNeverSharesATierOneMageWithCurseBat() throws IOException {
+    void bat_swarm_belongs_to_the_swarm_mage_only() throws IOException {
         LibraryData d = lib();
         Random rnd = new Random(7L);
-        int n = 8000;
-        int swarm2 = 0;
-        int swarm1 = 0;
-        for (int k = 0; k < n; k++) {
-            List<String> t2 = LoadoutRoller.roll(pool(d), d.tier(2).loadout, 0, rnd);
-            if (t2.contains("spell_bat_swarm")) {
-                swarm2++;
-                assertTrue(t2.contains("curse_bat"), "a tier 2 Swarm mage keeps Curse Bat: " + t2);
-            }
-            List<String> t1 = LoadoutRoller.roll(pool(d), d.tier(1).loadout, 0, rnd);
-            if (t1.contains("spell_bat_swarm")) {
-                swarm1++;
-                assertFalse(t1.contains("curse_bat"), "tier 1 carries one bat focus only: " + t1);
-            }
+        for (int k = 0; k < 4000; k++) {
+            assertFalse(LoadoutRoller.roll(pool(d), d.tier(2).loadout, 0, rnd).contains("spell_bat_swarm"));
+            assertFalse(LoadoutRoller.roll(pool(d), d.tier(1).loadout, 0, rnd).contains("spell_bat_swarm"));
         }
-        double f2 = swarm2 / (double) n;
-        assertTrue(f2 > 0.17D && f2 < 0.23D, "tier 2 Swarm rate " + f2);
-        double f1 = swarm1 / (double) n;
-        assertTrue(f1 > 0.15D && f1 < 0.35D, "tier 1 Swarm rate " + f1);
+        assertTrue(d.variant("swarm_mage").fixedLoadout.contains("spell_bat_swarm"));
     }
 
     @Test
@@ -182,10 +168,10 @@ class LoadoutRollerTest {
             seen2.addAll(LoadoutRoller.roll(pool(d), d.tier(2).loadout, 0, rnd));
         }
         for (FocusDef f : d.foci.values()) {
-            if (f.minTier <= 1 && !"none".equals(f.slot)) {
+            if (f.minTier <= 1 && !"none".equals(f.slot) && !"spell_bat_swarm".equals(f.id)) {
                 assertTrue(seen1.contains(f.id), f.id + " never rolled on tier 1");
             }
-            if (!"none".equals(f.slot)) {
+            if (!"none".equals(f.slot) && !"spell_bat_swarm".equals(f.id)) {
                 assertTrue(seen2.contains(f.id), f.id + " never rolled on tier 2");
             }
         }

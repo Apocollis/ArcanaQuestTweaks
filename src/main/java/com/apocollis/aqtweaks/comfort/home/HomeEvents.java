@@ -36,61 +36,6 @@ public final class HomeEvents {
         }
     }
 
-    // ----- temporary diagnostics (Hay Bed does not register a home; remove or demote once found) ------------------
-    // Probes only: they never change an event. [Home] lines in latest.log show which step is missing.
-
-    private static final org.apache.logging.log4j.Logger LOG = org.apache.logging.log4j.LogManager.getLogger("AQTweaks-Home");
-
-    private static String describe(World world, BlockPos pos) {
-        if (pos == null) {
-            return "null";
-        }
-        if (!world.isBlockLoaded(pos)) {
-            return pos.getX() + " " + pos.getY() + " " + pos.getZ() + " (not loaded)";
-        }
-        net.minecraft.block.state.IBlockState state = world.getBlockState(pos);
-        return pos.getX() + " " + pos.getY() + " " + pos.getZ() + " " + state.getBlock().getRegistryName()
-                + " isBed=" + HomeBeds.isBed(world, pos);
-    }
-
-    /** First to see the sleep attempt: the block, and what Somnia or another mod decided. */
-    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
-    public void probeSleep(net.minecraftforge.event.entity.player.PlayerSleepInBedEvent event) {
-        EntityPlayer player = event.getEntityPlayer();
-        if (valid(player)) {
-            LOG.info("[Home] sleep attempt by {} at {} result={}", player.getName(), describe(player.world, event.getPos()),
-                    event.getResultStatus());
-        }
-    }
-
-    @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
-    public void probeSetSpawnFirst(PlayerSetSpawnEvent event) {
-        EntityPlayer player = event.getEntityPlayer();
-        if (valid(player)) {
-            LOG.info("[Home] setSpawn seen for {}: new spawn {} (forced={})", player.getName(),
-                    describe(player.world, event.getNewSpawn()), event.isForced());
-        }
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
-    public void probeSetSpawnLast(PlayerSetSpawnEvent event) {
-        EntityPlayer player = event.getEntityPlayer();
-        if (valid(player)) {
-            LOG.info("[Home] setSpawn end for {}: canceled={} record={}", player.getName(), event.isCanceled(),
-                    HomeRegistry.recordOf(player.getUniqueID()) != null);
-        }
-    }
-
-    @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
-    public void probeWake(PlayerWakeUpEvent event) {
-        EntityPlayer player = event.getEntityPlayer();
-        if (valid(player)) {
-            LOG.info("[Home] wake by {}: bed location {} (wakeImmediately={}, updateWorld={}, setSpawn={})",
-                    player.getName(), describe(player.world, player.getBedLocation(player.world.provider.getDimension())),
-                    event.wakeImmediately(), event.updateWorld(), event.shouldSetSpawn());
-        }
-    }
-
     @SubscribeEvent(priority = EventPriority.LOW)
     public void onSetSpawn(PlayerSetSpawnEvent event) {
         EntityPlayer player = event.getEntityPlayer();
@@ -100,10 +45,8 @@ public final class HomeEvents {
         BlockPos spawn = event.getNewSpawn();
         World world = player.world;
         if (spawn != null && world.isBlockLoaded(spawn) && HomeBeds.isBed(world, spawn)) {
-            LOG.info("[Home] establishing a home for {} at {}", player.getName(), describe(world, spawn));
             HomeRegistry.establish(world, player, spawn);
         } else {
-            LOG.info("[Home] setSpawn for {} is not a bed ({}): removing their home", player.getName(), describe(world, spawn));
             // Spawn cleared or moved to something that is not a bed: no longer their home.
             HomeRegistry.removeOwner(player.getUniqueID());
         }
@@ -117,7 +60,6 @@ public final class HomeEvents {
         }
         World world = player.world;
         BlockPos bed = player.getBedLocation(world.provider.getDimension());
-        LOG.info("[Home] onWake for {}: bed location {}", player.getName(), describe(world, bed));
         if (bed != null && world.isBlockLoaded(bed) && HomeBeds.isBed(world, bed)) {
             HomeRegistry.establish(world, player, bed);
             HomeRegistry.refreshName(player);

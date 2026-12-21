@@ -107,6 +107,10 @@ public class CommonProxy {
         com.apocollis.aqtweaks.spawning.ConditionShadow.reload();
         com.apocollis.aqtweaks.portal.PortalModule.preInit();
         com.apocollis.aqtweaks.paragon.ParagonModule.preInit();
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("ftblib")) {
+            // Runs before FTB Library's own pre-init ("before:ftblib"), so its registry event reaches this module.
+            com.apocollis.aqtweaks.ftb.TeamsModule.preInit();
+        }
         if (net.minecraftforge.fml.common.Loader.isModLoaded("reskillable")) {
             com.apocollis.aqtweaks.reskillable.ReskillablePerkRegistry.preInit();
         }

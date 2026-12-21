@@ -162,10 +162,14 @@ DA = [
 ]
 for tot, th, ch, ids in DA:
     armor_set(ids, tot, th, ch, 'full' if len(ids) < 3 else None)
-# DA weapons: durability floor of the weapon's tier (T4 1500, T5 1900, T6 2300); unassigned weapons are T4 (user 2026-12-14)
-for w in ('adventure_sword', 'ambition_sword', 'champion_axe', 'colossus_mace', 'dark_dagger', 'dark_sicle', 'exalted_kopis',
-          'frost_sword', 'knight_rapier', 'kopis', 'nightfall_gauntlets', 'spear_staff', 'spear_weapon', 'stormvier_trident'):
+# DA weapons: durability floor of the weapon's tier (T3 1200, T4 1500, T5 1900, T6 2300). Tiers (user 2026-12-20): a weapon takes the
+# tier of the dimension it comes from, one higher when it is a boss drop or needs one (plan 20261210-2200).
+for w in ('kopis', 'champion_axe'):
+    item('da:' + w, 1200); set_tier(['da:' + w], 3)
+for w in ('adventure_sword', 'colossus_mace', 'dark_dagger', 'dark_sicle', 'exalted_kopis', 'frost_sword', 'nightfall_gauntlets'):
     item('da:' + w, 1500); set_tier(['da:' + w], 4)
+for w in ('ambition_sword', 'knight_rapier', 'stormvier_trident', 'spear_staff', 'spear_weapon'):
+    item('da:' + w, 1900); set_tier(['da:' + w], 5)
 for w in ('flame_blade', 'novik_sword', 'imperial_halberd'):
     item('da:' + w, 1900); set_tier(['da:' + w], 5)
 for w in ('void_dagger', 'void_hammer', 'king_claw', 'apathyr_axe'):
@@ -184,6 +188,8 @@ item('aether_legacy:gravitite_sword', None, None, 8); item('lost_aether:phoenix_
 set_tier(['aether_legacy:gravitite_sword', 'lost_aether:phoenix_sword'], 4)
 for t in ('axe', 'shovel'): item('aether_legacy:valkyrie_' + t, 2300); set_tier(['aether_legacy:valkyrie_' + t], 5)
 item('aether_legacy:valkyrie_pickaxe', 2300, 9); set_tier(['aether_legacy:valkyrie_pickaxe'], 5)
+# Thaumic Tinkerer Sword of the Condor (an infusion upgrade of the Elemental Sword, tier 5): the top of the tier 5 band (user 2026-12-20)
+item('thaumictinkerer:condor_sword', 2300, None, 10); set_tier(['thaumictinkerer:condor_sword'], 5)
 
 # ---------------- write ----------------
 def write_list(text, key, entries):

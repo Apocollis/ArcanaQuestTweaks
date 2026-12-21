@@ -1668,6 +1668,25 @@ public class ArcanaQuestTweaksConfig {
         public static boolean sleepSkillsReminder = true;
     }
 
+    @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_teams")
+    public static class TeamsConfig {
+        @Config.Name("Enable Team Friendly Fire Protection")
+        @Config.Comment("FTB team setting 'Required Level for Damaging Players' (default None): members and allies of a team cannot hurt each other. Off removes the hook; the team setting row stays but does nothing.")
+        public static boolean friendlyFireProtection = true;
+
+        @Config.Name("Enable Team Relations")
+        @Config.Comment("Teams can set None, Ally or Enemy toward another team (team action 'Relations'). Both teams must choose Ally for an alliance; Enemy from either side wins. Off removes the hook and hides the action.")
+        public static boolean teamRelations = true;
+
+        @Config.Name("Mutual Enemy")
+        @Config.Comment("When a team marks another team Enemy, the other team sees the first as an Enemy too. Off makes Enemy one-way (only the team that set it).")
+        public static boolean mutualEnemy = true;
+
+        @Config.Name("Team Relation Notices")
+        @Config.Comment("Tell a player on the action bar when another team marks him Ally or Enemy, or changes its relation to his team (shown on login if it happened while he was offline). Players can switch it off on their own settings screen.")
+        public static boolean relationNotices = true;
+    }
+
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_grimoireofgaia")
     public static class GrimoireOfGaiaConfig {
         @Config.Name("Disable Piercing Damage")

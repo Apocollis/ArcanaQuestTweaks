@@ -61,12 +61,12 @@ class LibraryParserTest {
         assertEquals(64, d.tier(1).ai.volleyGapTicks);
         assertEquals(180, d.tier(1).ai.volleyPauseTicks);
         assertEquals(300, d.tier(1).ai.volleyMaxTicks);
-        assertEquals(80, d.tier(1).ai.blinkCooldownTicks);
+        assertEquals(120, d.tier(1).ai.blinkCooldownTicks);
         assertEquals(16, d.tier(1).ai.blinkSamples);
-        assertEquals(24.0D, d.tier(1).ai.blinkMaxTravel);
+        assertEquals(18.0D, d.tier(1).ai.blinkMaxTravel);
         assertEquals(1.0D, d.tier(1).ai.blinkAllyMinDistance);
         assertEquals(2.0D, d.tier(1).ai.blinkAllyMaxDistance);
-        assertEquals(80, d.aiFor(1, "swarm_mage").blinkCooldownTicks);
+        assertEquals(120, d.aiFor(1, "swarm_mage").blinkCooldownTicks);
     }
 
     @Test

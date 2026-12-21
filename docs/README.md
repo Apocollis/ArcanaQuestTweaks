@@ -48,6 +48,7 @@ Each file covers: what Tweaks changes, how the **parent mod** implements the fea
 | Spawning rollout (In Control replacement) | Tweaks-read rule files + potential-spawn table; staged takeover | [spawn-tables-format.md](spawn-tables-format.md) (file format) · [spawning-rollout.md](spawning-rollout.md) (staged test runbook) · [spawning-handoff.md](spawning-handoff.md) (state and resume prompt) |
 | Recipes | Forge `CraftingHelper` (Metallurgy / Spartan JSON) | [recipes.md](recipes.md) |
 | Advancement | Animania Base (Farm / Extra addon JSON via Base handler) | [advancement.md](advancement.md) |
+| FTB teams | Friendly fire protection, team-to-team relations (None/Ally/Enemy), relation notices (FTBLib mixin, team settings, Relations action) | [teams.md](teams.md) |
 | Somnia | Somnia Refreshed (off-thread relight, 3-tier SMP Case A/B/C, Comfort & Warp Cleansing integration, wake camera fix) | [somnia.md](somnia.md) |
 | Stats Keeper | Stats Keeper (`stats_keeper`) | [statskeeper.md](statskeeper.md) |
 | Game Stages | Game Stages + Recipe Stages + Chisel | [gamestages.md](gamestages.md) |

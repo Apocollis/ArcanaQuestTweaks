@@ -62,7 +62,8 @@ public class AQTweaksLateMixinLoader implements ILateMixinLoader {
                 "mixins.aqtweaks.twilightforest.json",
                 "mixins.aqtweaks.ee.json",
                 "mixins.aqtweaks.dastages.json",
-                "mixins.aqtweaks.patchouli.json");
+                "mixins.aqtweaks.patchouli.json",
+                "mixins.aqtweaks.ftb.json");
     }
 
     @Override

@@ -129,8 +129,8 @@ class Stage4Test {
         assertEquals(0.30D, d.tier(1).ai.awayHpFraction, 1e-9);
         assertEquals(80, d.tier(1).ai.peelCooldownTicks);
         assertEquals(30, d.tier(1).ai.sidestepCooldownTicks);
-        assertEquals(80, d.tier(1).ai.blinkCooldownTicks);
-        assertEquals(24.0D, d.tier(1).ai.meleeStrikeBlinkMaxRange, 1e-9);
+        assertEquals(120, d.tier(1).ai.blinkCooldownTicks);
+        assertEquals(18.0D, d.tier(1).ai.meleeStrikeBlinkMaxRange, 1e-9);
         assertEquals(10, d.tier(1).ai.meleeStrikeInWindowTicks);
         assertEquals(10, d.tier(1).ai.meleeStrikeOutWindowTicks);
         assertEquals(200, d.tier(1).ai.repositionBlinkIntervalTicks);
