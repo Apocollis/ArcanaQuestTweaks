@@ -102,6 +102,9 @@ public class CommonProxy {
         ArcanaQuestTweaks.NETWORK.registerMessage(
                 com.apocollis.aqtweaks.network.PacketOffhandUse.Handler.class,
                 com.apocollis.aqtweaks.network.PacketOffhandUse.class, 24, Side.SERVER);
+        ArcanaQuestTweaks.NETWORK.registerMessage(
+                com.apocollis.aqtweaks.network.PacketOffhandSwing.Handler.class,
+                com.apocollis.aqtweaks.network.PacketOffhandSwing.class, 25, Side.CLIENT);
         com.apocollis.aqtweaks.additions.AdditionsConfigMigration.migrateLegacyWeaponConfig(event.getModConfigurationDirectory());
         ComfortConfigLoader.load(event.getModConfigurationDirectory());
         GaiaDamageConfig.load(event.getModConfigurationDirectory());

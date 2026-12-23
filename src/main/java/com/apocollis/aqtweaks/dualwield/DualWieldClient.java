@@ -2,6 +2,7 @@ package com.apocollis.aqtweaks.dualwield;
 
 import com.apocollis.aqtweaks.ArcanaQuestTweaks;
 import com.apocollis.aqtweaks.ArcanaQuestTweaksConfig.DualWieldConfig;
+import com.apocollis.aqtweaks.dualwield.client.OffhandSwingState;
 import com.apocollis.aqtweaks.network.PacketOffhandAttack;
 import com.apocollis.aqtweaks.network.PacketOffhandUse;
 import net.minecraft.client.Minecraft;
@@ -61,6 +62,8 @@ public final class DualWieldClient {
     /** Sends the offhand swing; id -1 means nothing to hit, the server plays the arm swing only. */
     private void sendAttack(Entity target) {
         ArcanaQuestTweaks.NETWORK.sendToServer(new PacketOffhandAttack(target == null ? -1 : target.getEntityId()));
+        // The local arm swings at once; it has its own timer so the main hand can swing at the same time.
+        OffhandSwingState.start(Minecraft.getMinecraft().player);
     }
 
     private static boolean lookingAtBlock(Minecraft mc) {

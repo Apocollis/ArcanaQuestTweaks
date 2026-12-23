@@ -9,6 +9,7 @@
     "MixinMinecraftMouseGrab",
     "client.MixinChunkProviderClientOrphanTiles",
     "client.MixinItemHighlightTip",
+    "client.MixinModelBipedOffhandSwing",
     "thaumcraft.MixinGuiIngameForgeRunicShield",
     "hud.MixinGuiIngameOffhandSide",
     "somnia.MixinNetHandlerPlayClientBedSeat"

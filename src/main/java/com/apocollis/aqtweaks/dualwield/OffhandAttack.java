@@ -1,6 +1,8 @@
 package com.apocollis.aqtweaks.dualwield;
 
+import com.apocollis.aqtweaks.ArcanaQuestTweaks;
 import com.apocollis.aqtweaks.mixin.AccessorEntityLivingBaseSwing;
+import com.apocollis.aqtweaks.network.PacketOffhandSwing;
 import com.google.common.collect.Multimap;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -11,7 +13,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumHand;
+import net.minecraft.world.WorldServer;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
@@ -49,7 +51,7 @@ public final class OffhandAttack {
         if (!DualWield.eligiblePair(player) || !ready(player)) return;
         if (target == null || !target.isEntityAlive()) {
             // A tap with nothing to hit (or a target that just died): the arm swing only, no damage.
-            player.swingArm(EnumHand.OFF_HAND);
+            broadcastSwing(player);
             reset(player);
             return;
         }
@@ -86,7 +88,19 @@ public final class OffhandAttack {
             }
             swing.aqtweaks$setTicksSinceLastSwing(savedSwing);
         }
-        player.swingArm(EnumHand.OFF_HAND);
+        broadcastSwing(player);
         reset(player);
+    }
+
+    /**
+     * Tells the players tracking this player to swing the offhand arm. The player's own client starts its swing when
+     * it sends the click, and vanilla's single swing slot is not used, so both hands can swing at once.
+     */
+    private static void broadcastSwing(EntityPlayerMP player) {
+        if (!(player.world instanceof WorldServer)) return;
+        PacketOffhandSwing msg = new PacketOffhandSwing(player.getEntityId());
+        for (EntityPlayer other : ((WorldServer) player.world).getEntityTracker().getTrackingPlayers(player)) {
+            if (other instanceof EntityPlayerMP) ArcanaQuestTweaks.NETWORK.sendTo(msg, (EntityPlayerMP) other);
+        }
     }
 }
