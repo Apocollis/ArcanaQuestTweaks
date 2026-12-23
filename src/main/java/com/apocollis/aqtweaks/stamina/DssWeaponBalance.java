@@ -40,6 +40,9 @@ public final class DssWeaponBalance {
     /** Ticks of one full attack cooldown for this player, from the attack speed attribute (at least 1). */
     public static int attackPeriodTicks(EntityPlayer player) {
         double speed = player.getEntityAttribute(SharedMonsterAttributes.ATTACK_SPEED).getAttributeValue();
+        if (!com.apocollis.aqtweaks.ArcanaQuestTweaksConfig.DualWieldConfig.speedAffectsComboWindow) {
+            speed /= com.apocollis.aqtweaks.dualwield.DualWieldSpeed.currentMainFactor(player);
+        }
         double ticks = 20.0D / Math.max(0.1D, speed);
         return (int) Math.min(200.0D, Math.max(1.0D, Math.ceil(ticks)));
     }

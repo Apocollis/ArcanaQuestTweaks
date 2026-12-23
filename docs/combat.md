@@ -1,0 +1,53 @@
+# Combat: crits, passive shield and dual wield
+
+Last updated: 2026-12-22. Plans `20261222-1900` (crit rework), `20261222-1730` (passive shield), `20261222-1700` (dual wield). Code: `combat/`, `shield/`, `dualwield/`; configs `aqtweaks_combat.cfg`, `aqtweaks_shield.cfg`, `aqtweaks_dualwield.cfg`.
+
+## Crit rework (`combat/CritHandler`, `CritMath`)
+
+`CriticalHitEvent` at LOW (other mods may still force a crit), server side, living targets only. The vanilla jump or fall crit is suppressed. Every melee hit rolls a chance by the weapon category of the weapon in the main slot (`StaminaModule.getWeaponType`; during a dual wield swing that is the offhand weapon); on success the result is ALLOW with the category multiplier, and the vanilla crit sound, particles and animation play. A sprinting hit and a hit below `Attack Ready Threshold` cannot crit (switches below). Arrow crits (a full draw) and DSS skill damage are untouched.
+
+| Setting (`aqtweaks_combat.cfg`) | Default | Notes |
+| --- | --- | --- |
+| Enable Crit Rework | true | |
+| Crit Chance Light / Medium / Heavy / Unarmed | 0.15 / 0.10 / 0.05 / 0.05 | Unarmed also covers items that are not weapons |
+| Crit Multiplier Light / Medium / Heavy / Unarmed | 1.5 / 2.0 / 3.0 / 1.5 | Average gain per swing: light +7.5%, medium and heavy +10% |
+| Crit Chance Cap | 0.60 | On the total chance |
+| Crit Blocked While Sprinting | true | As vanilla |
+| Crit Needs Full Cooldown | true | Uses `Attack Ready Threshold` of `aqtweaks_dss.cfg` |
+| Allow Vanilla Jump Crit | false | True keeps it as an extra chance |
+| Keen Edge Chance Per Attack Level | 0.0025 | Chance added by the Keen Edge perk per Attack level |
+| Keen Edge Bonus Multiplier | 0.0 | Added to the multiplier by the perk |
+
+## Passive shield (`shield/PassiveShield`, `mixin/armor/MixinEntityPlayerArmorWear`, `shield/client/PassiveShieldHandRender`)
+
+A shield (`Item.isShield`, plus `Shield Item Names`) in either hand and not raised cuts a hit by `Passive Shield Reduction` (0.20) at `LivingHurtEvent` HIGH, before armor. Counted: damage from an entity (melee, thrown, shot) that is not fire, explosion or magic; unblockable and absolute damage never; `Passive Shield All Damage` widens it to damage without an attacker. A shield the player may not use (Reskillable item lock, `ItemLockHelper`) gives nothing. A raised shield keeps vanilla blocking only.
+
+Wear: while the reduction applied to the hit, `EntityPlayer.damageArmor` (the mixin `@ModifyVariable`) scales the incoming amount by `4 / Passive Shield Armor Divisor` so each armor piece loses `damage / divisor` instead of `damage / 4` (at least 1), and the shield loses `max(1, floor(damage / divisor))` through `damageItem`: it counts as a fifth armor piece at divisor 5. A player with no armor still wears the shield. First person: the offhand shield is not drawn unless it is raised (`RenderSpecificHandEvent`, `Hide Idle Offhand Shield`). Settings in `aqtweaks_shield.cfg`: Enable Passive Shield, Passive Shield Reduction, Passive Shield All Damage, Passive Shield Needs Skill Lock Met, Passive Shield Armor Divisor, Hide Idle Offhand Shield, Shield Item Names.
+
+## Dual wield (`dualwield/`)
+
+Right-click with an eligible weapon in the offhand attacks. **Eligibility** (`DualWield`, `OffhandRules`): the offhand weapon is light (any player) or medium (with the Twin Blades perk, or when `Offhand Medium Needs Perk` is off); heavy never. The main hand holds a weapon no heavier than `Max Main Hand Category For Dual Wield` (medium). Categories are the stamina module's (`StaminaModule.getWeaponType`). Shields, bows, food and anything whose own use action is in `Offhand Blocked Use Actions` are excluded, except throwing weapons and parrying daggers (below). The offhand weapon replaces the shield, so a dual wielder has no block and no passive shield.
+
+**The attack** (`OffhandAttack`, server): `PacketOffhandAttack` (id 23) carries the target (the DSS lock-on target when locked on and in reach, else the crosshair entity). The server checks eligibility, the offhand cooldown and the distance, then swaps the main and offhand stacks and their main-hand attribute modifiers, runs vanilla `attackTargetEntityWithCurrentItem` and always swaps back, so enchantments, the weapon effects, crits, the stamina cost and weapon category, Reskillable locks, the armor bypass, Slip Strike and the DSS combo (offhand hits count toward it) all see the offhand weapon. The swap counts the swing as fully charged because the offhand has its own cooldown: `20 / (weapon attack speed x pair factor)` ticks, at least `Offhand Attack Cooldown Floor Ticks` (`AccessorEntityLivingBaseSwing` exposes `ticksSinceLastSwing`).
+
+**Speed** (`DualWieldSpeed`): a transient attack speed modifier (multiply total, fixed UUID) on the main hand while a pair is held; the offhand factor feeds its cooldown. Defaults: light+light 1.0 / 1.0, medium main + light offhand 0.9 / 1.0, light main + medium offhand 1.0 / 0.9, medium+medium 0.8 / 0.8. `DssWeaponBalance.attackPeriodTicks` divides the modifier out unless `Dual Wield Speed Affects Combo Window`. No damage or stamina multipliers: each swing pays its weapon category cost.
+
+**Client** (`DualWieldClient`): `MouseEvent` button 1 at HIGHEST. A plain weapon: the click is cancelled and `PacketOffhandAttack` sent (id -1 when nothing is targeted: the server plays the arm swing only, no damage; a block under the crosshair keeps vanilla's right-click). A throwable or parrying dagger, with or without a target: tap (released before `Offhand Throw Hold Delay Ticks`, 6) swings, held past it starts the use (`PacketOffhandUse` id 24, then `processRightClick` for the offhand). `Offhand Dual Use Swing On Tap` off: the use starts at once through a token. On a block the click stays vanilla's, the timer still decides a hold, and a tap there does not swing. `DualUseGate` cancels `LivingEntityUseItemEvent.Start` for an offhand throwable or parry in a dual wield pair unless the client flag (client) or a token (server, 10 ticks) allows it.
+
+**Parry** (`ParryStamina`, Spartan Weaponry): holding is free; every parried attack (an attacker, not fire, magic, explosion, projectile or unblockable, and one that registers outside the invulnerability half window) costs `Parry Hit Cost` (3) half-feathers at `LivingAttackEvent` HIGHEST, before Spartan's handler. If it cannot be paid the guard drops (`resetActiveHand`), the remaining usable stamina is drained (`Parry Drains Remaining Stamina`) and the hit lands. Parrying daggers are no longer classed as throwing weapons by the stamina module (that billing used to drop the parry when stamina ran low).
+
+| Setting (`aqtweaks_dualwield.cfg`) | Default |
+| --- | --- |
+| Enable Dual Wield | true |
+| Offhand Medium Needs Perk | true |
+| Max Main Hand Category For Dual Wield | MEDIUM |
+| Offhand Attack Cooldown Floor Ticks | 4 |
+| Offhand Blocked Use Actions / Blocked Main Hand Use Actions | BLOCK, BOW, EAT, DRINK |
+| Eligible Item Names / Blocked Item Names | empty |
+| Speed ... (six keys, see above) | 0.9 / 1.0 / 1.0 / 0.9 / 0.8 / 0.8 |
+| Dual Wield Speed Affects Combo Window | false |
+| Offhand Throw Hold Delay Ticks | 6 |
+| Offhand Dual Use Swing On Tap | true |
+| Enable Parry Stamina Cost / Parry Hit Cost / Parry Drains Remaining Stamina | true / 3 / true |
+
+Tests: `CritMathTest`, `PassiveShieldMathTest`, `OffhandRulesTest`, `PerkLayoutTest`, `LiveSparkChargeMathTest`.

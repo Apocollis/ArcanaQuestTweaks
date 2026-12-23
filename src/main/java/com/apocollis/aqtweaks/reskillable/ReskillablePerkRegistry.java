@@ -109,6 +109,9 @@ public class ReskillablePerkRegistry {
         ClassPerkSupport.register(event.getRegistry(), "vein_rhythm", perks.veinRhythm);
         ClassPerkSupport.register(event.getRegistry(), "studious", perks.studious);
         ClassPerkSupport.register(event.getRegistry(), "hearthkeeper", perks.hearthkeeper);
+        // Crit rework and dual wield perks (plans 20261222-1900, 20261222-1700): appended, ids of earlier perks unchanged.
+        event.getRegistry().register(new AqtweaksTrait("keen_edge", perks.keenEdge));
+        event.getRegistry().register(new AqtweaksTrait("twin_blades", perks.twinBlades));
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

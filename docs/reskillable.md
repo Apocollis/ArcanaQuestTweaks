@@ -99,61 +99,67 @@ Layout/enable for Tweaks-owned traits: `aqtweaks_reskillable.cfg` **Perks** (res
 
 Register in **preInit** (`ReskillablePerkRegistry`). CAD `getTraitConfig` still writes `reskillable.cfg`; Tweaks overlays `UnlockableConfig` so Tweaks cfg wins at runtime.
 
+**Layout (plan `20261222-2100`, 2026-12-22).** Every skill tab is 5 columns x 4 rows with (0,0) at the top left. Perks are grouped by function, one group per row, the lowest requirement first within a row: Attack (melee core, melee crit and dual wield, ranged, utility), Building (Reach I to III, shaping tools, salvage and transmutation), Defense (shield, threat, survivability), Agility (dodge and falls, stamina, terrain), Farming (planting, harvest, animals and food), Gathering (wood, foraging, plants and general), Mining (digging, ore, caves) and Magic (the four schools one per row in the left three columns, general perks in the right two). The class perk of a tab sits at (4,3) and (3,3) is reserved for an Apex perk (parked plan). Disabled and not placed: Sidestep, Hungry Farmer, Golden Osmosis, Safe Port. Back in play (they were hidden by a shared cell): Battle Spirit, Lucky Fisherman, Perfect Recover. Riposte is removed. Transmutation and Chorus Transmute share one cell by design (one ability). `PerkLayoutTest` checks the Java defaults.
+
+**Keen Edge** (`aqtweaks:keen_edge`, Attack, cost 3, attack 12 and agility 12): adds `Keen Edge Chance Per Attack Level` (0.0025) of crit chance per Attack level, 3 points at level 12 and 8 at the cap. See [combat.md](combat.md). **Twin Blades** (`aqtweaks:twin_blades`, Attack, cost 4, attack 20 and agility 16): allows a medium weapon in the offhand; light weapons never need it, heavy is never allowed (see [combat.md](combat.md)). **Live Spark** also charges Embers hold-to-charge weapons faster (`Live Spark Charge Speed` 1.3, `embers/LiveSparkCharge`; the accessor `mixin/AccessorEntityLivingBaseUse` must stay in the early json, a late config does not apply to a vanilla class; the use count is lowered by the whole-number steps of `ticks x 0.3` on both sides while an `IProjectileWeapon` is in use).
+
 | Id | Skill | Default cell | Cost | Req |
 | --- | --- | --- | --- | --- |
-| `aqtweaks:melee_efficiency` | attack | 2,2 | 3 | attack 16, agility 12 |
-| `aqtweaks:weapon_tempo` | attack | 3,2 | 4 | attack 24, trait Melee Efficiency |
-| `aqtweaks:ranged_efficiency` | attack | 2,3 | 3 | attack 16, agility 12 |
-| `aqtweaks:power_attack` | attack | 2,1 | 2 | attack 12 |
-| `aqtweaks:shield_efficiency` | defense | 2,2 | 2 | defense 12 |
-| `aqtweaks:respite` | defense | 2,1 | 3 | defense 16, magic 16 |
-| `aqtweaks:armor_mastery` | defense | 2,3 | 3 | defense 12, agility 16 |
-| `aqtweaks:adrenaline` | agility | 2,1 | 3 | agility 16, defense 12 |
-| `aqtweaks:evasion` | agility | 3,2 | 3 | agility 16 |
-| `aqtweaks:expert_climber` | agility | 1,2 | 3 | agility 20 |
-| `aqtweaks:marathon_runner` | agility | 3,3 | 3 | agility 16 |
-| `aqtweaks:cardio_master` | agility | 4,3 | 4 | agility 24, `trait|aqtweaks:marathon_runner` |
-| `aqtweaks:mining_efficiency` | mining | 2,3 | 3 | mining 16 |
-| `aqtweaks:mining_expert` | mining | 3,3 | 4 | mining 24 |
-| `aqtweaks:precision_shot` | attack | 3,3 | 2 | attack 12, agility 16 |
-| `aqtweaks:herbalist` | gathering | 2,1 | 3 | gathering 16, magic 12 |
-| `aqtweaks:gathering_efficiency` | gathering | 2,3 | 2 | gathering 12 |
+| `aqtweaks:melee_efficiency` | attack | 3,0 | 3 | attack 16, agility 12 |
+| `aqtweaks:weapon_tempo` | attack | 4,0 | 4 | attack 24, trait Melee Efficiency |
+| `aqtweaks:keen_edge` | attack | 0,1 | 3 | attack 12, agility 12 |
+| `aqtweaks:twin_blades` | attack | 2,1 | 4 | attack 20, agility 16 |
+| `aqtweaks:ranged_efficiency` | attack | 2,2 | 3 | attack 16, agility 12 |
+| `aqtweaks:power_attack` | attack | 0,0 | 2 | attack 12 |
+| `aqtweaks:shield_efficiency` | defense | 0,0 | 2 | defense 12 |
+| `aqtweaks:respite` | defense | 3,2 | 3 | defense 16, magic 16 |
+| `aqtweaks:armor_mastery` | defense | 2,2 | 3 | defense 12, agility 16 |
+| `aqtweaks:adrenaline` | agility | 1,1 | 3 | agility 16, defense 12 |
+| `aqtweaks:evasion` | agility | 3,0 | 3 | agility 16 |
+| `aqtweaks:expert_climber` | agility | 2,2 | 3 | agility 20 |
+| `aqtweaks:marathon_runner` | agility | 0,1 | 3 | agility 16 |
+| `aqtweaks:cardio_master` | agility | 2,1 | 4 | agility 24, `trait|aqtweaks:marathon_runner` |
+| `aqtweaks:mining_efficiency` | mining | 0,0 | 3 | mining 16 |
+| `aqtweaks:mining_expert` | mining | 3,0 | 4 | mining 24 |
+| `aqtweaks:precision_shot` | attack | 1,2 | 2 | attack 12, agility 16 |
+| `aqtweaks:herbalist` | gathering | 1,2 | 3 | gathering 16, magic 12 |
+| `aqtweaks:gathering_efficiency` | gathering | 0,2 | 2 | gathering 12 |
 | `aqtweaks:herd_abundance` | gathering | 2,2 | 3 | gathering 16, farming 12 |
-| `aqtweaks:water_collector` | gathering | 3,1 | 3 | gathering 16 |
-| `aqtweaks:heartwood` | gathering | 3,2 | 3 | gathering 16 |
-| `aqtweaks:forager` | farming | 1,1 | 1 | farming 4 |
-| `aqtweaks:bountiful_harvest` | farming | 2,2 | 3 | farming 16 |
-| `aqtweaks:rancher` | farming | 2,1 | 3 | farming 16, gathering 12 |
-| `aqtweaks:iron_gut` | farming | 2,3 | 2 | farming 12 |
-| `aqtweaks:drafter` | building | 2,1 | 2 | building 12 |
-| `aqtweaks:glass_cutter` | building | 2,2 | 2 | building 8 |
-| `aqtweaks:sculptor` | building | 2,3 | 3 | building 16 |
+| `aqtweaks:water_collector` | gathering | 2,1 | 3 | gathering 16 |
+| `aqtweaks:heartwood` | gathering | 1,0 | 3 | gathering 16 |
+| `aqtweaks:forager` | farming | 0,1 | 1 | farming 4 |
+| `aqtweaks:bountiful_harvest` | farming | 3,1 | 3 | farming 16 |
+| `aqtweaks:rancher` | farming | 3,2 | 3 | farming 16, gathering 12 |
+| `aqtweaks:iron_gut` | farming | 0,2 | 2 | farming 12 |
+| `aqtweaks:drafter` | building | 1,1 | 2 | building 12 |
+| `aqtweaks:glass_cutter` | building | 0,1 | 2 | building 8 |
+| `aqtweaks:sculptor` | building | 2,1 | 3 | building 16 |
 | `aqtweaks:reach1` | building | 0,1 | 2 | building 10 (EB tier 1: about 7 blocks in play) |
 | `aqtweaks:reach2` | building | 0,2 | 3 | building 20, trait reach1 (EB tier 2: about 15 blocks) |
 | `aqtweaks:reach3` | building | 0,3 | 4 | building 28, trait reach2 (EB tier 3: about 30 blocks) |
 | `aqtweaks:transpose` | building | 3,1 | 3 | building 20, magic 20 |
-| `aqtweaks:vis_thrift` | magic | 2,1 | 3 | magic 16 |
-| `aqtweaks:quiet_mind` | magic | 2,2 | 3 | magic 16, defense 12 |
-| `aqtweaks:full_font` | magic | 2,3 | 3 | magic 16 |
-| `aqtweaks:blood_pact` | magic | 3,3 | 4 | magic 20 |
-| `aqtweaks:druid` | magic | 1,2 | 3 | magic 20, not Witch/Astromancer/Artificer |
-| `aqtweaks:mana_veil` | magic | 0,2 | 1 | Druid |
-| `aqtweaks:living_edge` | magic | 0,3 | 1 | Druid |
-| `aqtweaks:witch` | magic | 3,1 | 3 | magic 20, not the other schools |
-| `aqtweaks:cold_iron_mind` | magic | 3,0 | 1 | Witch |
-| `aqtweaks:stitch` | magic | 4,0 | 1 | Witch |
-| `aqtweaks:astromancer` | magic | 4,1 | 3 | magic 20, not the other schools |
-| `aqtweaks:astral_warmth` | magic | 4,2 | 1 | Astromancer |
-| `aqtweaks:star_powered` | magic | 4,3 | 1 | Astromancer |
+| `aqtweaks:vis_thrift` | magic | 3,0 | 3 | magic 16 |
+| `aqtweaks:quiet_mind` | magic | 3,2 | 3 | magic 16, defense 12 |
+| `aqtweaks:full_font` | magic | 4,0 | 3 | magic 16 |
+| `aqtweaks:blood_pact` | magic | 3,1 | 4 | magic 20 |
+| `aqtweaks:druid` | magic | 0,2 | 3 | magic 20, not Witch/Astromancer/Artificer |
+| `aqtweaks:mana_veil` | magic | 1,2 | 1 | Druid |
+| `aqtweaks:living_edge` | magic | 2,2 | 1 | Druid |
+| `aqtweaks:witch` | magic | 0,3 | 3 | magic 20, not the other schools |
+| `aqtweaks:cold_iron_mind` | magic | 1,3 | 1 | Witch |
+| `aqtweaks:stitch` | magic | 2,3 | 1 | Witch |
+| `aqtweaks:astromancer` | magic | 0,1 | 3 | magic 20, not the other schools |
+| `aqtweaks:astral_warmth` | magic | 1,1 | 1 | Astromancer |
+| `aqtweaks:star_powered` | magic | 2,1 | 1 | Astromancer |
 | `aqtweaks:artificer` | magic | 0,0 | 3 | magic 20, not the other schools |
 | `aqtweaks:live_spark` | magic | 1,0 | 1 | Artificer |
 | `aqtweaks:cinder_ward` | magic | 2,0 | 1 | Artificer |
-| `aqtweaks:hold_the_line` | defense | 1,1 | 0 (class perk) | not buyable |
-| `aqtweaks:steady_draw` | attack | 4,2 | 0 (class perk) | not buyable |
-| `aqtweaks:fleetfoot` | agility | 2,3 | 0 (class perk) | not buyable |
-| `aqtweaks:vein_rhythm` | mining | 2,2 | 0 (class perk) | not buyable |
-| `aqtweaks:studious` | magic | 1,3 | 0 (class perk) | not buyable |
-| `aqtweaks:hearthkeeper` | building | 1,1 | 0 (class perk) | not buyable |
+| `aqtweaks:hold_the_line` | defense | 4,3 | 0 (class perk) | not buyable |
+| `aqtweaks:steady_draw` | attack | 4,3 | 0 (class perk) | not buyable |
+| `aqtweaks:fleetfoot` | agility | 4,3 | 0 (class perk) | not buyable |
+| `aqtweaks:vein_rhythm` | mining | 4,3 | 0 (class perk) | not buyable |
+| `aqtweaks:studious` | magic | 4,3 | 0 (class perk) | not buyable |
+| `aqtweaks:hearthkeeper` | building | 4,3 | 0 (class perk) | not buyable |
 
 CAD stock costs are stamped on the same LOWEST pass. Hillwalker is **4**. Drop Guarantee stays **4**. Elenai dodge is **2**. Safe Port is **2** at magic 12, agility 12, defense 12. Golden Osmosis is **2** at magic 8, with mining, gathering, and attack still at 6.
 

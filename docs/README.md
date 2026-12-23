@@ -34,6 +34,7 @@ Each file covers: what Tweaks changes, how the **parent mod** implements the fea
 | Comfort | Vanilla + optional Thaumcraft, Simple Difficulty, Biomes O' Plenty; includes the player home areas (bed-anchored cached regions, `structure:home`, Hearthkeeper) | [comfort.md](comfort.md) |
 | Structure titles | Traveler's Titles (client) + Roguelike Dungeons optional; server tracker is Tweaks-owned | [titles.md](titles.md) |
 | Starter classes | Reskillable + CustomStartingGear; class perks in [reskillable.md](reskillable.md) | [starter-classes.md](starter-classes.md) |
+| Combat | Crit rework, passive shield, dual wield (Spartan Weaponry, Dynamic Sword Skills, Reskillable optional) | [combat.md](combat.md) |
 | Portal | Tweaks-owned (no parent) | [portal.md](portal.md) |
 | Dynamic Stealth cost | Dynamic Stealth + FantasticLib | [dynamicstealth.md](dynamicstealth.md) |
 | Twilight Forest | RandomPortals + Twilight Forest; Ley-Rupture hazard (`WarpMeter`, charging, overchanneling, updraft); Carminite phlogiston ritual (Thaumcraft, Game Stages, Betweenlands, ContentTweaker); Void Breach ritual (Thaumcraft, Thaumic Augmentation, Game Stages) | [twilightforest.md](twilightforest.md) |

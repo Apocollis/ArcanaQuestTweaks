@@ -34,8 +34,9 @@ class StarterSettingsIOTest {
         Set<String> perks = new HashSet<>();
         for (StarterClassDef d : s.classes) {
             int total = 0;
-            for (int level : d.skills.values()) total += level;
-            assertEquals(8, total, d.id + " starter levels");
+            // Targets count from a base of 1, so levels gained = target - 1 per skill.
+            for (int level : d.skills.values()) total += level - 1;
+            assertEquals(6, total, d.id + " starter levels gained");
             assertFalse(d.flavor.isEmpty(), d.id);
             assertTrue(d.icon.startsWith("tex:aqtweaks:class_"), d.id);
             assertEquals(d.id, d.csgKit);

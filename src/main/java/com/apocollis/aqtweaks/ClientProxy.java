@@ -66,6 +66,8 @@ public class ClientProxy extends CommonProxy {
             BaublesMenuClient.register();
         }
         MinecraftForge.EVENT_BUS.register(new DepthsFogHandler());
+        MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.shield.client.PassiveShieldHandRender());
+        MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.dualwield.DualWieldClient());
         if (net.minecraftforge.fml.common.Loader.isModLoaded("travelerstitles")) {
             com.apocollis.aqtweaks.titles.TravelersTitlesStructureHook.register();
         }

@@ -50,7 +50,7 @@ public final class StarterDefaults {
                         + "I never figured out how to open it before the world fell apart, and I've wondered ever "
                         + "since what was waiting on the other side.",
                 "tex:aqtweaks:class_scout", "scout", "aqtweaks:fleetfoot")
-                .skill("reskillable:agility", 4).skill("reskillable:attack", 2).skill("reskillable:gathering", 2));
+                .skill("reskillable:agility", 4).skill("reskillable:attack", 3).skill("reskillable:gathering", 2));
         s.classes.add(new StarterClassDef("miner", "Miner",
                 "I was at home in the deep places, where my pick rang against stone and ember-lit veins. I drew ores "
                         + "out of the dark that no one else had the patience to reach—every seam felt like a quiet "
@@ -64,7 +64,7 @@ public final class StarterDefaults {
                         + "part of our calling I loved most. The last night I lit it, the roads outside had gone empty "
                         + "and the ward-stones were cold. I knew then I wouldn't see that fire again for a very long time.",
                 "tex:aqtweaks:class_homesteader", "homesteader", "aqtweaks:hearthkeeper")
-                .skill("reskillable:farming", 4).skill("reskillable:gathering", 2).skill("reskillable:building", 2));
+                .skill("reskillable:farming", 4).skill("reskillable:gathering", 2).skill("reskillable:building", 3));
         s.classes.add(new StarterClassDef("scholar", "Scholar",
                 "I lost whole nights in the archives by candlelight, tracing the threads of Vis and starlight for one "
                         + "more secret of the realms. The answers were always one page further on, but the mystery "
@@ -72,7 +72,7 @@ public final class StarterDefaults {
                         + "only warnings of a fracture opening in the dark. It was the last thing I read before the "
                         + "sleep took me.",
                 "tex:aqtweaks:class_scholar", "scholar", "aqtweaks:studious")
-                .skill("reskillable:magic", 4).skill("reskillable:gathering", 2).skill("reskillable:mining", 2)
+                .skill("reskillable:magic", 4).skill("reskillable:gathering", 3).skill("reskillable:mining", 2)
                 .command("tc research %player% add FIRSTSTEPS"));
         return s;
     }

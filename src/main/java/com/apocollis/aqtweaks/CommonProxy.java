@@ -96,6 +96,12 @@ public class CommonProxy {
         ArcanaQuestTweaks.NETWORK.registerMessage(
                 com.apocollis.aqtweaks.network.PacketSyncPerkToggles.Handler.class,
                 com.apocollis.aqtweaks.network.PacketSyncPerkToggles.class, 22, Side.CLIENT);
+        ArcanaQuestTweaks.NETWORK.registerMessage(
+                com.apocollis.aqtweaks.network.PacketOffhandAttack.Handler.class,
+                com.apocollis.aqtweaks.network.PacketOffhandAttack.class, 23, Side.SERVER);
+        ArcanaQuestTweaks.NETWORK.registerMessage(
+                com.apocollis.aqtweaks.network.PacketOffhandUse.Handler.class,
+                com.apocollis.aqtweaks.network.PacketOffhandUse.class, 24, Side.SERVER);
         com.apocollis.aqtweaks.additions.AdditionsConfigMigration.migrateLegacyWeaponConfig(event.getModConfigurationDirectory());
         ComfortConfigLoader.load(event.getModConfigurationDirectory());
         GaiaDamageConfig.load(event.getModConfigurationDirectory());
@@ -127,6 +133,22 @@ public class CommonProxy {
         com.apocollis.aqtweaks.paragon.ParagonModule.init();
         MinecraftForge.EVENT_BUS.register(new StaminaModule());
         MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.stamina.HeavyArmorBypass());
+        MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.combat.CritHandler());
+        MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.shield.PassiveShield());
+        MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.dualwield.OffhandAttack());
+        MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.dualwield.DualWieldSpeed());
+        MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.dualwield.DualUseGate());
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("spartanweaponry")) {
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.dualwield.ParryStamina());
+        }
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("embers")
+                && net.minecraftforge.fml.common.Loader.isModLoaded("reskillable")) {
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.embers.LiveSparkCharge());
+        }
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("dynamicswordskills")) {
+            // Slip Strike: the DSS Dodge skill as an Elenai dodge upgrade (plan 20261222-1500). Imports DSS types.
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.stamina.SlipStrike());
+        }
         com.apocollis.aqtweaks.stamina.StaminaRegenPace.register();
         MinecraftForge.EVENT_BUS.register(new GaiaDamageHandler());
         MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.potion.StunHandler());

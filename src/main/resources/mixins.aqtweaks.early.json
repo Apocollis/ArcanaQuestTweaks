@@ -41,6 +41,9 @@
     "armor.MixinEntityLivingBaseArmor",
     "armor.MixinCombatRulesArmor",
     "armor.MixinItemStackArmorDegradation",
+    "armor.MixinEntityPlayerArmorWear",
+    "AccessorEntityLivingBaseSwing",
+    "AccessorEntityLivingBaseUse",
     "gear.AccessorItemTool",
     "gear.MixinItemStackGearStats"
   ]

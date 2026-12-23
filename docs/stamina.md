@@ -87,6 +87,21 @@ DSS swing speed, combo window, combo bonus and armor bypass (plan `20261122-0327
 | Armor Bypass Medium | 0.10 | |
 | Armor Bypass Heavy | 0.25 | |
 
+**Slip Strike (DSS Dodge as an Elenai dodge upgrade, plan `20261222-1500`; reshaped 2026-12-22: a dodge opens a 20-tick strike window, the first melee hit decides it: on the DSS locked-on target it gets bonus damage plus a crit chance bonus (`CritHandler.slipStrikeCritBonus`, read before the hit), anything else ends the window; the strike opens a 40-tick slip-out window whose next dodge is repriced by a `SpendFeatherEvent` listener, a multiplier falling from `Slip Out Cost Multiplier` at level 1 to free at the max level, and that dodge opens no strike window. `SlipStrike`, `SlipStrikeMath`).** DSS Dodge's own double tap on the movement keys fired together with Elenai's dodge, and Elenai's dodge already has invincibility frames. `MixinDodge` (client, `mixins.aqtweaks.dss.json`) makes `Dodge.isKeyListener` and `keyPressed` return false, so the skill never activates by keys (`Dodge Uses Movement Keys` restores that). `stamina/SlipStrike` (registered in `CommonProxy.init` when DSS is loaded) listens to Elenai's `DodgeEvent.ServerDodgeEvent` at LOWEST: for a player who has learned Dodge (level 1 or more) it opens a counter window of `Slip Strike Window Ticks` (30). The next direct player melee `LivingHurtEvent` (HIGH, `"player"` damage type, the true source is the attacker) inside the window multiplies the damage by `1 + Slip Strike Bonus + Slip Strike Bonus Per Level x (level - 1)` (default +25% at level 1, +10% per extra level) and closes the window; one hit per dodge. With `Slip Strike Keeps Combo` the dodge restarts a running DSS combo timer through `ComboRefresh`, implemented on `Combo` by `MixinCombo` (same value as `MixinCombo.add`). The window map is per player UUID, server thread only, cleared on logout. Maths in `SlipStrikeMath` (unit tested). The skill name and description are replaced by `assets/dynamicswordskills/lang/en_us.lang` in the Tweaks jar (Tweaks loads after DSS). The `dynamicswordskills:dodge` stamina cost line is no longer used.
+
+| Setting (`aqtweaks_dss.cfg`) | Default | Notes |
+| --- | --- | --- |
+| Slip Strike Enabled | true | |
+| Slip Strike Window Ticks | 20 | 1 second; the first melee hit decides it (locked-on target only) |
+| Slip Strike Bonus | 0.25 | Level 1 damage bonus |
+| Slip Strike Bonus Per Level | 0.10 | Each level above 1 |
+| Slip Strike Crit Bonus | 0.30 | Extra crit chance at level 1, added to the weapon's chance before the cap |
+| Slip Strike Crit Bonus Per Level | 0.05 | Each level above 1 |
+| Slip Out Window Ticks | 40 | After the strike, the next dodge is cheaper |
+| Slip Out Cost Multiplier | 0.5 | Share of the dodge cost at level 1; even steps to 0 at the max level |
+| Slip Strike Keeps Combo | true | |
+| Dodge Uses Movement Keys | false | Restart after change; true restores the stock overlapping behaviour |
+
 Skills GUI key (`keys[KEY_SKILLS_GUI]`, default P) is handled in `DSSKeyHandler.onKeyPressed` via `Keyboard.getEventKey()`, not `KeyBinding.isPressed()`. Key code 0 is unbound. LWJGL character events also use key 0, so an unbound bind matches space. `MixinDSSKeyHandler` cancels `onKeyPressed` for key 0. A non-zero skills key sets a flag and DSS sends `OpenGuiPacket(0)`. Tweaks polls `isPressed()` on the client tick and sends the same packet only when that flag is clear (MineMenu sets `pressTime` without a matching event key). Do not call `Keyboard.isKeyDown`. Client command `/dssgui` sends the same packet.
 
 ### Open Glider

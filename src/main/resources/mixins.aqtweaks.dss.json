@@ -17,6 +17,7 @@
     "MixinDSSCombatEvents"
   ],
   "client": [
+    "MixinDodge",
     "MixinDSSKeyHandler",
     "MixinDSSClientEvents"
   ]

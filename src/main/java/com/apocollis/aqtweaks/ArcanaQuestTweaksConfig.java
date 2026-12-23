@@ -1754,6 +1754,239 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Armor Bypass Heavy")
         @Config.RangeDouble(min = 0.0D, max = 1.0D)
         public static double armorBypassHeavy = 0.25D;
+
+        @Config.Name("Slip Strike Enabled")
+        @Config.Comment("A successful Elenai dodge by a player who has learned the DSS Dodge skill opens a strike window: the next melee hit in it, on the player's DSS locked-on target, deals bonus damage and crits more often, then opens the slip-out window (a cheaper dodge). A first hit on anything else ends the window.")
+        public static boolean slipStrikeEnabled = true;
+
+        @Config.Name("Slip Strike Window Ticks")
+        @Config.Comment("How long after the dodge the strike window stays open. 20 = 1 second: jump in and swing quickly.")
+        @Config.RangeInt(min = 1, max = 200)
+        public static int slipStrikeWindowTicks = 20;
+
+        @Config.Name("Slip Strike Bonus")
+        @Config.Comment("Extra damage fraction on the counter hit at Dodge level 1 (0.25 = +25%).")
+        @Config.RangeDouble(min = 0.0D, max = 5.0D)
+        public static double slipStrikeBonus = 0.25D;
+
+        @Config.Name("Slip Strike Bonus Per Level")
+        @Config.Comment("Added to the bonus for each Dodge level above 1.")
+        @Config.RangeDouble(min = 0.0D, max = 5.0D)
+        public static double slipStrikeBonusPerLevel = 0.10D;
+
+        @Config.Name("Slip Strike Crit Bonus")
+        @Config.Comment("Extra crit chance on the strike hit at Dodge level 1 (0.30 = +30 points), added to the weapon's chance before the Crit Chance Cap.")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double slipStrikeCritBonus = 0.30D;
+
+        @Config.Name("Slip Strike Crit Bonus Per Level")
+        @Config.Comment("Added to the crit bonus for each Dodge level above 1.")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double slipStrikeCritBonusPerLevel = 0.05D;
+
+        @Config.Name("Slip Out Window Ticks")
+        @Config.Comment("After a strike, the next dodge inside this window costs less. 40 = 2 seconds.")
+        @Config.RangeInt(min = 1, max = 400)
+        public static int slipOutWindowTicks = 40;
+
+        @Config.Name("Slip Out Cost Multiplier")
+        @Config.Comment("Share of the normal dodge cost the slip-out dodge pays at Dodge level 1 (0.5 = half). It falls in even steps to 0 (free) at the skill's maximum level. 1.0 turns the cost reduction off.")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double slipOutCostMultiplier = 0.5D;
+
+        @Config.Name("Slip Strike Keeps Combo")
+        @Config.Comment("A dodge with the skill refreshes a running DSS combo timer, so dodging does not break the combo.")
+        public static boolean slipStrikeKeepsCombo = true;
+
+        @Config.Name("Dodge Uses Movement Keys")
+        @Config.Comment("True restores DSS Dodge's own double-tap on the movement keys (it overlaps Elenai's dodge and also opens DSS's chance-based negate window). False: the skill only works as Slip Strike. Client side; restart after change.")
+        @Config.RequiresMcRestart
+        public static boolean dodgeUsesMovementKeys = false;
+    }
+
+    /** Melee crits are chance based instead of jump based (plan 20261222-1900). */
+    @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_combat")
+    public static class CritConfig {
+        @Config.Name("Enable Crit Rework")
+        @Config.Comment("Melee hits roll a crit chance by weapon category; the vanilla jump and fall crit is suppressed (see Allow Vanilla Jump Crit).")
+        public static boolean enableCritRework = true;
+
+        @Config.Name("Crit Chance Light")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double chanceLight = 0.15D;
+
+        @Config.Name("Crit Chance Medium")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double chanceMedium = 0.10D;
+
+        @Config.Name("Crit Chance Heavy")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double chanceHeavy = 0.05D;
+
+        @Config.Name("Crit Chance Unarmed")
+        @Config.Comment("Bare hands and items the stamina module does not class as a weapon.")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double chanceUnarmed = 0.05D;
+
+        @Config.Name("Crit Multiplier Light")
+        @Config.RangeDouble(min = 1.0D, max = 10.0D)
+        public static double multiplierLight = 1.5D;
+
+        @Config.Name("Crit Multiplier Medium")
+        @Config.RangeDouble(min = 1.0D, max = 10.0D)
+        public static double multiplierMedium = 2.0D;
+
+        @Config.Name("Crit Multiplier Heavy")
+        @Config.RangeDouble(min = 1.0D, max = 10.0D)
+        public static double multiplierHeavy = 3.0D;
+
+        @Config.Name("Crit Multiplier Unarmed")
+        @Config.RangeDouble(min = 1.0D, max = 10.0D)
+        public static double multiplierUnarmed = 1.5D;
+
+        @Config.Name("Crit Chance Cap")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double chanceCap = 0.60D;
+
+        @Config.Name("Crit Blocked While Sprinting")
+        @Config.Comment("As in vanilla, a sprinting hit cannot crit.")
+        public static boolean blockedWhileSprinting = true;
+
+        @Config.Name("Crit Needs Full Cooldown")
+        @Config.Comment("A hit below Attack Ready Threshold (aqtweaks_dss.cfg) cannot crit, so spamming does not roll crits.")
+        public static boolean needsFullCooldown = true;
+
+        @Config.Name("Allow Vanilla Jump Crit")
+        @Config.Comment("True keeps the vanilla jump crit as an extra chance (it is then a crit with the category multiplier).")
+        public static boolean allowVanillaJumpCrit = false;
+
+        @Config.Name("Keen Edge Chance Per Attack Level")
+        @Config.Comment("The Keen Edge perk adds this much crit chance per level of the Attack skill (0.0025 = 0.25 percentage points: 3 points at level 12, 8 at the cap of 32).")
+        @Config.RangeDouble(min = 0.0D, max = 0.1D)
+        public static double keenEdgePerAttackLevel = 0.0025D;
+
+        @Config.Name("Keen Edge Bonus Multiplier")
+        @Config.Comment("Added to the crit multiplier by Keen Edge.")
+        @Config.RangeDouble(min = 0.0D, max = 5.0D)
+        public static double keenEdgeBonusMultiplier = 0.0D;
+    }
+
+    /** Passive shield: a carried idle shield cuts damage and shares armor wear (plan 20261222-1730). */
+    @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_shield")
+    public static class ShieldConfig {
+        @Config.Name("Enable Passive Shield")
+        public static boolean enablePassiveShield = true;
+
+        @Config.Name("Passive Shield Reduction")
+        @Config.Comment("Fraction of melee and projectile damage negated while a shield is held in either hand and not raised.")
+        @Config.RangeDouble(min = 0.0D, max = 1.0D)
+        public static double reduction = 0.20D;
+
+        @Config.Name("Passive Shield All Damage")
+        @Config.Comment("True also applies it to damage without an attacking entity (fire, falls, magic). Unblockable and absolute damage is always skipped.")
+        public static boolean allDamage = false;
+
+        @Config.Name("Passive Shield Needs Skill Lock Met")
+        @Config.Comment("A shield the player may not use yet (Reskillable item lock) gives no passive reduction.")
+        public static boolean needsLockMet = true;
+
+        @Config.Name("Passive Shield Armor Divisor")
+        @Config.Comment("While the passive reduction applies, armor pieces lose damage / this instead of damage / 4 durability and the shield loses the same amount (it counts as a fifth piece at 5). 4 is stock armor wear.")
+        @Config.RangeDouble(min = 4.0D, max = 16.0D)
+        public static double armorDivisor = 5.0D;
+
+        @Config.Name("Hide Idle Offhand Shield")
+        @Config.Comment("Client: the offhand shield is not drawn in first person unless it is raised.")
+        public static boolean hideIdleOffhandShield = true;
+
+        @Config.Name("Shield Item Names")
+        @Config.Comment("Extra item registry names that count as shields (for shields that do not report isShield).")
+        public static String[] extraShieldItems = new String[0];
+    }
+
+    /** Dual wield: an offhand melee attack through the vanilla attack path (plan 20261222-1700). */
+    @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_dualwield")
+    public static class DualWieldConfig {
+        @Config.Name("Enable Dual Wield")
+        public static boolean enable = true;
+
+        @Config.Name("Offhand Medium Needs Perk")
+        @Config.Comment("A medium offhand weapon needs the Twin Blades perk. Light offhand weapons never need it. Heavy is never allowed.")
+        public static boolean mediumNeedsPerk = true;
+
+        @Config.Name("Max Main Hand Category For Dual Wield")
+        @Config.Comment("LIGHT or MEDIUM: no offhand swing while a heavier weapon is in the main hand (a heavy weapon needs both hands).")
+        public static String maxMainHandCategory = "MEDIUM";
+
+        @Config.Name("Offhand Attack Cooldown Floor Ticks")
+        @Config.RangeInt(min = 1, max = 40)
+        public static int cooldownFloorTicks = 4;
+
+        @Config.Name("Offhand Blocked Use Actions")
+        @Config.Comment("An offhand item whose own use action is one of these is not used for the offhand attack (BLOCK, BOW, EAT, DRINK). Throwing weapons and parrying daggers are handled by the tap or hold rule.")
+        public static String[] offhandBlockedUseActions = {"BLOCK", "BOW", "EAT", "DRINK"};
+
+        @Config.Name("Blocked Main Hand Use Actions")
+        @Config.Comment("While the main hand item has one of these use actions the offhand right-click is left to it.")
+        public static String[] mainHandBlockedUseActions = {"BLOCK", "BOW", "EAT", "DRINK"};
+
+        @Config.Name("Eligible Item Names")
+        @Config.Comment("Registry names always allowed in the offhand (when the category rules would allow nothing).")
+        public static String[] eligibleItems = new String[0];
+
+        @Config.Name("Blocked Item Names")
+        @Config.Comment("Registry names never allowed in the offhand.")
+        public static String[] blockedItems = new String[0];
+
+        @Config.Name("Speed Main Medium Offhand Light")
+        @Config.RangeDouble(min = 0.1D, max = 2.0D)
+        public static double speedMainMediumOffLightMain = 0.9D;
+
+        @Config.Name("Speed Offhand Medium Main Light Offhand")
+        @Config.RangeDouble(min = 0.1D, max = 2.0D)
+        public static double speedMainMediumOffLightOff = 1.0D;
+
+        @Config.Name("Speed Main Light Offhand Medium Main")
+        @Config.RangeDouble(min = 0.1D, max = 2.0D)
+        public static double speedMainLightOffMediumMain = 1.0D;
+
+        @Config.Name("Speed Main Light Offhand Medium Offhand")
+        @Config.RangeDouble(min = 0.1D, max = 2.0D)
+        public static double speedMainLightOffMediumOff = 0.9D;
+
+        @Config.Name("Speed Medium Medium Main")
+        @Config.RangeDouble(min = 0.1D, max = 2.0D)
+        public static double speedMediumMediumMain = 0.8D;
+
+        @Config.Name("Speed Medium Medium Offhand")
+        @Config.RangeDouble(min = 0.1D, max = 2.0D)
+        public static double speedMediumMediumOff = 0.8D;
+
+        @Config.Name("Dual Wield Speed Affects Combo Window")
+        @Config.Comment("False: the DSS combo window ignores the dual wield attack speed modifier.")
+        public static boolean speedAffectsComboWindow = false;
+
+        @Config.Name("Offhand Throw Hold Delay Ticks")
+        @Config.Comment("Throwable or parrying offhand weapons: a right-click released before this many ticks swings; held past it starts the throw charge or the parry.")
+        @Config.RangeInt(min = 2, max = 20)
+        public static int holdDelayTicks = 6;
+
+        @Config.Name("Offhand Dual Use Swing On Tap")
+        @Config.Comment("False makes an offhand throwable always throw and an offhand parrying dagger always parry (never swing).")
+        public static boolean swingOnTap = true;
+
+        @Config.Name("Enable Parry Stamina Cost")
+        @Config.Comment("A parrying dagger parry costs Parry Hit Cost per parried attack (holding it is free).")
+        public static boolean enableParryCost = true;
+
+        @Config.Name("Parry Hit Cost")
+        @Config.Comment("Half-feathers per parried attack.")
+        @Config.RangeInt(min = 0, max = 20)
+        public static int parryHitCost = 3;
+
+        @Config.Name("Parry Drains Remaining Stamina")
+        @Config.Comment("A parry that cannot be paid drops the guard, lets the hit land and drains the remaining usable stamina.")
+        public static boolean parryDrainsRemaining = true;
     }
 
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_thaumadditions")
@@ -4188,95 +4421,95 @@ public class ArcanaQuestTweaksConfig {
     public static class ReskillablePerks {
         @Config.Name("Melee Efficiency")
         public ReskillablePerkLayout meleeEfficiency = new ReskillablePerkLayout(
-                2, 2, 3, "reskillable:attack", "reskillable:attack|16", "reskillable:agility|12");
+                3, 0, 3, "reskillable:attack", "reskillable:attack|16", "reskillable:agility|12");
 
         @Config.Name("Ranged Efficiency")
         public ReskillablePerkLayout rangedEfficiency = new ReskillablePerkLayout(
-                2, 3, 3, "reskillable:attack", "reskillable:attack|16", "reskillable:agility|12");
+                2, 2, 3, "reskillable:attack", "reskillable:attack|16", "reskillable:agility|12");
 
         @Config.Name("Shield Efficiency")
         public ReskillablePerkLayout shieldEfficiency = new ReskillablePerkLayout(
-                2, 2, 2, "reskillable:defense", "reskillable:defense|12");
+                0, 0, 2, "reskillable:defense", "reskillable:defense|12");
 
         @Config.Name("Adrenaline")
         public ReskillablePerkLayout adrenaline = new ReskillablePerkLayout(
-                2, 1, 3, "reskillable:agility", "reskillable:agility|16", "reskillable:defense|12");
+                1, 1, 3, "reskillable:agility", "reskillable:agility|16", "reskillable:defense|12");
 
         @Config.Name("Expert Climber")
         public ReskillablePerkLayout expertClimber = new ReskillablePerkLayout(
-                1, 2, 3, "reskillable:agility", "reskillable:agility|20");
+                2, 2, 3, "reskillable:agility", "reskillable:agility|20");
 
         @Config.Name("Marathon Runner")
         public ReskillablePerkLayout marathonRunner = new ReskillablePerkLayout(
-                3, 3, 3, "reskillable:agility", "reskillable:agility|16");
+                0, 1, 3, "reskillable:agility", "reskillable:agility|16");
 
         @Config.Name("Cardio Master")
         public ReskillablePerkLayout cardioMaster = new ReskillablePerkLayout(
-                4, 3, 4, "reskillable:agility", "reskillable:agility|24", "trait|aqtweaks:marathon_runner");
+                2, 1, 4, "reskillable:agility", "reskillable:agility|24", "trait|aqtweaks:marathon_runner");
 
         @Config.Name("Mining Expert")
         public ReskillablePerkLayout miningExpert = new ReskillablePerkLayout(
-                3, 3, 4, "reskillable:mining", "reskillable:mining|24");
+                3, 0, 4, "reskillable:mining", "reskillable:mining|24");
 
         @Config.Name("Evasion")
         public ReskillablePerkLayout evasion = new ReskillablePerkLayout(
-                3, 2, 3, "reskillable:agility", "reskillable:agility|16");
+                3, 0, 3, "reskillable:agility", "reskillable:agility|16");
 
         @Config.Name("Respite")
         public ReskillablePerkLayout respite = new ReskillablePerkLayout(
-                2, 1, 3, "reskillable:defense", "reskillable:defense|16", "reskillable:magic|16");
+                3, 2, 3, "reskillable:defense", "reskillable:defense|16", "reskillable:magic|16");
 
         @Config.Name("Power Attack")
         public ReskillablePerkLayout powerAttack = new ReskillablePerkLayout(
-                2, 1, 2, "reskillable:attack", "reskillable:attack|12");
+                0, 0, 2, "reskillable:attack", "reskillable:attack|12");
 
         @Config.Name("Armor Mastery")
         public ReskillablePerkLayout armorMastery = new ReskillablePerkLayout(
-                2, 3, 3, "reskillable:defense", "reskillable:defense|12", "reskillable:agility|16");
+                2, 2, 3, "reskillable:defense", "reskillable:defense|12", "reskillable:agility|16");
 
         @Config.Name("Mining Efficiency")
         public ReskillablePerkLayout miningEfficiency = new ReskillablePerkLayout(
-                2, 3, 3, "reskillable:mining", "reskillable:mining|8");
+                0, 0, 3, "reskillable:mining", "reskillable:mining|8");
 
         @Config.Name("Precision Shot")
         public ReskillablePerkLayout precisionShot = new ReskillablePerkLayout(
-                3, 3, 2, "reskillable:attack", "reskillable:attack|12", "reskillable:agility|16");
+                1, 2, 2, "reskillable:attack", "reskillable:attack|12", "reskillable:agility|16");
 
         @Config.Name("Herbalist")
         public ReskillablePerkLayout herbalist = new ReskillablePerkLayout(
-                2, 1, 3, "reskillable:gathering", "reskillable:gathering|16", "reskillable:magic|12");
+                1, 2, 3, "reskillable:gathering", "reskillable:gathering|16", "reskillable:magic|12");
 
         @Config.Name("Gathering Efficiency")
         public ReskillablePerkLayout gatheringEfficiency = new ReskillablePerkLayout(
-                2, 3, 2, "reskillable:gathering", "reskillable:gathering|8");
+                0, 2, 2, "reskillable:gathering", "reskillable:gathering|8");
 
         @Config.Name("Bountiful Harvest")
         public ReskillablePerkLayout bountifulHarvest = new ReskillablePerkLayout(
-                2, 2, 3, "reskillable:farming", "reskillable:farming|16");
+                3, 1, 3, "reskillable:farming", "reskillable:farming|16");
 
         @Config.Name("Rancher")
         public ReskillablePerkLayout rancher = new ReskillablePerkLayout(
-                2, 1, 3, "reskillable:farming", "reskillable:farming|16", "reskillable:gathering|12");
+                3, 2, 3, "reskillable:farming", "reskillable:farming|16", "reskillable:gathering|12");
 
         @Config.Name("Drafter")
         public ReskillablePerkLayout drafter = new ReskillablePerkLayout(
-                2, 1, 2, "reskillable:building", "reskillable:building|12");
+                1, 1, 2, "reskillable:building", "reskillable:building|12");
 
         @Config.Name("Sculptor")
         public ReskillablePerkLayout sculptor = new ReskillablePerkLayout(
-                2, 3, 3, "reskillable:building", "reskillable:building|16");
+                2, 1, 3, "reskillable:building", "reskillable:building|16");
 
         @Config.Name("Reach I")
         public ReskillablePerkLayout reach1 = new ReskillablePerkLayout(
-                0, 1, 2, "reskillable:building", "reskillable:building|10");
+                0, 0, 2, "reskillable:building", "reskillable:building|10");
 
         @Config.Name("Reach II")
         public ReskillablePerkLayout reach2 = new ReskillablePerkLayout(
-                0, 2, 3, "reskillable:building", "reskillable:building|20", "trait|aqtweaks:reach1");
+                1, 0, 3, "reskillable:building", "reskillable:building|20", "trait|aqtweaks:reach1");
 
         @Config.Name("Reach III")
         public ReskillablePerkLayout reach3 = new ReskillablePerkLayout(
-                0, 3, 4, "reskillable:building", "reskillable:building|28", "trait|aqtweaks:reach2");
+                2, 0, 4, "reskillable:building", "reskillable:building|28", "trait|aqtweaks:reach2");
 
         @Config.Name("Transpose")
         public ReskillablePerkLayout transpose = new ReskillablePerkLayout(
@@ -4284,15 +4517,15 @@ public class ArcanaQuestTweaksConfig {
 
         @Config.Name("Vis Thrift")
         public ReskillablePerkLayout visThrift = new ReskillablePerkLayout(
-                2, 1, 3, "reskillable:magic", "reskillable:magic|16");
+                3, 0, 3, "reskillable:magic", "reskillable:magic|16");
 
         @Config.Name("Quiet Mind")
         public ReskillablePerkLayout quietMind = new ReskillablePerkLayout(
-                2, 2, 3, "reskillable:magic", "reskillable:magic|16", "reskillable:defense|12");
+                3, 2, 3, "reskillable:magic", "reskillable:magic|16", "reskillable:defense|12");
 
         @Config.Name("Glass Cutter")
         public ReskillablePerkLayout glassCutter = new ReskillablePerkLayout(
-                2, 2, 2, "reskillable:building", "reskillable:building|8");
+                0, 1, 2, "reskillable:building", "reskillable:building|8");
 
         @Config.Name("Herd Abundance")
         public ReskillablePerkLayout herdAbundance = new ReskillablePerkLayout(
@@ -4300,23 +4533,23 @@ public class ArcanaQuestTweaksConfig {
 
         @Config.Name("Iron Gut")
         public ReskillablePerkLayout ironGut = new ReskillablePerkLayout(
-                2, 3, 2, "reskillable:farming", "reskillable:farming|12");
+                0, 2, 2, "reskillable:farming", "reskillable:farming|12");
 
         @Config.Name("Water Collector")
         public ReskillablePerkLayout waterCollector = new ReskillablePerkLayout(
-                3, 1, 3, "reskillable:gathering", "reskillable:gathering|16");
+                2, 1, 3, "reskillable:gathering", "reskillable:gathering|16");
 
         @Config.Name("Full Font")
         public ReskillablePerkLayout fullFont = new ReskillablePerkLayout(
-                2, 3, 3, "reskillable:magic", "reskillable:magic|16");
+                4, 0, 3, "reskillable:magic", "reskillable:magic|16");
 
         @Config.Name("Blood Pact")
         public ReskillablePerkLayout bloodPact = new ReskillablePerkLayout(
-                3, 3, 4, "reskillable:magic", "reskillable:magic|20");
+                3, 1, 4, "reskillable:magic", "reskillable:magic|20");
 
         @Config.Name("Druid")
         public ReskillablePerkLayout druid = new ReskillablePerkLayout(
-                1, 2, 3, "reskillable:magic",
+                0, 2, 3, "reskillable:magic",
                 "reskillable:magic|20",
                 "not|trait|aqtweaks:witch",
                 "not|trait|aqtweaks:astromancer",
@@ -4324,15 +4557,15 @@ public class ArcanaQuestTweaksConfig {
 
         @Config.Name("Mana Veil")
         public ReskillablePerkLayout manaVeil = new ReskillablePerkLayout(
-                0, 2, 1, "reskillable:magic", "trait|aqtweaks:druid");
+                1, 2, 1, "reskillable:magic", "trait|aqtweaks:druid");
 
         @Config.Name("Living Edge")
         public ReskillablePerkLayout livingEdge = new ReskillablePerkLayout(
-                0, 3, 1, "reskillable:magic", "trait|aqtweaks:druid");
+                2, 2, 1, "reskillable:magic", "trait|aqtweaks:druid");
 
         @Config.Name("Witch")
         public ReskillablePerkLayout witch = new ReskillablePerkLayout(
-                3, 1, 3, "reskillable:magic",
+                0, 3, 3, "reskillable:magic",
                 "reskillable:magic|20",
                 "not|trait|aqtweaks:druid",
                 "not|trait|aqtweaks:astromancer",
@@ -4340,15 +4573,15 @@ public class ArcanaQuestTweaksConfig {
 
         @Config.Name("Cold Iron Mind")
         public ReskillablePerkLayout coldIronMind = new ReskillablePerkLayout(
-                3, 0, 1, "reskillable:magic", "trait|aqtweaks:witch");
+                1, 3, 1, "reskillable:magic", "trait|aqtweaks:witch");
 
         @Config.Name("Stitch")
         public ReskillablePerkLayout stitch = new ReskillablePerkLayout(
-                4, 0, 1, "reskillable:magic", "trait|aqtweaks:witch");
+                2, 3, 1, "reskillable:magic", "trait|aqtweaks:witch");
 
         @Config.Name("Astromancer")
         public ReskillablePerkLayout astromancer = new ReskillablePerkLayout(
-                4, 1, 3, "reskillable:magic",
+                0, 1, 3, "reskillable:magic",
                 "reskillable:magic|20",
                 "not|trait|aqtweaks:druid",
                 "not|trait|aqtweaks:witch",
@@ -4356,11 +4589,11 @@ public class ArcanaQuestTweaksConfig {
 
         @Config.Name("Astral Warmth")
         public ReskillablePerkLayout astralWarmth = new ReskillablePerkLayout(
-                4, 2, 1, "reskillable:magic", "trait|aqtweaks:astromancer");
+                1, 1, 1, "reskillable:magic", "trait|aqtweaks:astromancer");
 
         @Config.Name("Star Powered")
         public ReskillablePerkLayout starPowered = new ReskillablePerkLayout(
-                4, 3, 1, "reskillable:magic", "trait|aqtweaks:astromancer");
+                2, 1, 1, "reskillable:magic", "trait|aqtweaks:astromancer");
 
         @Config.Name("Artificer")
         public ReskillablePerkLayout artificer = new ReskillablePerkLayout(
@@ -4380,51 +4613,51 @@ public class ArcanaQuestTweaksConfig {
 
         @Config.Name("Benevolent")
         public ReskillablePerkLayout benevolent = new ReskillablePerkLayout(
-                0, 1, 3, "reskillable:magic", "reskillable:magic|16");
+                4, 1, 3, "reskillable:magic", "reskillable:magic|16");
 
         @Config.Name("Dark Vision")
         public ReskillablePerkLayout darkVision = new ReskillablePerkLayout(
-                0, 1, 2, "reskillable:mining", "reskillable:mining|8");
+                0, 2, 2, "reskillable:mining", "reskillable:mining|8");
 
         @Config.Name("Spelunker")
         public ReskillablePerkLayout spelunker = new ReskillablePerkLayout(
-                3, 2, 3, "reskillable:mining", "reskillable:mining|16");
+                2, 2, 3, "reskillable:mining", "reskillable:mining|16");
 
         @Config.Name("Tunnel Sense")
         public ReskillablePerkLayout tunnelSense = new ReskillablePerkLayout(
-                1, 3, 3, "reskillable:mining", "reskillable:mining|12");
+                1, 2, 3, "reskillable:mining", "reskillable:mining|12");
 
         @Config.Name("Prospector")
         public ReskillablePerkLayout prospector = new ReskillablePerkLayout(
-                0, 2, 2, "reskillable:mining", "reskillable:mining|12");
+                1, 1, 2, "reskillable:mining", "reskillable:mining|12");
 
         @Config.Name("Motherlode")
         public ReskillablePerkLayout motherlode = new ReskillablePerkLayout(
-                4, 2, 3, "reskillable:mining", "reskillable:mining|16");
+                2, 1, 3, "reskillable:mining", "reskillable:mining|16");
 
         @Config.Name("Lithomancy")
         public ReskillablePerkLayout lithomancy = new ReskillablePerkLayout(
-                4, 3, 3, "reskillable:mining", "reskillable:mining|16", "reskillable:magic|12");
+                3, 1, 3, "reskillable:mining", "reskillable:mining|16", "reskillable:magic|12");
 
         @Config.Name("Stone Cleaver")
         public ReskillablePerkLayout stoneCleaver = new ReskillablePerkLayout(
-                3, 1, 4, "reskillable:mining", "reskillable:mining|20");
+                2, 0, 4, "reskillable:mining", "reskillable:mining|20");
 
         @Config.Name("Lumberjack")
         public ReskillablePerkLayout lumberjack = new ReskillablePerkLayout(
-                4, 2, 3, "reskillable:gathering", "reskillable:gathering|16");
+                2, 0, 3, "reskillable:gathering", "reskillable:gathering|16");
 
         @Config.Name("Heartwood")
         public ReskillablePerkLayout heartwood = new ReskillablePerkLayout(
-                3, 2, 3, "reskillable:gathering", "reskillable:gathering|16");
+                1, 0, 3, "reskillable:gathering", "reskillable:gathering|16");
 
         @Config.Name("Forager")
         public ReskillablePerkLayout forager = new ReskillablePerkLayout(
-                1, 1, 1, "reskillable:farming", "reskillable:farming|4");
+                0, 1, 1, "reskillable:farming", "reskillable:farming|4");
 
         @Config.Name("Reforester")
         public ReskillablePerkLayout reforester = new ReskillablePerkLayout(
-                1, 2, 2, "reskillable:gathering", "reskillable:gathering|12");
+                0, 0, 2, "reskillable:gathering", "reskillable:gathering|12");
 
         @Config.Name("Sifter")
         public ReskillablePerkLayout sifter = new ReskillablePerkLayout(
@@ -4432,113 +4665,121 @@ public class ArcanaQuestTweaksConfig {
 
         @Config.Name("Wood Splitter")
         public ReskillablePerkLayout woodSplitter = new ReskillablePerkLayout(
-                4, 3, 4, "reskillable:gathering", "reskillable:gathering|20");
+                3, 0, 4, "reskillable:gathering", "reskillable:gathering|20");
 
         @Config.Name("Orchard")
         public ReskillablePerkLayout orchard = new ReskillablePerkLayout(
-                1, 3, 2, "reskillable:farming", "reskillable:farming|12");
+                2, 1, 2, "reskillable:farming", "reskillable:farming|12");
 
         @Config.Name("Sower")
         public ReskillablePerkLayout sower = new ReskillablePerkLayout(
-                0, 2, 2, "reskillable:farming", "reskillable:farming|12");
+                0, 0, 2, "reskillable:farming", "reskillable:farming|12");
 
         @Config.Name("Husbandry")
         public ReskillablePerkLayout husbandry = new ReskillablePerkLayout(
-                3, 2, 3, "reskillable:farming", "reskillable:farming|16");
+                2, 2, 3, "reskillable:farming", "reskillable:farming|16");
 
         @Config.Name("Hearty Meal")
         public ReskillablePerkLayout heartyMeal = new ReskillablePerkLayout(
-                4, 2, 3, "reskillable:farming", "reskillable:farming|16");
+                1, 2, 3, "reskillable:farming", "reskillable:farming|16");
 
         @Config.Name("Seed Harvester")
         public ReskillablePerkLayout seedHarvester = new ReskillablePerkLayout(
-                0, 1, 2, "reskillable:farming", "reskillable:farming|12");
+                1, 0, 2, "reskillable:farming", "reskillable:farming|12");
 
         @Config.Name("Weapon Tempo")
         public ReskillablePerkLayout weaponTempo = new ReskillablePerkLayout(
-                3, 2, 4, "reskillable:attack", "reskillable:attack|24", "trait|aqtweaks:melee_efficiency");
+                4, 0, 4, "reskillable:attack", "reskillable:attack|24", "trait|aqtweaks:melee_efficiency");
+
+        @Config.Name("Keen Edge")
+        public ReskillablePerkLayout keenEdge = new ReskillablePerkLayout(
+                0, 1, 3, "reskillable:attack", "reskillable:attack|12", "reskillable:agility|12");
+
+        @Config.Name("Twin Blades")
+        public ReskillablePerkLayout twinBlades = new ReskillablePerkLayout(
+                2, 1, 4, "reskillable:attack", "reskillable:attack|20", "reskillable:agility|16");
 
         @Config.Name("Finisher")
         public ReskillablePerkLayout finisher = new ReskillablePerkLayout(
-                1, 1, 3, "reskillable:attack", "reskillable:attack|16");
+                2, 0, 3, "reskillable:attack", "reskillable:attack|16");
 
         @Config.Name("Aura Breaker")
         public ReskillablePerkLayout auraBreaker = new ReskillablePerkLayout(
-                4, 1, 3, "reskillable:attack", "reskillable:attack|12", "reskillable:magic|20");
+                0, 3, 3, "reskillable:attack", "reskillable:attack|12", "reskillable:magic|20");
 
         @Config.Name("Bleeding Edge")
         public ReskillablePerkLayout bleedingEdge = new ReskillablePerkLayout(
-                0, 1, 2, "reskillable:attack", "reskillable:attack|12");
+                1, 0, 2, "reskillable:attack", "reskillable:attack|12");
 
         @Config.Name("Pinning Shot")
         public ReskillablePerkLayout pinningShot = new ReskillablePerkLayout(
-                4, 3, 2, "reskillable:attack", "reskillable:attack|12");
+                0, 2, 2, "reskillable:attack", "reskillable:attack|12");
 
         @Config.Name("Opportunistic")
         public ReskillablePerkLayout opportunistic = new ReskillablePerkLayout(
-                1, 3, 4, "reskillable:attack", "reskillable:attack|16", "reskillable:agility|12");
+                1, 1, 4, "reskillable:attack", "reskillable:attack|16", "reskillable:agility|12");
 
         @Config.Name("Fortify")
         public ReskillablePerkLayout fortify = new ReskillablePerkLayout(
-                3, 2, 4, "reskillable:defense", "reskillable:defense|20", "trait|aqtweaks:shield_efficiency");
+                2, 0, 4, "reskillable:defense", "reskillable:defense|20", "trait|aqtweaks:shield_efficiency");
 
         @Config.Name("Unyielding")
         public ReskillablePerkLayout unyielding = new ReskillablePerkLayout(
-                3, 3, 3, "reskillable:defense", "reskillable:defense|16");
+                1, 0, 3, "reskillable:defense", "reskillable:defense|16");
 
         @Config.Name("Awareness")
         public ReskillablePerkLayout awareness = new ReskillablePerkLayout(
-                1, 3, 3, "reskillable:defense", "reskillable:defense|16");
+                0, 1, 3, "reskillable:defense", "reskillable:defense|16");
 
         @Config.Name("Fast Revive")
         public ReskillablePerkLayout fastRevive = new ReskillablePerkLayout(
-                0, 1, 2, "reskillable:defense", "reskillable:defense|8");
+                0, 2, 2, "reskillable:defense", "reskillable:defense|8");
 
         @Config.Name("Taunt")
         public ReskillablePerkLayout taunt = new ReskillablePerkLayout(
-                4, 2, 3, "reskillable:defense", "reskillable:defense|16", "not|trait|aqtweaks:low_profile");
+                2, 1, 3, "reskillable:defense", "reskillable:defense|16", "not|trait|aqtweaks:low_profile");
 
         @Config.Name("Low Profile")
         public ReskillablePerkLayout lowProfile = new ReskillablePerkLayout(
-                4, 3, 3, "reskillable:defense", "reskillable:defense|16", "not|trait|aqtweaks:taunt");
+                1, 1, 3, "reskillable:defense", "reskillable:defense|16", "not|trait|aqtweaks:taunt");
 
         @Config.Name("Soft Step")
         public ReskillablePerkLayout softStep = new ReskillablePerkLayout(
-                0, 1, 2, "reskillable:agility", "reskillable:agility|8");
+                0, 2, 2, "reskillable:agility", "reskillable:agility|8");
 
         @Config.Name("Tumble")
         public ReskillablePerkLayout tumble = new ReskillablePerkLayout(
-                0, 2, 2, "reskillable:agility", "reskillable:agility|12");
+                1, 0, 2, "reskillable:agility", "reskillable:agility|12");
 
         @Config.Name("Slow Fall")
         public ReskillablePerkLayout slowFall = new ReskillablePerkLayout(
-                4, 1, 3, "reskillable:agility", "reskillable:agility|12");
+                2, 0, 3, "reskillable:agility", "reskillable:agility|12");
 
         // Starter class perks (ClassPerkSupport): free, unobtainable otherwise. Cost and requirements are forced; only
         // the cell, parent skill and enable flag matter. Cells chosen free of every Tweaks and stock perk (2026-11-18).
         @Config.Name("Hold the Line")
         public ReskillablePerkLayout holdTheLine = new ReskillablePerkLayout(
-                1, 1, 0, "reskillable:defense");
+                4, 3, 0, "reskillable:defense");
 
         @Config.Name("Steady Draw")
         public ReskillablePerkLayout steadyDraw = new ReskillablePerkLayout(
-                4, 2, 0, "reskillable:attack");
+                4, 3, 0, "reskillable:attack");
 
         @Config.Name("Fleetfoot")
         public ReskillablePerkLayout fleetfoot = new ReskillablePerkLayout(
-                2, 3, 0, "reskillable:agility");
+                4, 3, 0, "reskillable:agility");
 
         @Config.Name("Vein Rhythm")
         public ReskillablePerkLayout veinRhythm = new ReskillablePerkLayout(
-                2, 2, 0, "reskillable:mining");
+                4, 3, 0, "reskillable:mining");
 
         @Config.Name("Studious")
         public ReskillablePerkLayout studious = new ReskillablePerkLayout(
-                1, 3, 0, "reskillable:magic");
+                4, 3, 0, "reskillable:magic");
 
         @Config.Name("Hearthkeeper")
         public ReskillablePerkLayout hearthkeeper = new ReskillablePerkLayout(
-                1, 1, 0, "reskillable:building");
+                4, 3, 0, "reskillable:building");
     }
 
     public static class ReskillableRespite {
@@ -4793,6 +5034,11 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Live Spark")
         @Config.RangeDouble(min = 1.0, max = 2.0)
         public double liveSpark = 1.20;
+
+        @Config.Name("Live Spark Charge Speed")
+        @Config.Comment("Charge-rate multiplier for Embers hold-to-charge weapons (Blazing Ray, Cinder Staff) while Live Spark is unlocked. 1.0 turns it off; 1.3 reaches full charge in about 77% of the time.")
+        @Config.RangeDouble(min = 1.0, max = 3.0)
+        public double liveSparkChargeSpeed = 1.30;
 
         @Config.Name("Cinder Ward Fire")
         @Config.RangeDouble(min = 0.1, max = 1.0)

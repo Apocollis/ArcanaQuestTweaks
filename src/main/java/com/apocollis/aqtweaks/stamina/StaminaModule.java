@@ -157,6 +157,8 @@ public class StaminaModule {
     }
 
     private static boolean classifyThrowing(Item item) {
+        // A parrying dagger blocks, it is not thrown: billing it as a throw dropped the parry when stamina ran low.
+        if (com.apocollis.aqtweaks.dualwield.SpartanBlocking.parries(item)) return false;
         // Class name check (covers all Spartan Weaponry throwing weapons & daggers)
         String className = item.getClass().getName().toLowerCase(java.util.Locale.ROOT);
         if (className.contains("throwingweapon") || className.contains("itemjavelin") ||

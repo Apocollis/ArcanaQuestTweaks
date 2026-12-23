@@ -1,0 +1,7 @@
+# Overrides for Dynamic Sword Skills' Dodge text: in this pack the skill is Slip Strike (plan 20261222-1500).
+skill.dss.dodge.name=Slip Strike
+skill.dss.dodge.desc.activate=Dodge with the Elenai double tap, then strike your locked-on target within 1 second.
+skill.dss.dodge.desc.full=Dash in with a dodge and your first hit on your locked-on target lands harder and crits more often. Hitting anything else first wastes it. After the strike your next dodge, to slip back out, costs less, and is free at the highest level. A dodge does not break a running combo.
+skill.dss.dodge.desc.info.1=Triggered by a successful dodge
+skill.dss.dodge.desc.info.2=First hit on the locked-on target: bonus damage and crit chance; then a cheaper dodge
+skill.dss.dodge.desc.tooltip.1=Strike in after a dodge, slip back out cheaply
