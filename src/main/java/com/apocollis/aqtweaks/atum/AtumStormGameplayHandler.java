@@ -420,8 +420,9 @@ public class AtumStormGameplayHandler {
 
     private static void decreaseStamina(EntityPlayerMP player, int amount) {
         try {
-            com.elenai.elenaidodge2.api.FeathersHelper.decreaseFeathers(player, amount);
-        } catch (Throwable ignored) {
+            com.apocollis.aqtweaks.stamina.StaminaFeathers.decreaseFeathers(player, amount);
+        } catch (RuntimeException | LinkageError t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("AtumStormGameplayHandler.decreaseStamina", t);
         }
     }
 }

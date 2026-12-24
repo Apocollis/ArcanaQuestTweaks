@@ -1986,6 +1986,10 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("False makes an offhand throwable always throw and an offhand parrying dagger always parry (never swing).")
         public static boolean swingOnTap = true;
 
+        @Config.Name("Dual Wield Denied Notice")
+        @Config.Comment("Show an action bar line when a right-click with an offhand weapon does not dual wield because of the weapon category or the missing Twin Blades perk.")
+        public static boolean deniedNotice = true;
+
         @Config.Name("Enable Parry Stamina Cost")
         @Config.Comment("A parrying dagger parry costs Parry Hit Cost per parried attack (holding it is free).")
         public static boolean enableParryCost = true;
@@ -3318,7 +3322,7 @@ public class ArcanaQuestTweaksConfig {
                 "atum:wanderer_helmet", "atum:mummy_helmet", "atum:eyes_of_atum", "atum:halo_of_ra",
                 // Goggles & goggled helmets
                 "*goggles*", "thaumcraft:goggles", "congregamystica:goggled_thaumium_helmet",
-                "crimsonrevelations:void_goggles", "thaumicwonders:night_vision_goggles",
+                "thaumicwonders:night_vision_goggles",
                 "artifacts:night_vision_goggles", "embers:ashen_cloak_head",
                 "aetherworks:aetherium_ashen_cloak_head", "botania:manasteelhelmreveal",
                 "botania:terrasteelhelmreveal", "botania:elementiumhelmreveal", "botania:cosmetic:4",

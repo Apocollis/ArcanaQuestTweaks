@@ -1,4 +1,4 @@
-# Additions — Infinity Blade & Emptiness Bosses (1.10)
+# Additions — Infinity Blade & Emptiness Bosses
 
 Config: `config/arcanaquesttweaks/aqtweaks_additions.cfg` (`AdditionsModuleConfig`, migrated automatically from legacy `aqtweaks_weapon.cfg`). Package `com.apocollis.aqtweaks.additions`.
 - **Infinity Blade** (`aqtweaks:infinity_blade`): no parent mod required.

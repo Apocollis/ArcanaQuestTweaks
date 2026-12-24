@@ -1,6 +1,6 @@
-# Simple Tomb module (1.9)
+# Simple Tomb module
 
-Last updated: 2026-09-30.
+Last updated: 2026-12-24.
 
 Optional mixin and event layer if Simple Tomb is present (`simpletomb-1.12.2-1.0.0.jar`, modid `simpletomb`, package `com.lothrazar.simpletomb`). Late mixin configuration: `mixins.aqtweaks.simpletomb.json` (`required: false`).
 
@@ -64,19 +64,19 @@ The mapping (`AQTweaks_SlotMap`) is written directly into `TileEntityTomb` compo
 ### 4. Slot Restoration & Non-destructive Displacement
 
 `MixinTileEntityTomb` injects at `HEAD` of `giveInventory(EntityPlayer player)` with `cancellable = true`:
-1. If the player does not match the tomb owner, it returns early (stock behavior).
+1. The owner check is not in this mixin: Simple Tomb's `BlockTomb.activatePlayerGrave` checks `isOwner` (only when its `onlyOwnersCanAccess` is on) before it calls `giveInventory`.
 2. Tweaks reads `AQTweaks_SlotMap` from tile NBT.
 3. For each slot in `te.getInventory()`:
    - If mapped:
      - **Main / Hotbar (Type 0)**: Checked against `player.inventory.mainInventory.get(slot)`. If occupied, existing item is displaced via `addItemStackToInventory(existing)` (or `player.dropItem` if inventory full). The grave stack is then set into `mainInventory.set(slot, graveStack)`.
      - **Armor (Type 1)**: Checked against `player.inventory.armorInventory.get(slot)`. If occupied and has `EnchantmentBindingCurse`, grave item diverts safely to main/feet. Otherwise, the existing armor is displaced to main/feet, and the grave armor is set into `armorInventory.set(slot, graveStack)`.
      - **Offhand (Type 2)**: Checked against `player.inventory.offHandInventory.get(0)`. Displaced to main/feet; grave stack set into offhand.
-     - **Baubles (Type 3)**: Checked against `baublesHandler.getStackInSlot(slot)`. If occupied or invalid for that slot, existing bauble is displaced to main inventory / feet; grave bauble is restored and synced to client via `PacketHandler.INSTANCE.sendTo(new PacketSync(player, slot), player)`.
+     - **Baubles (Type 3)**: Checked against `baublesHandler.getStackInSlot(slot)`. If occupied, the existing bauble is displaced (the slot is the one the bauble came from, so no slot-validity check is made) to main inventory / feet; grave bauble is restored and synced to client via `PacketHandler.INSTANCE.sendTo(new PacketSync(player, slot), player)`.
    - If unmapped:
      - Directly deposited into main inventory via `addItemStackToInventory`, remainder dropped at feet.
 4. Clears restored items from tomb inventory.
 5. Calls `@Invoker removeGraveBy(player)` to trigger stock block removal and particle effects.
-6. Notifies player via `player.sendMessage(MessageType.RETRIEVE.get(ownerName))`.
+6. Notifies the player via `MessageType.MESSAGE_OPEN_GRAVE_SUCCESS.sendSpecialMessage(player)`.
 7. Cancels original `giveInventory` execution.
 
 ### 5. Death Backups & Admin Recovery

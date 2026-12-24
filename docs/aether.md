@@ -1,6 +1,6 @@
-# Aether portal landing (1.9)
+# Aether portal landing
 
-Last updated: 2026-09-23.
+Last updated: 2026-12-24.
 
 Optional bus handler if RandomPortals **and** The Aether (`aether_legacy`) are present. Shares `mixins.aqtweaks.randomportals.json` with [twilightforest.md](twilightforest.md). Tweaks cfg: `config/arcanaquesttweaks/aqtweaks_aether.cfg`.
 
@@ -72,7 +72,7 @@ TF grass rules do not run in dim 4. Nether unchanged.
 
 ## Silver Squalls (crosswind gusts and telegraphed lightning)
 
-Last updated: 2026-11-14. The Aether (`aether_legacy`) provider is `AetherWorldProvider` (compile-hard, jar in `libs/`); the handlers register only when the mod is loaded (`CommonProxy.init`). Tweaks cfg: `config/arcanaquesttweaks/aqtweaks_aether.cfg`, category **Silver Squalls** (`AetherModuleConfig.squall`; the portal landing keeps its own category). Scheduling and the event packet: [hazards.md](hazards.md) (channels `gust` id 3 and `lightning` id 4). Overview: [dimension-hazards.md](dimension-hazards.md).
+Last updated: 2026-12-24. The Aether (`aether_legacy`) provider is `AetherWorldProvider` (compile-hard, jar in `libs/`); the handlers register only when the mod is loaded (`CommonProxy.init`). Tweaks cfg: `config/arcanaquesttweaks/aqtweaks_aether.cfg`, category **Silver Squalls** (`AetherModuleConfig.squall`; the portal landing keeps its own category). Scheduling and the event packet: [hazards.md](hazards.md) (channels `gust` id 3 and `lightning` id 4). Overview: [dimension-hazards.md](dimension-hazards.md).
 
 * **Gusts:** 2 to 5 s (`Gust Duration Min/Max Seconds`) every 45 to 120 s (`Gust Interval Min/Max Seconds`), with a 5 s warning (`Warning Seconds`), a 6 tick ramp up and a 10 tick ramp down (`Ramp Up/Down Ticks`) so the ramps fit a 2 s gust. The heading comes from the event seed: by default (`Crosswind Shift Interval Ticks` 0) **one fixed heading per gust**, from the start of the warning to the end of the squall, so the direction the warning blows is the direction the gust hits; with a positive value a new heading every that many ticks, blended over 10 ticks (`AetherWindHelper.headingAt`, pure, tested). The server and every client agree with no heading packet.
 * **Push (`client/aether/AetherSquallClient`):** the local client adds `Crosswind Push Force * strength * WindResistanceGear.factor(player, 1.0 - Sneak Anchor Factor)` (0.05) to the player's horizontal motion, like the Atum sandstorm, so it also moves gliding, flying and parachuting players with no special case (the existing glider, parachute and grappling mechanics run as they are). Sneaking anchors by `1.0 - Sneak Anchor Factor` (75% reduction), added linearly with `aqtweaks_hazard_gear.cfg` `[wind]` reductions (live iron-feather weight, Wind Resistant gear, and grounded Anchoring boots, clamped to `[0.0, 1.0]` up to 100% immunity); a horizontal speed cap `Max Gust Speed` stops compounding. Shelter is the shared `StormShelter.isSheltered` (no sky, or an upwind wall blocking feet and chest). Conductive/insulated/channeling lightning classes do not directly alter push (any push mitigation comes from weight and `[wind]` gear). The cloud wisps move at `(0.5 + 0.9 * warning scale) * (1 + strength)` blocks a tick, so the active squall doubles the warning speed at full strength. The server adds the sprint-into-the-wind cost (`Enable Headwind Stamina Drain`: exhaustion and a feather).

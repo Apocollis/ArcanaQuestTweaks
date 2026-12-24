@@ -1,6 +1,6 @@
-# Stamina module (1.9)
+# Stamina module
 
-Last updated: 2026-11-20.
+Last updated: 2026-12-24.
 
 Config: `config/arcanaquesttweaks/aqtweaks_stamina.cfg`. Compile against **Elenai Dodge 2 Extended** (`ElenaiDodge2Extended-1.12.2-1.1.3.jar`). Forge modid is still `elenaidodge2`.
 
@@ -39,11 +39,11 @@ Optional parents: Grapple motor Ember, Open Glider undeploy, Reskillable stamina
 
 ## Hard constraints
 
-- Stay version **1.9**.
+- Stay on version **1.12** unless asked to bump.
 - Hard `@Mod` dependency: `required-after:elenaidodge2`. Soft: `after:grapplemod;after:embers`.
 - Grapple mixin `mixins.aqtweaks.grapple.json`, DSS mixin `mixins.aqtweaks.dss.json`, and feather-color mixin `mixins.aqtweaks.elenaidodge.json` are late, **`required: false`**. Toughness Bar HUD is the [client module](client.md).
 - Packets 0–2 register on **SERVER** in `CommonProxy.preInit`. Each handler is an inner class on its own packet type — `PacketSyncClimbingInput.Handler` (0), `PacketLedgeClimb.Handler` (1), `PacketSyncGrappleInput.Handler` (2) — all `Side.SERVER`. `StaminaModuleClient` only **sends**; there is no client-side handler.
-- Spend only via `StaminaFeathers.decreaseFeathers` (`FeathersHelper.decreaseFeathers` plus `CUpdateAbsorptionMessage`). Never post `SpendFeatherEvent` ourselves.
+- Spend only via `StaminaFeathers.decreaseFeathers` (`FeathersHelper.decreaseFeathers` plus `CUpdateAbsorptionMessage`). Never post `SpendFeatherEvent` ourselves. The hazard drains (Aether squall, Atum storm, Aurorian Moonfrost) use it too; only the max-lowering steps (`StaminaMaxSync`, the Simple Difficulty zero cap) call the helper directly and send their own sync.
 - Compile jar is Extended **1.1.3**, not 1.1.0 (HUD internals differ).
 
 ## How the parent mods work
@@ -87,7 +87,7 @@ DSS swing speed, combo window, combo bonus and armor bypass (plan `20261122-0327
 | Armor Bypass Medium | 0.10 | |
 | Armor Bypass Heavy | 0.25 | |
 
-**Slip Strike (DSS Dodge as an Elenai dodge upgrade, plan `20261222-1500`; reshaped 2026-12-22: a dodge opens a 20-tick strike window, the first melee hit decides it: on the DSS locked-on target it gets bonus damage plus a crit chance bonus (`CritHandler.slipStrikeCritBonus`, read before the hit), anything else ends the window; the strike opens a 40-tick slip-out window whose next dodge is repriced by a `SpendFeatherEvent` listener, a multiplier falling from `Slip Out Cost Multiplier` at level 1 to free at the max level, and that dodge opens no strike window. `SlipStrike`, `SlipStrikeMath`).** DSS Dodge's own double tap on the movement keys fired together with Elenai's dodge, and Elenai's dodge already has invincibility frames. `MixinDodge` (client, `mixins.aqtweaks.dss.json`) makes `Dodge.isKeyListener` and `keyPressed` return false, so the skill never activates by keys (`Dodge Uses Movement Keys` restores that). `stamina/SlipStrike` (registered in `CommonProxy.init` when DSS is loaded) listens to Elenai's `DodgeEvent.ServerDodgeEvent` at LOWEST: for a player who has learned Dodge (level 1 or more) it opens a counter window of `Slip Strike Window Ticks` (30). The next direct player melee `LivingHurtEvent` (HIGH, `"player"` damage type, the true source is the attacker) inside the window multiplies the damage by `1 + Slip Strike Bonus + Slip Strike Bonus Per Level x (level - 1)` (default +25% at level 1, +10% per extra level) and closes the window; one hit per dodge. With `Slip Strike Keeps Combo` the dodge restarts a running DSS combo timer through `ComboRefresh`, implemented on `Combo` by `MixinCombo` (same value as `MixinCombo.add`). The window map is per player UUID, server thread only, cleared on logout. Maths in `SlipStrikeMath` (unit tested). The skill name and description are replaced by `assets/dynamicswordskills/lang/en_us.lang` in the Tweaks jar (Tweaks loads after DSS). The `dynamicswordskills:dodge` stamina cost line is no longer used.
+**Slip Strike (DSS Dodge as an Elenai dodge upgrade, plan `20261222-1500`; reshaped 2026-12-22: a dodge opens a 20-tick strike window, the first melee hit decides it: on the DSS locked-on target it gets bonus damage plus a crit chance bonus (`CritHandler.slipStrikeCritBonus`, read before the hit), anything else ends the window; the strike opens a 40-tick slip-out window whose next dodge is repriced by a `SpendFeatherEvent` listener, a multiplier falling from `Slip Out Cost Multiplier` at level 1 to free at the max level, and that dodge opens no strike window. `SlipStrike`, `SlipStrikeMath`).** DSS Dodge's own double tap on the movement keys fired together with Elenai's dodge, and Elenai's dodge already has invincibility frames. `MixinDodge` (client, `mixins.aqtweaks.dss.json`) makes `Dodge.isKeyListener` and `keyPressed` return false, so the skill never activates by keys (`Dodge Uses Movement Keys` restores that). `stamina/SlipStrike` (registered in `CommonProxy.init` when DSS is loaded) listens to Elenai's `DodgeEvent.ServerDodgeEvent` at LOWEST: for a player who has learned Dodge (level 1 or more) it opens a counter window of `Slip Strike Window Ticks` (20). The next direct player melee `LivingHurtEvent` (HIGH, `"player"` damage type, the true source is the attacker) inside the window multiplies the damage by `1 + Slip Strike Bonus + Slip Strike Bonus Per Level x (level - 1)` (default +25% at level 1, +10% per extra level) and closes the window; one hit per dodge. With `Slip Strike Keeps Combo` the dodge restarts a running DSS combo timer through `ComboRefresh`, implemented on `Combo` by `MixinCombo` (same value as `MixinCombo.add`). The window map is per player UUID, server thread only, cleared on logout. Maths in `SlipStrikeMath` (unit tested). The skill name and description are replaced by `assets/dynamicswordskills/lang/en_us.lang` in the Tweaks jar (Tweaks loads after DSS). The `dynamicswordskills:dodge` stamina cost line is no longer used.
 
 | Setting (`aqtweaks_dss.cfg`) | Default | Notes |
 | --- | --- | --- |

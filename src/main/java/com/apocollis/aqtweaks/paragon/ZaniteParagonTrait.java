@@ -82,6 +82,7 @@ public class ZaniteParagonTrait extends ParagonTrait {
         }
     }
 
+    @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
     @Override
     public void addTooltip(ItemStack stack, TartariteKind kind, World world, List<String> tooltip, ITooltipFlag flag) {
         tooltip.add(I18n.format("aqtweaks.paragon.zanite.tier", tierOf(stack), WearTier.TIERS - 1));

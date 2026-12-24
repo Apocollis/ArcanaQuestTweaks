@@ -122,6 +122,7 @@ public final class SpawnPackFiller {
                 try {
                     extra = factory.create(world);
                 } catch (Exception e) {
+                    com.apocollis.aqtweaks.util.LogOnce.warn("SpawnPackFiller.placeNearby", e);
                     return spawned;
                 }
                 if (extra == null) {

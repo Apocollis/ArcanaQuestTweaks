@@ -37,11 +37,24 @@ public final class OffhandRules {
      * needed); heavy is never allowed. The main hand holds a weapon no heavier than {@code maxMain}.
      */
     public static boolean pairAllowed(Cat main, Cat off, boolean twinBlades, boolean mediumNeedsPerk, Cat maxMain) {
-        if (main == Cat.NONE || main == Cat.HEAVY) return false;
-        if (main.ordinal() > maxMain.ordinal()) return false;
-        if (off == Cat.LIGHT) return true;
-        if (off == Cat.MEDIUM) return twinBlades || !mediumNeedsPerk;
-        return false;
+        return denyReason(main, off, twinBlades, mediumNeedsPerk, maxMain) == Deny.NONE;
+    }
+
+    /** Why a pair may not dual wield (the refusal notice). NONE means the pair is allowed. */
+    public enum Deny {
+        NONE, NOT_A_PAIR, HEAVY_OFFHAND, MAIN_TOO_HEAVY, MEDIUM_NEEDS_PERK
+    }
+
+    /**
+     * The one rule behind {@link #pairAllowed}: NOT_A_PAIR when either hand holds no weapon (nothing to explain), then a
+     * heavy offhand, a main hand that is heavy or above {@code maxMain}, and a medium offhand that needs the perk.
+     */
+    public static Deny denyReason(Cat main, Cat off, boolean twinBlades, boolean mediumNeedsPerk, Cat maxMain) {
+        if (main == Cat.NONE || off == Cat.NONE) return Deny.NOT_A_PAIR;
+        if (off == Cat.HEAVY) return Deny.HEAVY_OFFHAND;
+        if (main == Cat.HEAVY || main.ordinal() > maxMain.ordinal()) return Deny.MAIN_TOO_HEAVY;
+        if (off == Cat.MEDIUM && mediumNeedsPerk && !twinBlades) return Deny.MEDIUM_NEEDS_PERK;
+        return Deny.NONE;
     }
 
     /** Speed factors of a pair from the six configured values (main medium and offhand light, and so on). */

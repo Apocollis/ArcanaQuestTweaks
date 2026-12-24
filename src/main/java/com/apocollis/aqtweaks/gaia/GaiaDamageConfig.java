@@ -156,6 +156,24 @@ public final class GaiaDamageConfig {
         putStats(c, 120f, 12f, "minotaur", "sphinx", "valkyrie", "vampire");
         c.health.put("aqtweaks:deep_dwarf", 60f);
         c.armor.put("aqtweaks:deep_dwarf", 8f);
+
+        // Pack tuning on top of the tier values: the shipped DEVBOX gaia_mob_damage.json (review 2026-12-24).
+        c.bombMultiplier = 1.5f;
+        putDamage(c, 5f, "butler", "siren", "werecat");
+        putDamage(c, 6f, "creep", "oni", "orc", "mermaid", "minotaurus");
+        putDamage(c, 7f, "arachne");
+        putDamage(c, 8f, "deathword");
+        putDamage(c, 10f, "beholder", "dhampir", "dwarf", "flesh_lich", "gelatinous_slime");
+        putDamage(c, 12f, "bone_knight");
+        putDamage(c, 16f, "cobblestone_golem");
+        c.mobs.put("aqtweaks:deep_dwarf", 8f);
+        putStats(c, 20f, 0f, "deathword");
+        putStats(c, 30f, 6f, "orc");
+        putStats(c, 14f, 4f, "goblin_feral");
+        putStats(c, 4f, 2f, "sporeling");
+        putStats(c, 80f, 12f, "minotaur", "valkyrie", "vampire");
+        putStats(c, 60f, 12f, "sphinx");
+        c.health.put("aqtweaks:deep_dwarf", 35f);
         return c;
     }
 

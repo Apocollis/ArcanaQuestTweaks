@@ -27,6 +27,7 @@
     "MixinConfigResearchDeepDown"
   ],
   "client": [
+    "MixinBlockVisBatteryCreative",
     "MixinRunicShieldingHudHandler",
     "MixinMantleExtraHeartRunicShield",
     "MixinOverloadedArmorBarRunic",

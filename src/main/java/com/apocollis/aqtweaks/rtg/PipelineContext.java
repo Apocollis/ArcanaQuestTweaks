@@ -41,6 +41,7 @@ public final class PipelineContext {
                 Class<?> api = Class.forName("com.apocollis.chunksteward.api.ChunkStewardAPI");
                 return api.getField("API_VERSION").getInt(null);
             } catch (Throwable t) {
+                // Optional API probe: no Chunk Steward, or an older one without API_VERSION, means version 0.
                 return 0;
             }
         }

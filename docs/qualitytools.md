@@ -1,6 +1,6 @@
-# Quality Tools module (1.9)
+# Quality Tools module
 
-Last updated: 2026-11-20. Vanilla loot/durability mixins in `mixins.aqtweaks.early.json`.
+Last updated: 2026-12-24. Vanilla loot/durability mixins in `mixins.aqtweaks.early.json`.
 
 Loot stamp, wear/Broken overlays, Dawnstone rune upgrades. Tweaks cfg: `config/arcanaquesttweaks/aqtweaks_qualitytools.cfg`. Mixins: vanilla loot/durability in **`mixins.aqtweaks.early.json`** (jar `MixinConfigs`; pack ships QT). QT + Embers targets in optional `mixins.aqtweaks.qualitytools.json`. Soft `@Mod` `after:qualitytools` (not `required-after`). Embers already `after:`.
 
@@ -85,7 +85,7 @@ Quality Tools writes its `Quality.AttributeModifiers` onto a stack but its livin
 | `qualitytools/QualityDurability.java` | Wear / break / restore (`>51%` restores `QualityBase`, `26–51%` Broken→`gray` wear); Salvage skip |
 | `qualitytools/QualityRuneAnvilRecipe.java` | Dawnstone recipes (Embers import only here + register) |
 | `mixin/MixinTileEntityLockableLoot.java` | `fillWithLoot` stamp when loot actually generated. `mixins.aqtweaks.early.json` |
-| `mixin/MixinItemStackQualityDurability.java` | `attemptDamageItem` + `setItemDamage`. `mixins.aqtweaks.early.json` |
+| `mixin/MixinItemStackQualityDurability.java` | `attemptDamageItem` + `setItemDamage`, and `damageItem` HEAD and RETURN (a flag so a dark-gray tool keeps one use inside `damageItem`; `MixinItemStackDurability` clears it when its HEAD cancels `damageItem`, because the RETURN hook then does not run). `mixins.aqtweaks.early.json` |
 | `mixin/qualitytools/MixinCommonEventHandler.java` | Skip living-update stamp |
 | `mixin/qualitytools/MixinTileEntityReforgingStation.java` | Sync QualityBase after reforge |
 | `mixin/qualitytools/MixinTileEntityDawnstoneAnvil.java` | Failed-rune action bar |

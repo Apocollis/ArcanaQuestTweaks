@@ -156,6 +156,24 @@ public final class StealthPerf {
                 it.remove();
             }
         }
+        // The seen map holds entities that reference the player key, so the weak key alone never lets it go.
+        SEEN.values().removeIf(m -> now - m.tick > 40L || now < m.tick);
+    }
+
+    /** Drops both memos of a player (logout). */
+    public static void forget(EntityPlayerMP player) {
+        TRACKER.remove(player);
+        SEEN.remove(player);
+    }
+
+    /** Server bus handler: clears a player's memos on logout. Registered when Dynamic Stealth is loaded. */
+    public static final class Events {
+        @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+        public void onLogout(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent event) {
+            if (event.player instanceof EntityPlayerMP) {
+                forget((EntityPlayerMP) event.player);
+            }
+        }
     }
 
     // --- visibility packet memo ---
@@ -176,6 +194,10 @@ public final class StealthPerf {
         m.tick = player.world.getTotalWorldTime();
         m.dim = player.dimension;
         m.map = map;
+        if (m.tick >= nextPrune) {
+            nextPrune = m.tick + 200L;
+            prune(m.tick);
+        }
     }
 
     private static double sq(double v) {

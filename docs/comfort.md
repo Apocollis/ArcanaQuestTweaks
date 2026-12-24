@@ -1,6 +1,6 @@
-# Comfort module (1.10)
+# Comfort module
 
-Last updated: 2026-11-20. Player homes (cached whole-build scoring) added.
+Last updated: 2026-12-24. Player homes (cached whole-build scoring) added.
 
 JSON (two files under `config/arcanaquesttweaks/`):
 
@@ -17,7 +17,7 @@ There is no Forge `@Config` for comfort and no mixin into those mods. Missing mo
 
 A homestead rest loop: scan nearby cozy blocks and tamed pets, add potion bonuses and a small sitting or lying bonus, subtract player-state penalties, then grant **Rested** (registry `aqtweaks:homestead`). Rested lingers after the player leaves. While they are resting at home it is held at full duration, and **Hearthside** (registry `aqtweaks:clarity`, class `PotionClarity`) shows the at-home temporary-warp cleanse when Thaumcraft is loaded. Hearthside ends with the resting state. Also grants Simple Difficulty **cold resist** while standing in Biomes O' Plenty hot spring water.
 
-Category caps stay. Repeats of one family decay. Penalties **do not** have a global cap. A cave and a garden both count. There is no roof gate. The shell tag only changes structure decay, and `non_shell_weight` can discount blocks the rays did not hit. A new settings file uses thresholds **24 / 48 / 66**. A file that already has the three threshold keys keeps those numbers.
+Category caps stay. Repeats of one family decay. Penalties **do not** have a global cap. A cave and a garden both count. There is no roof gate. The shell tag only changes structure decay, and `non_shell_weight` can discount blocks the rays did not hit. A new settings file uses thresholds **15 / 40 / 60** (the shipped DEVBOX values). A file that already has the three threshold keys keeps those numbers.
 
 ## How parent/vanilla pieces work
 
@@ -75,7 +75,7 @@ Then add **all** active `bonuses.effects` amounts and the sitting or lying bonus
 
 `effective_score = max(0, cozy + bonuses − penalties)`.
 
-Thresholds are floats in JSON. A **new** file uses 24 / 48 / 66. A file that already stores the three keys keeps those numbers (the DEVBOX file is still 15 / 40 / 60). They set the **maximum** band the score allows. Warp and the native bonuses use the **granted** band:
+Thresholds are floats in JSON. A **new** file uses 15 / 40 / 60, the same as the shipped DEVBOX file. A file that already stores the three keys keeps those numbers. They set the **maximum** band the score allows. Warp and the native bonuses use the **granted** band:
 
 | Granted | After | Rested | At home |
 | --- | --- | --- | --- |
@@ -130,9 +130,9 @@ Both files load in `ComfortConfigLoader.load` from preInit. `/aqcomfort reload` 
 ```json
 {
   "pet_comfort_value": 3.0,
-  "threshold_homestead_1": 24.0,
-  "threshold_homestead_2": 48.0,
-  "threshold_homestead_3": 66.0,
+  "threshold_homestead_1": 15.0,
+  "threshold_homestead_2": 40.0,
+  "threshold_homestead_3": 60.0,
   "promote_ticks_2": 1200,
   "promote_ticks_3": 1200,
   "scan_radius": 12,
@@ -209,7 +209,7 @@ The four formula penalties are their own objects under `penalties`. A missing ob
 | Object | Key | Default | Meaning |
 | --- | --- | --- | --- |
 | (root) | `pet_comfort_value` | 3.0 | Cozy value per owned tamed pet (`±16` box) |
-| (root) | `threshold_homestead_1` / `2` / `3` | 24.0 / 48.0 / 66.0 | Minimum effective score per band (existing files keep their stored keys) |
+| (root) | `threshold_homestead_1` / `2` / `3` | 15.0 / 40.0 / 60.0 | Minimum effective score per band (existing files keep their stored keys) |
 | (root) | `promote_ticks_2` / `promote_ticks_3` | 1200 / 1200 | Resting ticks needed to promote I→II and II→III |
 | (root) | `scan_radius` / `scan_dy` | 12 / 2 | Outside-home scan box (`25×5×25`) |
 | (root) | `repeat_decay` | 0.6 | Geometric repeat multiplier per family inside a category |

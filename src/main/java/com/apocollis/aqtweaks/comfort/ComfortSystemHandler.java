@@ -97,9 +97,9 @@ public class ComfortSystemHandler {
     static long DAMAGE_COOLDOWN_TICKS = 600L;
     static long ATTACK_COOLDOWN_TICKS = 300L;
     static float PET_COMFORT_VALUE = 3.0f;
-    public static float THRESHOLD_HOMESTEAD_1 = 24.0f;
-    public static float THRESHOLD_HOMESTEAD_2 = 48.0f;
-    public static float THRESHOLD_HOMESTEAD_3 = 66.0f;
+    public static float THRESHOLD_HOMESTEAD_1 = 15.0f;
+    public static float THRESHOLD_HOMESTEAD_2 = 40.0f;
+    public static float THRESHOLD_HOMESTEAD_3 = 60.0f;
     static long PROMOTE_TICKS = 1200L;
     static long PROMOTE_TICKS_2 = 1200L;
     static long PROMOTE_TICKS_3 = 1200L;

@@ -280,7 +280,8 @@ public class MoonfrostHandler {
             if (rate > 0) {
                 base = rate;
             }
-        } catch (Throwable ignored) {
+        } catch (RuntimeException | LinkageError t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("MoonfrostHandler.baseRate", t);
         }
         return base;
     }
@@ -302,7 +303,8 @@ public class MoonfrostHandler {
             } else {
                 com.elenai.elenaidodge2.api.FeathersHelper.decreaseRegenModifier(player, -diff);
             }
-        } catch (Throwable ignored) {
+        } catch (RuntimeException | LinkageError t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("MoonfrostHandler.regenModifier", t);
             return;
         }
         if (target == 0) {
@@ -315,8 +317,9 @@ public class MoonfrostHandler {
     private static void decreaseStamina(EntityPlayerMP player, int amount) {
         if (!Loader.isModLoaded("elenaidodge2")) return;
         try {
-            com.elenai.elenaidodge2.api.FeathersHelper.decreaseFeathers(player, amount);
-        } catch (Throwable ignored) {
+            com.apocollis.aqtweaks.stamina.StaminaFeathers.decreaseFeathers(player, amount);
+        } catch (RuntimeException | LinkageError t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("MoonfrostHandler.decreaseStamina", t);
         }
     }
 

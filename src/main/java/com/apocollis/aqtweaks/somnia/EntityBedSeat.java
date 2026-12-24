@@ -73,7 +73,9 @@ public class EntityBedSeat extends Entity {
         Block block = state.getBlock();
         if (block.isBed(state, world, pos, null)) return true;
         String name = block.getClass().getName();
-        return name.contains("BlockHammock") || name.contains("BlockSleepingBag") || name.contains("BlockBase");
+        // Comforts: hammock, sleeping bag and their shared c4.comforts BlockBase (not any mod's class named BlockBase).
+        return name.contains("BlockHammock") || name.contains("BlockSleepingBag")
+                || name.equals("c4.comforts.common.blocks.BlockBase");
     }
 
     public static boolean isSeatAt(World world, BlockPos pos) {

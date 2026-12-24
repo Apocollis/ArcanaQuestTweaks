@@ -120,8 +120,9 @@ public class AetherSquallHandler {
 
     private static void drainFeather(EntityPlayerMP player) {
         try {
-            com.elenai.elenaidodge2.api.FeathersHelper.decreaseFeathers(player, 1);
-        } catch (Throwable ignored) {
+            com.apocollis.aqtweaks.stamina.StaminaFeathers.decreaseFeathers(player, 1);
+        } catch (RuntimeException | LinkageError t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("AetherSquallHandler.drainFeather", t);
         }
     }
 

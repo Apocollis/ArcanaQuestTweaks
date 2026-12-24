@@ -155,6 +155,7 @@ public final class VillageLandHelper {
         try {
             return new StashKey(world.getSeed(), world.provider.getDimension());
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.stashKey", t);
             return null;
         }
     }
@@ -279,7 +280,8 @@ public final class VillageLandHelper {
         try {
             ResourceLocation name = state.getBlock().getRegistryName();
             return name != null && "biomesoplenty".equals(name.getNamespace()) && "mud".equals(name.getPath());
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.isBopMud", t);
             return false;
         }
     }
@@ -669,7 +671,8 @@ public final class VillageLandHelper {
         if (realistic == null) return null;
         try {
             return realistic.baseBiome();
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.landscapeBaseBiome", t);
             return null;
         }
     }
@@ -691,7 +694,8 @@ public final class VillageLandHelper {
             }
             var riverType = realistic.getRiverType();
             return riverType != null && isNeverRaiseBiome(riverType.getBiome());
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.isRiverOverlayWatercourse", t);
             return false;
         }
     }
@@ -812,7 +816,8 @@ public final class VillageLandHelper {
             }
             if (swampTaggedUncached(biome)) return false;
             return BiomeDictionary.hasType(biome, BiomeDictionary.Type.WATER);
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.isOceanBiomeUncached", t);
             return false;
         }
     }
@@ -827,7 +832,8 @@ public final class VillageLandHelper {
             if (biome.getRegistryName() == null) return false;
             String name = biome.getRegistryName().toString().toLowerCase();
             return name.contains("river") && !name.contains("dried");
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.isOceanOrRiverBiomeUncached", t);
             return false;
         }
     }
@@ -839,7 +845,8 @@ public final class VillageLandHelper {
             }
             if (biome.getRegistryName() == null) return false;
             return biome.getRegistryName().toString().toLowerCase().contains("beach");
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.isBeachBiomeUncached", t);
             return false;
         }
     }
@@ -855,7 +862,8 @@ public final class VillageLandHelper {
                     || name.contains("wetland") || name.contains("bayou")
                     || name.contains("mangrove") || name.contains("fen")
                     || name.contains("moor") || name.contains("peat") || name.contains("muskeg");
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.swampTaggedUncached", t);
             return false;
         }
     }
@@ -866,7 +874,8 @@ public final class VillageLandHelper {
             String name = biome.getRegistryName().toString().toLowerCase();
             return name.contains("ocean") || name.contains("kelp") || name.contains("coral")
                     || name.contains("reef") || name.contains("atoll") || name.contains("lagoon");
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.oceanLikeName", t);
             return false;
         }
     }
@@ -913,7 +922,8 @@ public final class VillageLandHelper {
                     if (list instanceof List) {
                         ((List<?>) list).remove(placed);
                     }
-                } catch (Throwable ignored) {
+                } catch (Throwable t) {
+                    com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.removeVillagePiece", t);
                 }
             }
         }
@@ -1597,7 +1607,8 @@ public final class VillageLandHelper {
         SAMPLING.set(SAMPLING.get() + 1);
         try {
             return heightAt(gen.getLandscape(provider, new ChunkPos(x >> 4, z >> 4)), x, z);
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.sampleNoise", t);
             return Float.NaN;
         } finally {
             SAMPLING.set(Math.max(0, SAMPLING.get() - 1));
@@ -1644,7 +1655,8 @@ public final class VillageLandHelper {
             BiomeProvider provider = world != null ? world.getBiomeProvider() : null;
             if (provider == null) return null;
             return gen.getLandscape(provider, new ChunkPos(x >> 4, z >> 4));
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.sampleLandscape", t);
             return null;
         } finally {
             SAMPLING.set(Math.max(0, SAMPLING.get() - 1));

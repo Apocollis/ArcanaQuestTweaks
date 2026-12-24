@@ -62,6 +62,7 @@ public class AurorianSteelParagonTrait extends ParagonTrait {
         level(stack, player);
     }
 
+    @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
     @Override
     public void addTooltip(ItemStack stack, TartariteKind kind, World world, List<String> tooltip, ITooltipFlag flag) {
         AurorianSteelHelper.getAurorianSteelInfo(stack, world, tooltip, flag);

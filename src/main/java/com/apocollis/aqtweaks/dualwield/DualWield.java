@@ -95,6 +95,23 @@ public final class DualWield {
                 OffhandRules.parseCat(DualWieldConfig.maxMainHandCategory, Cat.MEDIUM));
     }
 
+    /**
+     * Why a right-click with a weapon in the offhand does not dual wield, for the action bar notice. NONE when the pair
+     * is allowed or when this is not an attempt to dual wield (no weapon in either hand, a throwable or parrying
+     * offhand whose own right-click applies, an offhand use action that is blocked such as a bow or food).
+     */
+    public static OffhandRules.Deny deniedReason(EntityPlayer player) {
+        if (!DualWieldConfig.enable || player == null || player.isSpectator()) return OffhandRules.Deny.NONE;
+        ItemStack main = player.getHeldItemMainhand();
+        ItemStack off = player.getHeldItemOffhand();
+        if (!mainUsable(main) || !offhandUsable(player, off) || kindOf(off) != Kind.NONE) return OffhandRules.Deny.NONE;
+        Cat offCat = catOf(off);
+        boolean twin = offCat == Cat.MEDIUM && DualWieldConfig.mediumNeedsPerk && hasTwinBlades(player);
+        OffhandRules.Deny d = OffhandRules.denyReason(catOf(main), offCat, twin, DualWieldConfig.mediumNeedsPerk,
+                OffhandRules.parseCat(DualWieldConfig.maxMainHandCategory, Cat.MEDIUM));
+        return d == OffhandRules.Deny.NOT_A_PAIR ? OffhandRules.Deny.NONE : d;
+    }
+
     public static OffhandRules.Speed pairSpeed(EntityPlayer player) {
         return OffhandRules.speed(catOf(player.getHeldItemMainhand()), catOf(player.getHeldItemOffhand()));
     }

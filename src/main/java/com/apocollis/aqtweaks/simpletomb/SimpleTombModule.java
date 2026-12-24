@@ -166,15 +166,20 @@ public final class SimpleTombModule {
 
                         net.minecraftforge.items.IItemHandler inv = ctx.createdTomb.getCapability(
                                 net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, null);
-                        if (inv != null) {
-                            int emptySlot = TombSlotMaps.findFirstEmptySlot(inv);
-                            if (emptySlot != -1) {
-                                inv.insertItem(emptySlot, stripped, false);
-                                ctx.slotMappings.add(new TombSlotMaps.SlotMapping(emptySlot, type, targetSlot));
-                                ctx.backupEntries.add(new TombBackupSaveData.BackupEntry(type, targetSlot, stripped.copy()));
-                                entityItem.setItem(ItemStack.EMPTY);
-                                it.remove();
-                            }
+                        int emptySlot = inv == null ? -1 : TombSlotMaps.findFirstEmptySlot(inv);
+                        ItemStack rest = emptySlot == -1 ? stripped : inv.insertItem(emptySlot, stripped, false);
+                        if (rest.getCount() < stripped.getCount()) {
+                            ItemStack stored = stripped.copy();
+                            stored.shrink(rest.getCount());
+                            ctx.slotMappings.add(new TombSlotMaps.SlotMapping(emptySlot, type, targetSlot));
+                            ctx.backupEntries.add(new TombBackupSaveData.BackupEntry(type, targetSlot, stored.copy()));
+                        }
+                        if (rest.isEmpty()) {
+                            entityItem.setItem(ItemStack.EMPTY);
+                            it.remove();
+                        } else {
+                            // Not stored (no free tomb slot, or the part that did not fit): drop it without the tag.
+                            entityItem.setItem(rest);
                         }
                     }
                 }

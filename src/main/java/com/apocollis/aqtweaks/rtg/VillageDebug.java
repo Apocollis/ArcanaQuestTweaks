@@ -45,6 +45,7 @@ public final class VillageDebug {
         try {
             message = args == null || args.length == 0 ? format : String.format(format, args);
         } catch (Throwable t) {
+            // Debug log only: a bad format string falls back to the raw text.
             message = format;
         }
         write(message);
@@ -71,6 +72,7 @@ public final class VillageDebug {
                 Files.write(path, Collections.singletonList(line), StandardCharsets.UTF_8,
                         StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             } catch (Throwable ignored) {
+                // Debug log only: a failed write must never break worldgen.
             }
         }
     }

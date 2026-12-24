@@ -1,6 +1,6 @@
-# Better Mineshafts module (1.9)
+# Better Mineshafts module
 
-Last updated: 2026-09-18. Vanilla inherited `@Shadow` on BM classes: see the note on `remap = false` annotation strings in the README (Cleanroom named supers).
+Last updated: 2026-12-24. Vanilla inherited `@Shadow` on BM classes: see the note on `remap = false` annotation strings in the README (Cleanroom named supers).
 
 Optional mixin layer if YUNG’s Better Mineshafts is present (`mixins.aqtweaks.bettermineshafts.json`, `required: false`). Tweaks Forge cfg: `aqtweaks_bettermineshafts.cfg`.
 

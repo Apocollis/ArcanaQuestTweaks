@@ -7,6 +7,7 @@ import com.apocollis.aqtweaks.network.PacketOffhandAttack;
 import com.apocollis.aqtweaks.network.PacketOffhandUse;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -36,6 +37,9 @@ public final class DualWieldClient {
 
     private static final boolean DSS = Loader.isModLoaded("dynamicswordskills");
 
+    private static final int NOTICE_GAP_TICKS = 20;
+
+    private long lastNotice = -1;
     private boolean holding;
     private boolean started;
     private int heldTicks;
@@ -88,7 +92,10 @@ public final class DualWieldClient {
             return;
         }
         if (player == null || mc.currentScreen != null || !mc.inGameHasFocus || player.isHandActive()) return;
-        if (!DualWield.eligiblePair(player)) return;
+        if (!DualWield.eligiblePair(player)) {
+            if (DualWieldConfig.deniedNotice && !lookingAtBlock(mc)) notifyDenied(mc, player);
+            return;
+        }
         DualWield.Kind kind = DualWield.kindOf(player.getHeldItemOffhand());
         Entity target = target(mc, player);
         if (kind == DualWield.Kind.NONE) {
@@ -111,6 +118,29 @@ public final class DualWieldClient {
         // Tap-to-swing is off: vanilla starts the use at once, which the gate allows through a token.
         ArcanaQuestTweaks.NETWORK.sendToServer(new PacketOffhandUse());
         DualUseGate.clientAllow = true;
+    }
+
+    /** Action bar line saying why this right-click does not dual wield. The click itself stays vanilla's. */
+    private void notifyDenied(Minecraft mc, EntityPlayerSP player) {
+        if (mc.world == null) return;
+        long since = mc.world.getTotalWorldTime() - lastNotice;
+        if (lastNotice >= 0 && since >= 0 && since < NOTICE_GAP_TICKS) return; // a negative gap is another world
+        String key;
+        switch (DualWield.deniedReason(player)) {
+            case HEAVY_OFFHAND:
+                key = "aqtweaks.dualwield.denied.heavy_offhand";
+                break;
+            case MAIN_TOO_HEAVY:
+                key = "aqtweaks.dualwield.denied.main_too_heavy";
+                break;
+            case MEDIUM_NEEDS_PERK:
+                key = "aqtweaks.dualwield.denied.medium_needs_perk";
+                break;
+            default:
+                return;
+        }
+        lastNotice = mc.world.getTotalWorldTime();
+        mc.ingameGUI.setOverlayMessage(I18n.format(key), false);
     }
 
     private void release(Minecraft mc) {

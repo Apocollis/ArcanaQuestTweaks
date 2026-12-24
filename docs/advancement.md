@@ -1,6 +1,6 @@
-# Advancement module (1.9)
+# Advancement module
 
-Last updated: 2026-09-10.
+Last updated: 2026-12-24.
 
 No Tweaks cfg. No bus handler. Optional mixin if Animania Base is present.
 

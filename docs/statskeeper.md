@@ -1,6 +1,6 @@
-# Stats Keeper module (1.9)
+# Stats Keeper module
 
-Last updated: 2026-09-16.
+Last updated: 2026-12-24.
 
 No mixin. Optional bus handler if Stats Keeper is present. Tweaks cfg: `config/arcanaquesttweaks/aqtweaks_statskeeper.cfg`.
 

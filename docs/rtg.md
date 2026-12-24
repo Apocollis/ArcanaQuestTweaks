@@ -1,6 +1,6 @@
-# RTG module (1.9)
+# RTG module
 
-Last updated: 2026-10-26.
+Last updated: 2026-12-24.
 
 This is the RTG module: village flatten/placement, then post-terrain structure skip/settle. Locked intent, current pipeline, and why earlier approaches were dropped. Read this before changing village flatten, spawn veto, piece retry, or shrine/house/hut land settle.
 
@@ -53,7 +53,7 @@ Keep **what** villages create (vanilla pieces + Recurrent Complex, plus at most 
 
 ## Hard constraints
 
-- Stay version **1.9**.
+- Stay on version **1.12** unless asked to bump.
 - **New chunks only.** Flattening writes RTG `landscape.noise` before `generateTerrain`. Village-pad columns are resealed after caves/ravines. Existing chunks are not recarved.
 - RTG jar in this pack: `RTG-1.12.2-9.0.4.jar`. RTG has **no** village terrain queue of its own (its `LatePopulatingChunk` queue is for post-terrain populate only).
 - Production RTG chunk method is `func_185932_a` (`remap = false`). Injects that replace the return need `CallbackInfoReturnable<Chunk>`.

@@ -1,4 +1,4 @@
-# Dynamic Stealth server cost (1.10)
+# Dynamic Stealth server cost
 
 Tweaks trims the server cost of Dynamic Stealth (parent `dynamicstealth`, jar `DynamicStealth-1.12.2.120.jar`, plus `FantasticLib-1.12.2.070.jar` for `ImprovedRayTracing`; both compile-hard in `libs/`). **Nothing here changes a range, a threshold or a formula.** View ranges are not lowered. Rift tracking is handled separately (see [portal.md](portal.md) and `MixinDSEntityTrackerEntry`).
 
@@ -30,7 +30,7 @@ All in `dynamicstealth/StealthPerf.java`; mixins in `mixins.aqtweaks.dss.json` (
 
 | File | Role |
 | --- | --- |
-| `dynamicstealth/StealthPerf.java` | Memos (weak per-player maps, bounded and pruned every 200 ticks) and the ray chunk cache (thread-local, cleared at the end of each trace) |
+| `dynamicstealth/StealthPerf.java` | Memos (per-player maps: entries older than 40 ticks are pruned every 200 ticks, and both maps drop the player on logout through `StealthPerf.Events`, registered in `CommonProxy` when Dynamic Stealth is loaded; the seen map holds entities that reference the player, so the weak key alone never released it) and the ray chunk cache (thread-local, cleared at the end of each trace) |
 | `mixin/dss/MixinImprovedRayTracing.java`, `MixinDSVisibilityPacket.java`, `MixinDSEntityTrackerEntry.java` | Hooks above |
 
 ## Do not regress

@@ -148,6 +148,7 @@ public final class QuarkSpeleothemDecor {
         try {
             return state.isFullBlock();
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("QuarkSpeleothemDecor.isFullSupport", t);
             return false;
         }
     }
@@ -175,6 +176,7 @@ public final class QuarkSpeleothemDecor {
                         return Speleothems.stone_speleothem;
                 }
             } catch (Throwable t) {
+                com.apocollis.aqtweaks.util.LogOnce.warn("QuarkSpeleothemDecor.speleothemFor", t);
                 return Speleothems.stone_speleothem;
             }
         }

@@ -61,4 +61,25 @@ class OffhandRulesTest {
         assertEquals(3.0, OffhandRules.attackSpeed(-1.0, 0.0, 1.0), 1e-9);
         assertEquals(4.4, OffhandRules.attackSpeed(0.0, 0.0, 1.1), 1e-9);
     }
-}
+
+    @Test
+    void denyReasonNamesTheRefusal() {
+        assertEquals(OffhandRules.Deny.NONE, OffhandRules.denyReason(Cat.LIGHT, Cat.LIGHT, false, true, Cat.MEDIUM));
+        assertEquals(OffhandRules.Deny.HEAVY_OFFHAND, OffhandRules.denyReason(Cat.LIGHT, Cat.HEAVY, true, false, Cat.MEDIUM));
+        assertEquals(OffhandRules.Deny.MAIN_TOO_HEAVY, OffhandRules.denyReason(Cat.HEAVY, Cat.LIGHT, true, false, Cat.MEDIUM));
+        assertEquals(OffhandRules.Deny.MAIN_TOO_HEAVY, OffhandRules.denyReason(Cat.MEDIUM, Cat.LIGHT, false, true, Cat.LIGHT));
+        assertEquals(OffhandRules.Deny.MEDIUM_NEEDS_PERK, OffhandRules.denyReason(Cat.MEDIUM, Cat.MEDIUM, false, true, Cat.MEDIUM));
+        assertEquals(OffhandRules.Deny.NOT_A_PAIR, OffhandRules.denyReason(Cat.NONE, Cat.LIGHT, false, true, Cat.MEDIUM));
+        assertEquals(OffhandRules.Deny.NOT_A_PAIR, OffhandRules.denyReason(Cat.LIGHT, Cat.NONE, false, true, Cat.MEDIUM));
+        // Both refusals apply: the heavy offhand is named first.
+        assertEquals(OffhandRules.Deny.HEAVY_OFFHAND, OffhandRules.denyReason(Cat.HEAVY, Cat.HEAVY, false, true, Cat.MEDIUM));
+    }
+
+    @Test
+    void pairAllowedAgreesWithDenyReason() {
+        for (Cat m : Cat.values()) for (Cat o : Cat.values()) for (Cat max : Cat.values())
+            for (boolean twin : new boolean[] {false, true}) for (boolean needs : new boolean[] {false, true}) {
+                assertEquals(OffhandRules.denyReason(m, o, twin, needs, max) == OffhandRules.Deny.NONE,
+                        OffhandRules.pairAllowed(m, o, twin, needs, max));
+            }
+    }}

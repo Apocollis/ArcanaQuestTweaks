@@ -18,8 +18,9 @@ import java.util.Map;
  */
 public final class StaminaFeathers {
 
-    private static Map<Item, Double> weightCache = new java.util.HashMap<>();
-    private static String[] lastWeightsArray;
+    // Read from the client and server threads: the map is built whole and then published.
+    private static volatile Map<Item, Double> weightCache = new java.util.HashMap<>();
+    private static volatile String[] lastWeightsArray;
 
     private StaminaFeathers() {}
 
@@ -53,6 +54,7 @@ public final class StaminaFeathers {
     public static int getBaseWeight(EntityPlayer player) {
         String[] weights = com.elenai.elenaidodge2.ModConfig.common.weights.weights;
         if (weights == null || weights.length == 0) return 0;
+        Map<Item, Double> weightCache = StaminaFeathers.weightCache;
         if (weights != lastWeightsArray) {
             Map<Item, Double> rebuilt = new java.util.HashMap<>();
             for (String entry : weights) {
@@ -62,6 +64,7 @@ public final class StaminaFeathers {
                 if (item == null || rebuilt.containsKey(item)) continue;
                 rebuilt.put(item, Double.parseDouble(itemAndVal[1]));
             }
+            StaminaFeathers.weightCache = rebuilt;
             weightCache = rebuilt;
             lastWeightsArray = weights;
         }

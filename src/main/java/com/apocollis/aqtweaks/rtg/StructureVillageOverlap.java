@@ -179,6 +179,7 @@ public final class StructureVillageOverlap {
         try {
             return findVillageGenerator(world.getChunkProvider(), seen, 0);
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("StructureVillageOverlap.findVillageGenerator", t);
             return null;
         }
     }
@@ -192,6 +193,7 @@ public final class StructureVillageOverlap {
         try {
             return findRtgGenerator(world.getChunkProvider(), seen, 0);
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("StructureVillageOverlap.findRtgGenerator", t);
             return null;
         }
     }
@@ -226,6 +228,7 @@ public final class StructureVillageOverlap {
             try {
                 fields = type.getDeclaredFields();
             } catch (Throwable t) {
+                // Reflection probe over the class hierarchy: a class that refuses getDeclaredFields is skipped on purpose.
                 continue;
             }
             for (Field field : fields) {
@@ -259,6 +262,7 @@ public final class StructureVillageOverlap {
             try {
                 fields = type.getDeclaredFields();
             } catch (Throwable t) {
+                // Reflection probe over the class hierarchy: a class that refuses getDeclaredFields is skipped on purpose.
                 continue;
             }
             for (Field field : fields) {

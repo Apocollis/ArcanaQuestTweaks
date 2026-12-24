@@ -10,9 +10,9 @@ import java.util.Map;
  */
 public class ComfortSettings {
     public float pet_comfort_value = 3.0f;
-    public float threshold_homestead_1 = 24.0f;
-    public float threshold_homestead_2 = 48.0f;
-    public float threshold_homestead_3 = 66.0f;
+    public float threshold_homestead_1 = 15.0f;
+    public float threshold_homestead_2 = 40.0f;
+    public float threshold_homestead_3 = 60.0f;
     public long promote_ticks = 1200;
     public long promote_ticks_2 = 1200;
     public long promote_ticks_3 = 1200;

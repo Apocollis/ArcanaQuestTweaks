@@ -1,6 +1,6 @@
-# Backpacks module (1.10)
+# Backpacks module
 
-Last updated: 2026-12-03.
+Last updated: 2026-12-24.
 
 Config: `config/arcanaquesttweaks/aqtweaks_backpacks.cfg`. Handler class `backpacks/BackpackRightClickGuard.java`, registered in `CommonProxy` when `wearablebackpacks` is loaded. Matches `wearablebackpacks:backpack` by registry name; no parent types.
 

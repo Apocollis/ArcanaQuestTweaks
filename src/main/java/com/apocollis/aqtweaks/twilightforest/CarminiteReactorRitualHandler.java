@@ -161,12 +161,13 @@ public class CarminiteReactorRitualHandler {
             return;
         }
 
-        if (isRitualActive(world, pos)) {
-            event.setCanceled(true);
-            return;
-        }
-
+        // The ritual list is server state (the server tick adds and removes entries); the client never reads it, so the
+        // single-player client thread cannot iterate it while the server changes it. The client just takes the click.
         if (!world.isRemote) {
+            if (isRitualActive(world, pos)) {
+                event.setCanceled(true);
+                return;
+            }
             startRitual(world, pos);
             if (!player.capabilities.isCreativeMode) {
                 held.shrink(1);

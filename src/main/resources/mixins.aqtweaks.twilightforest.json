@@ -7,8 +7,10 @@
   "injectors": {"defaultRequire": 1},
   "mixins": [
     "MixinTFCommonProxy",
-    "MixinTFClientProxy",
     "MixinStructureClearedTrigger",
     "MixinTrophyPedestalTrigger"
+  ],
+  "client": [
+    "MixinTFClientProxy"
   ]
 }

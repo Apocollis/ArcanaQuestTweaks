@@ -1,6 +1,6 @@
-# Recipes (Forge CraftingHelper) (1.9)
+# Recipes (Forge CraftingHelper)
 
-Last updated: 2026-09-10.
+Last updated: 2026-12-24.
 
 No dedicated cfg. Small loader fix, not a gameplay module. Mixin lives in **required** `mixins.aqtweaks.json` (`MixinCraftingHelperFindFiles`). Forge is always present; this is not optional. Mixin json `compatibilityLevel` is **JAVA_21**.
 

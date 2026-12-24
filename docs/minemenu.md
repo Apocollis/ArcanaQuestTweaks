@@ -1,6 +1,6 @@
-# MineMenu module (1.9)
+# MineMenu module
 
-Last updated: 2026-09-23.
+Last updated: 2026-12-24.
 
 Config: `config/arcanaquesttweaks/aqtweaks_minemenu.cfg`. Client-only vanilla mixins. No MineMenu jar, no MineMenu types, no `@Mod` dependency.
 

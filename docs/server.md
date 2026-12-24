@@ -1,6 +1,6 @@
-# Server module (1.9)
+# Server module
 
-Last updated: 2026-10-19.
+Last updated: 2026-12-24.
 
 Dedicated-server fixes for parent mods that call client-only (`@SideOnly(CLIENT)`) vanilla members from common code. No bus handler, no config. One optional mixin json per parent, queued only when that parent is loaded.
 

@@ -42,6 +42,7 @@ public final class PrimerAccess {
         try {
             return world.provider.getDimension();
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("PrimerAccess.dimensionOf", t);
             return Integer.MIN_VALUE;
         }
     }
@@ -52,6 +53,7 @@ public final class PrimerAccess {
             IBlockState state = primer.getBlockState(x, y, z);
             return state != null ? state : air();
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("PrimerAccess.getBlockState", t);
             return air();
         }
     }
@@ -69,6 +71,7 @@ public final class PrimerAccess {
             Block block = state.getBlock();
             return block != null ? block : Blocks.AIR;
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("PrimerAccess.getBlock", t);
             return Blocks.AIR;
         }
     }
@@ -79,6 +82,7 @@ public final class PrimerAccess {
             Material material = state.getMaterial();
             return material != null ? material : Material.AIR;
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("PrimerAccess.getMaterial", t);
             return Material.AIR;
         }
     }

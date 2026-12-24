@@ -71,7 +71,18 @@ Each file covers: what Tweaks changes, how the **parent mod** implements the fea
 
 Astral surface shrines, Bewitchment Cambion houses, and Mystical World thatch huts are **not** separate modules. They are post-terrain structure settle/skip under [rtg.md](rtg.md). Ritual warp is [bewitchment.md](bewitchment.md). Cambion **worldgen** is RTG.
 
-Shared helper `util/LogOnce`: the silent fallbacks in RTG village worldgen (`VillageLandHelper`, `VillagePlate`, `VillageRelight`, `VillageRoadStamper`, `StructureAccess`, `StructureVillageOverlap`, `CommandAqVillage`), `depths/PrimerAccess` and `simpledifficulty/DynamicModifierInsulation` keep their fallback but log one WARN (with the stack) the first time each call site fails.
+### Shared helpers (`util/`, `compat/`)
+
+| Class | Use it for |
+| --- | --- |
+| `util/LogOnce` | `LogOnce.warn(site, t)` in a catch that falls back on purpose: the fallback stays, and the first failure of each call site logs one WARN with the stack. Use it wherever a fault is not expected (a parent API that is `required-after`, a vanilla call); a catch that is the normal path (a reflection probe for an optional class) gets a one-line comment instead. Thread-safe. |
+| `util/AiTaskReport` | Used by `MixinEntityAITasks`: logs and resets an AI task that throws, instead of crashing the tick. |
+| `compat/BaubleTypeNames` | Pure name match for the BaublesEX legacy bauble types (tested without Baubles). |
+| `compat/crafttweaker/CTBewitchmentSpinningWheel` | CraftTweaker `mods.bewitchment.SpinningWheel` handler for the pack scripts. |
+
+`weather/Wildcard` (case-insensitive registry-name match with `*` wildcards, no regex) is shared by the hazard gear lists, the Moonfrost and nether gas rules and the Twilight Forest arcane item classifier; see [hazards.md](hazards.md).
+
+Shared helper `util/LogOnce` in worldgen: the silent fallbacks in RTG village worldgen (`VillageLandHelper`, `VillagePlate`, `VillageRelight`, `VillageRoadStamper`, `StructureAccess`, `StructureVillageOverlap`, `CommandAqVillage`), `depths/PrimerAccess` and `simpledifficulty/DynamicModifierInsulation` keep their fallback but log one WARN (with the stack) the first time each call site fails.
 
 ## How modules load
 

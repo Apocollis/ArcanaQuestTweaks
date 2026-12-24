@@ -43,10 +43,27 @@ public final class GearStats {
 
     private static final Resolved NONE = new Resolved();
     private static final Map<Item, Resolved> CACHE = new ConcurrentHashMap<>();
-    private static String[] toolSource, armorSource, itemSource;
-    private static Map<String, double[]> tools = new java.util.HashMap<>();
-    private static Map<String, double[]> armors = new java.util.HashMap<>();
-    private static Map<String, double[]> items = new java.util.HashMap<>();
+
+    /** The parsed tables and the config arrays they came from, swapped as one (read from the client and server threads). */
+    private static final class Tables {
+        final String[] toolSource, armorSource, itemSource;
+        final Map<String, double[]> tools, armors, items;
+
+        Tables(String[] toolSource, String[] armorSource, String[] itemSource) {
+            this.toolSource = toolSource;
+            this.armorSource = armorSource;
+            this.itemSource = itemSource;
+            this.tools = toolSource == null ? java.util.Collections.emptyMap() : GearStatMap.parse(toolSource, 4);
+            this.armors = armorSource == null ? java.util.Collections.emptyMap() : GearStatMap.parse(armorSource, 3);
+            this.items = itemSource == null ? java.util.Collections.emptyMap() : GearStatMap.parse(itemSource, 6);
+        }
+
+        boolean matches(ArcanaQuestTweaksConfig.GearStatsGeneral cfg) {
+            return cfg.toolMaterials == toolSource && cfg.armorMaterials == armorSource && cfg.items == itemSource;
+        }
+    }
+
+    private static volatile Tables tables = new Tables(null, null, null);
 
     private GearStats() {}
 
@@ -169,30 +186,33 @@ public final class GearStats {
     private static Resolved resolve(Item item) {
         ArcanaQuestTweaksConfig.GearStatsGeneral cfg = ArcanaQuestTweaksConfig.GearStatsModuleConfig.general;
         if (!cfg.enable) return NONE;
-        refresh(cfg);
+        Tables t = tables(cfg);
         Resolved cached = CACHE.get(item);
         if (cached != null) return cached;
-        Resolved r = build(item);
-        CACHE.put(item, r);
+        Resolved r = build(item, t);
+        if (tables == t) CACHE.put(item, r);
         return r;
     }
 
-    private static synchronized void refresh(ArcanaQuestTweaksConfig.GearStatsGeneral cfg) {
-        if (cfg.toolMaterials != toolSource || cfg.armorMaterials != armorSource || cfg.items != itemSource) {
-            toolSource = cfg.toolMaterials;
-            armorSource = cfg.armorMaterials;
-            itemSource = cfg.items;
-            tools = GearStatMap.parse(toolSource, 4);
-            armors = GearStatMap.parse(armorSource, 3);
-            items = GearStatMap.parse(itemSource, 6);
-            CACHE.clear();
+    /** Lock-free when the config arrays are unchanged; a config reload re-parses once and clears the cache. */
+    private static Tables tables(ArcanaQuestTweaksConfig.GearStatsGeneral cfg) {
+        Tables t = tables;
+        if (t.matches(cfg)) return t;
+        synchronized (GearStats.class) {
+            t = tables;
+            if (!t.matches(cfg)) {
+                t = new Tables(cfg.toolMaterials, cfg.armorMaterials, cfg.items);
+                tables = t;
+                CACHE.clear();
+            }
+            return t;
         }
     }
 
-    private static Resolved build(Item item) {
+    private static Resolved build(Item item, Tables t) {
         Resolved r = new Resolved();
         ResourceLocation id = item.getRegistryName();
-        double[] byItem = id == null ? null : items.get(id.toString());
+        double[] byItem = id == null ? null : t.items.get(id.toString());
         if (byItem != null) {
             r.durability = byItem[0];
             r.efficiency = byItem[1];
@@ -202,7 +222,7 @@ public final class GearStats {
             r.pieceToughness = byItem[5];
         }
         if (item instanceof ItemArmor) {
-            double[] byMaterial = armors.get(ArmorMaterialNames.of(((ItemArmor) item).getArmorMaterial()));
+            double[] byMaterial = t.armors.get(ArmorMaterialNames.of(((ItemArmor) item).getArmorMaterial()));
             if (byMaterial != null) {
                 r.setArmor = byMaterial[0];
                 r.setToughness = byMaterial[1];
@@ -210,7 +230,7 @@ public final class GearStats {
             }
         } else {
             String material = ToolTierOverrides.materialName(item);
-            double[] byMaterial = material == null ? null : tools.get(material);
+            double[] byMaterial = material == null ? null : t.tools.get(material);
             if (byMaterial != null) {
                 if (Double.isNaN(r.durability)) r.durability = byMaterial[0];
                 if (Double.isNaN(r.efficiency)) r.efficiency = byMaterial[1];

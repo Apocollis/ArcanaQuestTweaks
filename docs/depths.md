@@ -1,6 +1,6 @@
-# Depths module (1.9)
+# Depths module
 
-Last updated: 2026-10-16.
+Last updated: 2026-12-24.
 
 Config: `config/arcanaquesttweaks/aqtweaks_depths.cfg`. **New chunks only** for carve/fill. Client fog/sky apply immediately.
 
@@ -22,7 +22,7 @@ Depths Update extends the Overworld to **Y = -64**. Several 1.12 gens still assu
 
 ## Hard constraints
 
-- Stay version **1.9**.
+- Stay on version **1.12** unless asked to bump.
 - Core worldgen mixins live in **required** `mixins.aqtweaks.json`. RTG, Depths Update, Better Caves, CoFH World, and Recurrent Complex are assumed present in this pack. The `HeightManager` lookup cache lives in optional `mixins.aqtweaks.depthsupdate.json` (`required: false`, `defaultRequire: 1`).
 - `MapGenBetterCaves` subclasses `MapGenCaves`. Cancel vanilla worms only when `this.getClass().getName()` is exactly `net.minecraft.world.gen.MapGenCaves`.
 - Production Better Caves carve method is `func_186125_a` (`remap = false` on the mixin class). Seam inject is `@At("RETURN")` — after BC, not instead of BC.

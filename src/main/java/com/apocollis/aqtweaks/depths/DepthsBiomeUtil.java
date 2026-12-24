@@ -57,7 +57,8 @@ public final class DepthsBiomeUtil {
                 biome = world.getBiomeProvider().getBiome(POS.get().setPos(x, 64, z), fallback);
             }
             return isWaterBiome(biome);
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("DepthsBiomeUtil.lookupColumn", t);
         }
         return false;
     }
@@ -77,7 +78,8 @@ public final class DepthsBiomeUtil {
                         || name.contains("beach") || name.contains("river")
                         || name.contains("coral") || name.contains("kelp");
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("DepthsBiomeUtil.isWaterBiome", t);
         }
         return false;
     }

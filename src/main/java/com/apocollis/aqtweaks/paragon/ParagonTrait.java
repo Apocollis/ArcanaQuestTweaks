@@ -92,5 +92,6 @@ public abstract class ParagonTrait {
     public void onSetJump(LivingEvent.LivingJumpEvent event, EntityPlayer player) {}
 
     /** Client: trait lines for the tooltip, after the standard header. */
+    @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
     public void addTooltip(ItemStack stack, TartariteKind kind, World world, List<String> tooltip, ITooltipFlag flag) {}
 }

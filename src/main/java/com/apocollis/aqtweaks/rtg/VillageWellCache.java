@@ -357,7 +357,8 @@ public final class VillageWellCache {
     private static boolean rawChunkExists(World world, int cx, int cz) {
         try {
             return world.isChunkGeneratedAt(cx, cz);
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillageWellCache.rawChunkExists", t);
             return false;
         }
     }
@@ -387,7 +388,8 @@ public final class VillageWellCache {
     private static long safeSeed(World world) {
         try {
             return world.getSeed();
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillageWellCache.safeSeed", t);
             return 0L;
         }
     }

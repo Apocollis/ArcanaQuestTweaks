@@ -1,8 +1,8 @@
-# Spawning module (1.10)
+# Spawning module
 
-Last updated: 2026-11-20. `MixinStructureCache` RETURN on `parseStructureData` is `cancellable = true` (Mixin 0.8 `setReturnValue`); `MixinInControlSpawnRules` in `mixins.aqtweaks.incontrol.json` intercepts In Control's `spawn.json` check/join handlers when `Spawn Rules Decide` is enabled. Cage `MixinMobSpawnerBaseLogic` is in `mixins.aqtweaks.early.json`.
+Last updated: 2026-12-24. `MixinStructureCache` RETURN on `parseStructureData` is `cancellable = true` (Mixin 0.8 `setReturnValue`); `MixinInControlSpawnRules` in `mixins.aqtweaks.incontrol.json` intercepts In Control's `spawn.json` check/join handlers when `Spawn Rules Decide` is enabled. Cage `MixinMobSpawnerBaseLogic` is in `mixins.aqtweaks.early.json`.
 
-Config: `config/arcanaquesttweaks/aqtweaks_spawning.cfg`. Pack lists: `config/arcanaquest/mob_overworldspawntype.json`, `mob_structurespawns.json`, `mob_spawnparties.json`, `mob_tier.json`, and `mob_spawnrules.cfg` (Tweaks does **not** ship or write these files). Always registered. Vanilla spawner mixins in **required** `mixins.aqtweaks.json`. Compile-hard InControl `1.12-3.10.4` (`after:incontrol`) plus nested McJtyTools `StructureCache`.
+Config: `config/arcanaquesttweaks/aqtweaks_spawning.cfg`. Pack lists: `config/arcanaquest/mob_overworldspawntype.json`, `mob_structurespawns.json`, `mob_spawnparties.json`, `mob_tier.json`, and `mob_spawnrules.cfg` (Tweaks does **not** ship or write these files). Always registered. Vanilla spawner mixins in **required** `mixins.aqtweaks.json`. Compile-hard InControl `1.12-3.10.5` (`after:incontrol`) plus nested McJtyTools `StructureCache`.
 
 ## Locked intent
 

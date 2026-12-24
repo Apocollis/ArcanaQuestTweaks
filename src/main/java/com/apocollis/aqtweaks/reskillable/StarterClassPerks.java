@@ -15,6 +15,7 @@ import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.entity.projectile.EntityTippedArrow;
 import net.minecraft.init.Items;
@@ -162,22 +163,34 @@ public class StarterClassPerks {
         stacks[0] = StarterPerkMath.stacksAfterBreak(stacks[0], last[0], now, cfg().veinRhythmWindowTicks,
                 cfg().veinRhythmMaxStacks);
         last[0] = now;
+        if (player instanceof EntityPlayerMP) {
+            com.apocollis.aqtweaks.ArcanaQuestTweaks.NETWORK.sendTo(
+                    new com.apocollis.aqtweaks.network.PacketVeinRhythm(stacks[0]), (EntityPlayerMP) player);
+        }
     }
 
+    /**
+     * Both sides: the client decides when a block finishes, so it applies the same multiplier from the stacks the server
+     * sends ({@code PacketVeinRhythm}); the server applies its own so its 70% progress check agrees.
+     */
     @SubscribeEvent
     public void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         EntityPlayer player = event.getEntityPlayer();
-        if (player == null || player.world.isRemote || player instanceof FakePlayer) return;
-        int[] stacks = VEIN_STACKS.get(player.getUniqueID());
-        if (stacks == null) return;
+        if (player == null || player instanceof FakePlayer) return;
+        int active;
+        if (player.world.isRemote) {
+            active = VeinRhythmClient.active(player.world, cfg().veinRhythmWindowTicks);
+        } else {
+            int[] stacks = VEIN_STACKS.get(player.getUniqueID());
+            long[] last = VEIN_LAST.get(player.getUniqueID());
+            if (stacks == null || last == null) return;
+            active = StarterPerkMath.activeStacks(stacks[0], last[0], player.world.getTotalWorldTime(),
+                    cfg().veinRhythmWindowTicks);
+        }
+        if (active <= 0) return;
         if (!PerkAccess.on(player, VEIN_RHYTHM, layouts().veinRhythm.enable)) return;
         if (!qualifies(player.getHeldItemMainhand(), event.getState())) return;
-        long[] last = VEIN_LAST.get(player.getUniqueID());
-        int active = StarterPerkMath.activeStacks(stacks[0], last[0], player.world.getTotalWorldTime(),
-                cfg().veinRhythmWindowTicks);
-        if (active > 0) {
-            event.setNewSpeed(event.getNewSpeed() * StarterPerkMath.breakSpeedMultiplier(active, cfg().veinRhythmBonusPerStack));
-        }
+        event.setNewSpeed(event.getNewSpeed() * StarterPerkMath.breakSpeedMultiplier(active, cfg().veinRhythmBonusPerStack));
     }
 
     /** Pickaxe-class tool on a block whose harvest tool is the pickaxe (stone and ores). */

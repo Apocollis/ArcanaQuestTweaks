@@ -1,6 +1,6 @@
-# Bewitchment module (1.9)
+# Bewitchment module
 
-Last updated: 2026-09-25.
+Last updated: 2026-12-24.
 
 Config: `config/arcanaquesttweaks/aqtweaks_bewitchment.cfg`. `BewitchmentRegistryHandler` registers on the Forge bus only if `bewitchment` is loaded.
 

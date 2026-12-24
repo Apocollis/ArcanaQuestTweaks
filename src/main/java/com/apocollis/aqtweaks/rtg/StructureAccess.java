@@ -332,6 +332,7 @@ public final class StructureAccess {
             try {
                 fields = type.getDeclaredFields();
             } catch (Throwable t) {
+                // Reflection probe over the class hierarchy: a class that refuses getDeclaredFields is skipped on purpose.
                 continue;
             }
             for (Field f : fields) {

@@ -35,6 +35,7 @@ public final class ChunkAccess {
         try {
             return world.getSeed();
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("ChunkAccess.getSeed", t);
             return 0L;
         }
     }
@@ -45,6 +46,7 @@ public final class ChunkAccess {
             IBlockState state = chunk.getBlockState(POS.get().setPos(x, y, z));
             return state != null ? state : air();
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("ChunkAccess.getBlockState", t);
             return air();
         }
     }
@@ -54,6 +56,7 @@ public final class ChunkAccess {
         try {
             return chunk.setBlockState(POS.get().setPos(x, y, z), state);
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("ChunkAccess.setBlockState", t);
             return null;
         }
     }

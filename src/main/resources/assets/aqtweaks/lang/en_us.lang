@@ -466,3 +466,6 @@ reskillable.unlock.aqtweaks.keen_edge=Keen Edge
 reskillable.unlock.aqtweaks.keen_edge.desc=Melee hits have a higher chance to land a critical hit, and the chance grows with your Attack level.
 reskillable.unlock.aqtweaks.twin_blades=Twin Blades
 reskillable.unlock.aqtweaks.twin_blades.desc=Lets you fight with a medium weapon in your off hand. Light weapons can always be used there. Heavy weapons cannot.
+aqtweaks.dualwield.denied.heavy_offhand=A heavy weapon cannot be dual wielded.
+aqtweaks.dualwield.denied.main_too_heavy=Your main hand weapon is too heavy to dual wield.
+aqtweaks.dualwield.denied.medium_needs_perk=Wielding a medium weapon in your offhand needs the Twin Blades perk.

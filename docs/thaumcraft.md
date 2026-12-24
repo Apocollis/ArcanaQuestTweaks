@@ -1,6 +1,6 @@
-# Thaumcraft module (1.9)
+# Thaumcraft module
 
-Last updated: 2026-11-20.
+Last updated: 2026-12-24.
 
 Config: `config/arcanaquesttweaks/aqtweaks_thaumcraft.cfg`. Event handler registers only if `thaumcraft` is loaded (`CommonProxy.init`). Warp API is compile-hard (`ThaumcraftHelper` calls `ThaumcraftCapabilities.getWarp` / `IPlayerWarp` directly). Comfort and the Bewitchment ritual wrapper call it only behind `Loader.isModLoaded("thaumcraft")`, and the helper itself no-ops without TC, so TC types are never touched when it is absent. Focus mixins **compile-hard** TC **6.1 BETA26** (`libs/`); missing that jar fails compile. Optional `mixins.aqtweaks.thaumcraft.json` (`required: false`) skips at runtime if TC is absent.
 
@@ -16,7 +16,7 @@ Comfort homestead drain is a **different** NBT key and module ([comfort.md](comf
 | Source | Twilight Forest Ley-Rupture | `LeyRuptureHandler` (`WarpMeter`) & `LeyOverchannel` ([twilightforest.md](twilightforest.md)) | Unsheltered surface exposure fills `WarpMeter` (`1` temp warp per 4 cycles, `1` sticky per 40; decays 1 per sheltered cycle); overchanneling casts/Aegis grants temp warp. |
 | Source | Killing a villager | `VillagerKillWarp` (`LivingDeathEvent`) | The killing player's own damage on a villager or wandering trader grants `1` permanent + `2` sticky + `3` temporary warp, every kill (the sound and chat line repeat at most every `30 s`). Golem, pet, fake-player and creative kills give nothing. |
 | Freeze / Mitigation | Warp Ward & Quiet Mind | `PotionWarpWard`; `MixinWarpEvents` (`ThaumcraftPerkHooks.quietMindSeverity`) | Warp Ward freezes all exposure banks without decay. Quiet Mind subtracts `round(0.35 × incident bound)` from Thaumcraft warp event severity after visor (`<= 0` cancels event). |
-| Sink | Sleep sticky cleanse | `ThaumcraftModule.onPlayerWakeUp` | Sleeping `>= 5` in-game hours (`5000` ticks) clears `1` sticky (`NORMAL`) warp on wake. |
+| Sink | Sleep sticky cleanse | `ThaumcraftModule.onPlayerWakeUp` | Sleeping `>= 6` in-game hours (`Sleep Minimum Hours`, `6000` ticks) clears `1` sticky (`NORMAL`) warp on wake. |
 | Sink | Comfort Homestead & Somnia temp cleanse | `ComfortSystemHandler` (`onPlayerTick` + `applyAcceleratedWarpCleanse`, [comfort.md](comfort.md)) | Score bands 1/2/3+ add `2`/`3`/`6` progress per `30 s` (`12` clears `1` temp warp); on wake, `Sleep Comfort Temporary Warp Clear` credits skipped Somnia Case B sleep ticks (`worldSlept - playerTicks`) at the same rate. |
 
 ## Locked intent
@@ -69,7 +69,7 @@ Warp: `ThaumcraftModule` uses Forge events. Foci: optional mixins below.
 
 ### Dimension first visit
 
-Persisted int array `VisitedDimensions`. Amounts: `dimensionNormalWarp` (**5**) + `dimensionTempWarp` (**5**). Sync, play `dimensionEntrySound` at `dimensionEntrySoundVolume` (2), send `dimensionChatMessageText`. Skip award/sound/chat if both amounts are 0.
+Persisted int array `VisitedDimensions`. Amounts: `dimensionNormalWarp` (**5**) + `dimensionTempWarp` (**5**). Sync, play `dimensionEntrySound` at `dimensionEntrySoundVolume` (3.0), send `dimensionChatMessageText`. Skip award/sound/chat if both amounts are 0.
 
 After the 2s delay, abort if the player is dead, world is null, or the player is no longer in `playerEntities` (teleport/logout). Everything runs on the server thread; there is no worker thread.
 
@@ -151,7 +151,7 @@ An infusion altar recipe (research `MANA_REPAIR`, Infusion tab, child of `INFUSI
 * **Files.** `thaumcraft/ManaRepairLogic` (pure, tested), `ManaRepairTag`, `ManaRepairBotania`, `ManaRepairHandler`, `ManaRepairModule`, `InfusionManaRepairRecipe`; `assets/aqtweaks/research/mana_infusion.json`; lang `research.MANA_REPAIR.*`.
 ### Portable Vis Battery
 
-`thaumcraft:vis_battery` is a plain block with state `CHARGE` 0 to 10, no tile entity and no item NBT; its `damageDropped` returns 0, so breaking it lost the charge, and its `ItemBlock` has no subtypes, so different charges would merge in a stack. `MixinBlockVisBattery` (`func_180651_a` HEAD) returns the state's `CHARGE` (clamped by `VisBatteryCharge.damageFor`) when `Portable Vis Battery Charge` is on; mining, explosions, middle-click and Silk Touch then keep it, and placing the item restores it (vanilla `getStateForPlacement` reads the damage). `ThaumcraftModule.enableVisBatterySubtypes()` (init, `CommonProxy`) turns on `setHasSubtypes` so charges never merge; it stays on when the drop flag is off. Client (`client/thaumcraft/VisBatteryClient`): models for damage 1 to 10 (the empty icon, or the block's `charge=N` variants with `Charged Battery Model`) and a `Stored vis: N/10` tooltip. `getSubBlocks` (`func_149666_a` RETURN) adds a full battery to the creative tab with `Creative Charged Batteries`. Carrying moves vis between places; breaking and re-placing does not recharge it. Nothing migrates for batteries already placed.
+`thaumcraft:vis_battery` is a plain block with state `CHARGE` 0 to 10, no tile entity and no item NBT; its `damageDropped` returns 0, so breaking it lost the charge, and its `ItemBlock` has no subtypes, so different charges would merge in a stack. `MixinBlockVisBattery` (`func_180651_a` HEAD) returns the state's `CHARGE` (clamped by `VisBatteryCharge.damageFor`) when `Portable Vis Battery Charge` is on; mining, explosions, middle-click and Silk Touch then keep it, and placing the item restores it (vanilla `getStateForPlacement` reads the damage). `ThaumcraftModule.enableVisBatterySubtypes()` (init, `CommonProxy`) turns on `setHasSubtypes` so charges never merge; it stays on when the drop flag is off. Client (`client/thaumcraft/VisBatteryClient`): models for damage 1 to 10 (the empty icon, or the block's `charge=N` variants with `Charged Battery Model`) and a `Stored vis: N/10` tooltip. `MixinBlockVisBatteryCreative` (`getSubBlocks`, `func_149666_a` RETURN) adds a full battery to the creative tab with `Creative Charged Batteries`; it sits in the json `client` list because Thaumcraft marks `getSubBlocks` `@SideOnly(CLIENT)` and a dedicated server strips it (in the common list the failed injection would also drop the drop-charge mixin there). Carrying moves vis between places; breaking and re-placing does not recharge it. Nothing migrates for batteries already placed.
 
 ### Deep vis crystals
 
@@ -360,7 +360,7 @@ Biome groups are skipped in `Biome Group Excluded Dimensions` (the Aether by def
 - `thaumcraft/ThaumcraftPerkHooks.java` — Vis Thrift / Quiet Mind / Full Font stamp (`PerkAccess.has`, guarded direct `ReskillableBonuses.stampFullFont`)
 - `thaumcraft/InfernalFurnaceHelper.java` — gated-metal ingot, experience fallback, and nugget / Rare Earth rolls for `MixinTileInfernalFurnace`; the Betweenlands furnaces use `betweenlands/BetweenlandsFurnaceHelper` ([Betweenlands furnaces](#betweenlands-furnaces-gated-metals))
 - `thaumcraft/DeepCrystalGenerator.java` — below-Y-0 vis crystal clusters on new Overworld chunks. Compile-hard Thaumcraft. Constructed only from the `thaumcraft`-loaded gate in `CommonProxy.init`
-- `mixin/thaumcraft/MixinFocusEffectExecute.java`, `MixinFocusEffectHeal.java`, `MixinCasterManager.java`, `MixinWarpEvents.java`, `MixinTileCrucible.java`, `MixinTileInfernalFurnace.java`, `MixinBlockVisBattery.java` (portable Vis Battery), with `thaumcraft/VisBatteryCharge.java` and `client/thaumcraft/VisBatteryClient.java`
+- `mixin/thaumcraft/MixinFocusEffectExecute.java`, `MixinFocusEffectHeal.java`, `MixinCasterManager.java`, `MixinWarpEvents.java`, `MixinTileCrucible.java`, `MixinTileInfernalFurnace.java`, `MixinBlockVisBattery.java` (portable Vis Battery, common), `MixinBlockVisBatteryCreative.java` (creative tab, client list), with `thaumcraft/VisBatteryCharge.java` and `client/thaumcraft/VisBatteryClient.java`
 - `thaumcraft/RunicShieldHud.java` — client gear cap, rune rows, and gold surplus. Not `@SideOnly`
 - `mixin/thaumcraft/MixinGuiIngameForgeRunicShield.java` — early json client, `GuiIngameForge.renderHealth`
 - `mixin/thaumcraft/MixinRunicShieldingHudHandler.java` — late thaumcraft json

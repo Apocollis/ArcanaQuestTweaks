@@ -1,4 +1,4 @@
-# Rarity overhaul (1.10)
+# Rarity overhaul
 
 Config: `config/arcanaquesttweaks/aqtweaks_rarity.cfg` (`RarityModuleConfig`). Package `com.apocollis.aqtweaks.rarity`. No parent mod is required; Quality Tools is read through item NBT only.
 

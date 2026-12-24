@@ -174,12 +174,12 @@ public class CarminiteReactorVoidBreachHandler {
             return;
         }
 
-        if (isRitualActive(world, pos)) {
-            event.setCanceled(true);
-            return;
-        }
-
+        // Server state only: the single-player client thread must not iterate the list the server tick changes.
         if (!world.isRemote) {
+            if (isRitualActive(world, pos)) {
+                event.setCanceled(true);
+                return;
+            }
             ACTIVE_RITUALS.computeIfAbsent(world.provider.getDimension(), k -> new ArrayList<>()).add(new RitualProcess(pos));
             if (!player.capabilities.isCreativeMode) held.shrink(1);
         }

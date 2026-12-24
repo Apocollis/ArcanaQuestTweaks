@@ -28,6 +28,7 @@ public final class BetterCavesReplaceable {
             block = state.getBlock();
             mat = state.getMaterial();
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("BetterCavesReplaceable.allow", t);
             return false;
         }
         if (block == null || mat == null) return false;
@@ -49,6 +50,7 @@ public final class BetterCavesReplaceable {
             ResourceLocation id = block.getRegistryName();
             name = id == null ? "" : id.toString().toLowerCase();
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("BetterCavesReplaceable.allow", t);
             return false;
         }
         return name.contains("stone")

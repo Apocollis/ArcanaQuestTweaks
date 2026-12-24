@@ -124,6 +124,7 @@ public class VillagePieceAstralSmallShrine extends StructureVillagePieces.Villag
         try {
             return MultiBlockArrays.smallShrine;
         } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("VillagePieceAstralSmallShrine.template", t);
             return null;
         }
     }

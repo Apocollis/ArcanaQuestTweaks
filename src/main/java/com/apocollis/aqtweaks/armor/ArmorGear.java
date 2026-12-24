@@ -1,11 +1,8 @@
 package com.apocollis.aqtweaks.armor;
 
 import com.apocollis.aqtweaks.ArcanaQuestTweaksConfig;
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
-import java.util.concurrent.TimeUnit;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -21,9 +18,6 @@ public final class ArmorGear {
         EntityEquipmentSlot.HEAD, EntityEquipmentSlot.CHEST, EntityEquipmentSlot.LEGS, EntityEquipmentSlot.FEET
     };
     private static final String ARMOR_KEY = SharedMonsterAttributes.ARMOR.getName();
-
-    private static final Cache<ItemStack, ImmutableMultimap<String, AttributeModifier>> DEGRADE_CACHE =
-        CacheBuilder.newBuilder().weakKeys().expireAfterAccess(1, TimeUnit.SECONDS).build();
 
     private ArmorGear() {}
 
@@ -67,21 +61,22 @@ public final class ArmorGear {
         }
     }
 
-    /** Armor degradation (Universal Tweaks formula [5]): scales every attribute modifier of damageable worn gear by remaining/max. */
-    public static ImmutableMultimap<String, AttributeModifier> degraded(
+    /**
+     * Armor degradation (Universal Tweaks formula [5]): scales every attribute modifier of damageable worn gear by remaining/max.
+     * Not cached: the answer depends on the slot and the current damage, and vanilla asks only on equipment changes and tooltips.
+     */
+    public static Multimap<String, AttributeModifier> degraded(
             ItemStack stack, EntityEquipmentSlot slot, Multimap<String, AttributeModifier> original) {
-        ImmutableMultimap<String, AttributeModifier> cached = DEGRADE_CACHE.getIfPresent(stack);
-        if (cached != null) return cached;
+        int damage = stack.getItemDamage();
+        if (damage <= 0 || original.isEmpty()) return original;
         int max = stack.getMaxDamage();
-        double factor = ArmorMath.degrade(1.0, max - stack.getItemDamage(), max);
+        double factor = ArmorMath.degrade(1.0, max - damage, max);
         ImmutableMultimap.Builder<String, AttributeModifier> b = ImmutableMultimap.builder();
         for (String key : original.keySet()) {
             for (AttributeModifier m : original.get(key)) {
                 b.put(key, new AttributeModifier(m.getID(), m.getName(), m.getAmount() * factor, m.getOperation()));
             }
         }
-        ImmutableMultimap<String, AttributeModifier> built = b.build();
-        DEGRADE_CACHE.put(stack, built);
-        return built;
+        return b.build();
     }
 }

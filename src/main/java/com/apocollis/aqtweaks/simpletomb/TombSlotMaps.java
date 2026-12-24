@@ -143,9 +143,15 @@ public final class TombSlotMaps {
 
             int emptySlot = findFirstEmptySlot(inventory);
             if (emptySlot != -1) {
-                inventory.insertItem(emptySlot, stripped, false);
-                SimpleTombModule.recordCapturedStack(emptySlot, type, targetSlot, stripped);
-                return ItemStack.EMPTY;
+                ItemStack rest = inventory.insertItem(emptySlot, stripped, false);
+                if (rest.getCount() >= stripped.getCount()) {
+                    return stack;
+                }
+                ItemStack stored = stripped.copy();
+                stored.shrink(rest.getCount());
+                SimpleTombModule.recordCapturedStack(emptySlot, type, targetSlot, stored);
+                // An over-stacked stack only partly fits one slot: hand the rest back so Simple Tomb places or drops it.
+                return rest;
             }
             return stack;
         }

@@ -1,6 +1,6 @@
 # Build and release (1.12)
 
-Last updated: 2026-09-20.
+Last updated: 2026-12-24.
 
 How to compile and deploy `aqtweaks`. Parent jar contract and **CurseForge relations**: [compatibility-matrix.md](compatibility-matrix.md). In-game smoke: [verification.md](verification.md).
 
@@ -74,7 +74,7 @@ What it does:
 
 This **will overwrite** the instance Tweaks jar. Close the game first.
 
-Copy-list holes and the Roguelike 2.5.0 vs 2.5.3 filename mismatch: [compatibility-matrix.md](compatibility-matrix.md).
+Copy-list holes and the Roguelike filename note (DEVBOX has 3.0.0; the old 2.5.0 name is on the delete list): [compatibility-matrix.md](compatibility-matrix.md).
 
 ## DEVBOX JVM (Cleanroom relauncher)
 

@@ -129,7 +129,11 @@ for k, n in bad: print(' ', k, '|', n)
 
 print('== matrix jars vs build_gradle deps ==')
 bg = open(R + '/build_gradle.ps1', encoding='utf-8').read()
-deps = re.findall(r'"([^"]+\.jar)"', bg)
+# Only the $deps copy list: the $stale array names old jars the script deletes from libs/, so they are never there.
+dm = re.search(r'\$deps\s*=\s*@\((.*?)\)', bg, re.S)
+stale_m = re.search(r'\$stale\s*=\s*@\((.*?)\)', bg, re.S)
+stale = set(re.findall(r'"([^"]+\.jar)"', stale_m.group(1))) if stale_m else set()
+deps = re.findall(r'"([^"]+\.jar)"', dm.group(1)) if dm else [j for j in re.findall(r'"([^"]+\.jar)"', bg) if j not in stale]
 mx = docs['compatibility-matrix.md']
 for d in sorted(set(deps)):
     stem = re.sub(r'[-_.]?\d.*$', '', d.replace('.jar', ''))

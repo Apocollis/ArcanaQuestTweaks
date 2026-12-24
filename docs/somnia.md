@@ -1,6 +1,6 @@
-# Somnia module (1.9)
+# Somnia module
 
-Last updated: 2026-11-20.
+Last updated: 2026-12-24.
 
 Optional mixin layer if Somnia Refreshed is present (`mixins.aqtweaks.somnia.json`, `required: false`).
 Configured via `config/arcanaquesttweaks/aqtweaks_somnia.cfg`.

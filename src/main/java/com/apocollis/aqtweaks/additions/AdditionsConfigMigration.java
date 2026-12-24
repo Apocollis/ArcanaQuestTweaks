@@ -56,7 +56,8 @@ public final class AdditionsConfigMigration {
             // Remove the retired file once migrated so only aqtweaks_additions.cfg remains.
             //noinspection ResultOfMethodCallIgnored
             legacyFile.delete();
-        } catch (Exception ignored) {
+        } catch (Exception t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("AdditionsConfigMigration.migrateLegacyWeaponConfig", t);
         }
     }
 }

@@ -16,12 +16,18 @@ public abstract class MixinItemStackDurability {
         if (!(entity instanceof EntityPlayer player)) return;
         ItemStack self = (ItemStack) (Object) this;
         if (com.apocollis.aqtweaks.reskillable.PerkDurability.consume(player, self)) {
-            ci.cancel();
+            cancel(ci);
             return;
         }
         // Mana-Weave: a tagged stack lets Botania mana pay for the damage (the helper checks the tag first).
         if (com.apocollis.aqtweaks.thaumcraft.ManaRepairTag.absorbDamage(player, self, amount)) {
-            ci.cancel();
+            cancel(ci);
         }
+    }
+
+    /** A cancelled HEAD skips the RETURN hooks, so the Quality Tools damageItem flag is cleared here. */
+    private static void cancel(CallbackInfo ci) {
+        com.apocollis.aqtweaks.qualitytools.QualityDurability.onDamageItemCancelled();
+        ci.cancel();
     }
 }

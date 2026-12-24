@@ -107,11 +107,16 @@ public class ReskillableModule {
         ReskillableBonuses.invalidateLevels(world.isRemote);
     }
 
+    /**
+     * Mining: faster digging. Both sides: in 1.12 the client decides when a block finishes (the server only checks
+     * that its own progress reached 70%), so a server-only bonus would never shorten the dig. Reskillable syncs the
+     * skill levels to the client, so both sides compute the same multiplier.
+     */
     @SubscribeEvent
     public void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         if (!ReskillableBonuses.enabled()) return;
         EntityPlayer player = event.getEntityPlayer();
-        if (skipPlayer(player) || player.world.isRemote) return;
+        if (skipPlayer(player)) return;
         double k = ArcanaQuestTweaksConfig.ReskillableModuleConfig.mining.breakSpeedPerLevel;
         if (k <= 0.0) return;
         int level = ReskillableBonuses.skillLevel(player, "mining");

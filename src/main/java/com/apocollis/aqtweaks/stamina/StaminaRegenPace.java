@@ -126,6 +126,7 @@ public final class StaminaRegenPace {
         try {
             return RestedBonuses.vigorInterval(player);
         } catch (RuntimeException | LinkageError t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("StaminaRegenPace.vigorInterval", t);
             return 30;
         }
     }
@@ -135,7 +136,8 @@ public final class StaminaRegenPace {
         try {
             int rate = com.elenai.elenaidodge2.ModConfig.common.feathers.rate;
             if (rate > 0) base = rate;
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("StaminaRegenPace.baseRate", t);
         }
         return base;
     }
@@ -254,6 +256,7 @@ public final class StaminaRegenPace {
                 FeathersHelper.decreaseRegenModifier(player, -diff);
             }
         } catch (RuntimeException | LinkageError t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("StaminaRegenPace.regenModifier", t);
             return;
         }
         if (target == 0) {

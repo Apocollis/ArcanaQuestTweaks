@@ -117,6 +117,13 @@ public final class QualityDurability {
 
     public static void onDamageItemHead() {
         IN_DAMAGE_ITEM.set(Boolean.TRUE);
+        KEEP_ONE_USE.set(Boolean.FALSE);
+    }
+
+    /** Another HEAD hook cancelled damageItem (the RETURN hook will not run): clear the flags it would have cleared. */
+    public static void onDamageItemCancelled() {
+        IN_DAMAGE_ITEM.set(Boolean.FALSE);
+        KEEP_ONE_USE.set(Boolean.FALSE);
     }
 
     public static void onDamageItemReturn(ItemStack stack) {

@@ -33,9 +33,9 @@ public final class ComfortClientState {
     public static float cozy;
     public static float bonus;
     public static float penalty;
-    public static float threshold1 = 24.0f;
-    public static float threshold2 = 48.0f;
-    public static float threshold3 = 66.0f;
+    public static float threshold1 = 15.0f;
+    public static float threshold2 = 40.0f;
+    public static float threshold3 = 60.0f;
     public static int promoteTicks = -1;
     public static boolean missingFurniture;
     public static int hurtTicks;

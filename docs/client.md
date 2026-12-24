@@ -1,6 +1,6 @@
-# Client module (1.9)
+# Client module
 
-Last updated: 2026-11-14.
+Last updated: 2026-12-24.
 
 Config: `config/arcanaquesttweaks/aqtweaks_client.cfg`. Client-only. No `@Mod` parent. Optional mixin if Toughness Bar is present.
 
@@ -150,7 +150,7 @@ Atum 2's default visuals have two major issues:
   - **Sandstorm veil:** the storm closes the view with a dense ring of small grains around the eye instead of fog (as the Moonfrost storm does with snow). Spawn points sit on a vertically flattened sphere whose radius is drawn from a triangular distribution peaking at `Sandstorm Veil Radius` (default 10, from 0.7 times it to it plus 8); attempts a tick are `Sandstorm Veil Density` x 600 x storm blend x strength. A cell needs air, open sky and a clear line from the eye, so nothing spawns inside a room. The veil shares the `Max Sandstorm Dust Particles` cap with the band.
   - **Openings:** A spawn still requires open sky, so sand does not appear inside a room. Once spawned, a particle keeps moving under a roof and through a doorway until it hits a solid block or its life ends. Storm life starts at 33 ticks.
   - Clear weather keeps the base breeze untouched (`max(6, 32 * breezeFactor)` attempts, speed `0.16 + 0.16 * breezeFactor`) and the clear-weather cap.
-  - During sandstorms (`/atumweather sandstorm`), wind speed is `2.05 + stormStrength * 1.05` blocks/tick (small flecks reach up to 3.56 blocks/tick). Spawn attempts are `1050 + stormStrength * 1550`. The cap is `Max Sandstorm Dust Particles` (default 20000).
+  - During sandstorms (`/atumweather sandstorm`), wind speed is `2.05 + stormStrength * 1.05` blocks/tick (small flecks reach up to 3.56 blocks/tick). Spawn attempts are `1050 + stormStrength * 1550`. The cap is `Max Sandstorm Dust Particles` (default 14400).
 - **Howling Wind Audio & Sound Filter (`AtumStormSound`, `AtumSounds`, `AtumSoundFilter`):**
   - Continuous streaming howling wind sound loop (`aqtweaks:sandstorm.wind` on `SoundCategory.WEATHER`).
   - Volume dynamically scales with `stormStrength` and smoothly fades in/out as storms build and subside.

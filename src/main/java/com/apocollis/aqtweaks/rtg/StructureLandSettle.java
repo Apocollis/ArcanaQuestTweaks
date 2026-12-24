@@ -325,7 +325,8 @@ public final class StructureLandSettle {
         }
         try {
             return block.isReplaceable(world, pos);
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            com.apocollis.aqtweaks.util.LogOnce.warn("StructureLandSettle.isFillable", t);
             return false;
         }
     }

@@ -37,7 +37,7 @@ One engine for every scheduled dimension hazard. The server decides each event, 
 | 4 | lightning | The Aether (its warning window is the storm warning; each bolt has its own glow) | [aether.md](aether.md) |
 | 5 | rupture | The Twilight Forest | [twilightforest.md](twilightforest.md) |
 
-Packet ids after the hazard event (9): 10 `PacketSpoutTelegraph`, 11 `PacketAshCloud`, 12 `PacketAetherBoltTelegraph`, 13 `PacketLeyExposure` (exposure and, when changed, the nearby sheltered structure boxes), 14 `PacketSplashTelegraph`. The next free channel id is 6 and the next free packet id is 15.
+Packet ids after the hazard event (9): 10 `PacketSpoutTelegraph`, 11 `PacketAshCloud`, 12 `PacketAetherBoltTelegraph`, 13 `PacketLeyExposure` (exposure and, when changed, the nearby sheltered structure boxes), 14 `PacketSplashTelegraph`. The next free channel id is 6. Later modules use packet ids up to 26 (`PacketVeinRhythm`, [reskillable.md](reskillable.md)); the full list is the `registerMessage` block in `CommonProxy.preInit`, and the next free packet id is 27.
 
 Tests: `HazardEventTest`, `HazardTimelineTest`, `WindResistanceGearTest`.
 

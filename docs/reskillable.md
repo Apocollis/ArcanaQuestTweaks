@@ -1,6 +1,6 @@
-# Reskillable module (1.9)
+# Reskillable module
 
-Last updated: 2026-09-21.
+Last updated: 2026-12-24.
 
 Config: `config/arcanaquesttweaks/aqtweaks_reskillable.cfg`. Handler registers only if `reskillable` is loaded (`CommonProxy.init`). Compile-hard CAD Reskillable **1.13.1** API; types live only in `com.apocollis.aqtweaks.reskillable`. Soft `@Mod` `after:reskillable` (not `required-after`).
 
@@ -12,7 +12,7 @@ Magic **schools** stay in this module. They borrow existing mixin json when the 
 
 ## Locked intent
 
-Linear drip on every skill level (`bonus = level × k`, assumed cap **32**). Traits/perks stay the spikes. The Reskillable module never changes the damage curves or the calculation (the armor module owns `CombatRules`, see [armor.md](armor.md)); the Defense skill only adds flat armor through the attribute. Do **not** gate recipes (pack Recipe Stages). Do **not** apply vanilla `REACH_DISTANCE`.
+Linear drip on every skill level (`bonus = level × k`, assumed cap **32**). Traits/perks stay the spikes. The Reskillable module never changes the damage curves or the calculation (the armor module owns `CombatRules`, see [armor.md](armor.md)); the Defense skill only adds flat armor through the attribute. Do **not** gate recipes (pack Recipe Stages). The only vanilla `REACH_DISTANCE` change is the Building skill's small block-reach modifier (table below); attack and mob reach stay vanilla.
 
 ## How the parent mods work
 
@@ -47,7 +47,7 @@ Creative still uses EB’s creative limits (no Tweaks add).
 | Farming | mature crop `HarvestDropsEvent` | same k as Gathering |
 | Magic | `LivingHurtEvent` NORMAL + TC Heal mixin | `± min(level × 0.0125, 0.4)` (heal is + only) |
 
-Mining is **server-authoritative**: `onBreakSpeed` returns early on `player.world.isRemote`, so the client never previews the bonus — the block just finishes at the server's rate.
+Mining runs on **both sides**. In 1.12 the client decides when a block finishes: it digs at its own speed and sends the finish, and the server only checks that its own progress reached 70% (`PlayerInteractionManager.blockRemoving`). A server-only bonus therefore never shortens the dig. Reskillable syncs the skill levels to the client (`ReskillableBonuses` keeps a client level cache, cleared by `CacheInvalidatedEvent`), so both sides compute the same multiplier.
 
 Attributes restamp: `LevelUpEvent.Post`, `CacheInvalidatedEvent`, login, respawn, clone, dim change, Tweaks cfg change. Logout and world unload only invalidate the level cache. Skip `FakePlayer`. One Tweaks UUID per attribute; `setSaved(false)`. Skip remove/apply when an identical unsaved modifier is already present (re-applying still dirties the attribute and resends `SPacketEntityProperties`).
 
@@ -77,7 +77,7 @@ Outgoing classified Magic (hurt + Heal-focus + Blade Beam) is `scaleOutgoingMagi
 
 Full Font: aura full means `AuraHandler.getVis ≥ getAuraBase × 0.9` (cfg). `ItemCaster.consumeVis` amount ×1.5 when full+perk **then** Vis Thrift. Success stamps; next classified outgoing ×1.5. Not workbench (`crafting` flag). Blood Pact: unsaved `generic.maxHealth` −8 while unlocked (Stats Keeper extra hearts untouched); outgoing ×2 after drip.
 
-`logClassify` (default **true**) INFO-logs unique `damageType` + `isMagicDamage` + source classes for player-involved hits (cap 48). Default allow prefix **`fireball`** (ghast / blaze / Lich). Instance cfg may still be empty. **Do not** add `thrown`.
+`logClassify` (default **false**; turn it on to classify) INFO-logs unique `damageType` + `isMagicDamage` + source classes for player-involved hits (cap 48). Default allow prefix **`fireball`** (ghast / blaze / Lich). Instance cfg may still be empty. **Do not** add `thrown`.
 
 ## Config
 
@@ -284,7 +284,7 @@ Six class-exclusive perks, one per starter class (`.plans/archive/20261103-1255-
 | Hold the Line | Warrior / Defense | Damage from a living non-player attacker is cut by `Hold the Line Per Enemy` (0.15) for each enemy beyond the first within `Hold the Line Range` (8), up to `Hold the Line Cap` (0.60): 2 enemies 15%, 3 30%, 4 45%, 5 or more 60%. No shield, no timing. | Server `LivingHurtEvent` before armor, so armor and Resistance (Fortify) stack on top; enemies are living entities that are `IMob` or targeting the player (not players). Fall, fire, void and other entity-less damage is untouched. Pure rule `StarterPerkMath.holdTheLineReduction`. |
 | Steady Draw | Archer / Attack | Drawing a bow costs no stamina; the hold cost starts only after `Steady Draw Full Draw Ticks` (20) at the normal (Ranged Efficiency) interval; `Steady Draw Arrow Return Chance` (0.75) of arrows that hit a living entity drop as an arrow item at its feet. | Arrow return needs pickup status ALLOWED (Infinity arrows are creative-only in vanilla) and a vanilla `EntityTippedArrow`; tipped arrows come back as plain arrows. Hooks: `StaminaModule.onItemUseStart` / `onItemUseTick`, `ProjectileImpactEvent.Arrow`. |
 | Fleetfoot | Scout / Agility | Sneaking gives back `Fleetfoot Sneak Speed Restore` (0.5) of the vanilla sneak slowdown; sprint speed +`Fleetfoot Light Weapon Sprint Bonus` (10%) with a LIGHT weapon or empty hand (`StaminaModule.getWeaponType`); the first `Fleetfoot Free Sprint Ticks` (60) of a sprint run cost no stamina. | Two movement-speed modifiers (operation 2, not saved), checked every 5 ticks. The free start re-arms after `Fleetfoot Free Sprint Rearm Ticks` (40) of not sprinting, so stop-start sprinting cannot chain it. Cardio Master still lowers the per-spend cost after the free window; Adrenaline and Evasion do not read the sprint modifier. |
-| Vein Rhythm | Miner / Mining | Each pickaxe-class break of stone or ore within `Vein Rhythm Window Ticks` (40) of the last adds a stack (max 5), each +4% break speed; the stacks fade after the window. | Server-side break speed (`PlayerEvent.BreakSpeed`) with a per-player counter removed on logout. The client's own mining animation does not know the stacks. |
+| Vein Rhythm | Miner / Mining | Each pickaxe-class break of stone or ore within `Vein Rhythm Window Ticks` (40) of the last adds a stack (max 5), each +4% break speed; the stacks fade after the window. | Break speed (`PlayerEvent.BreakSpeed`) on both sides. The server counts the stacks from `BreakEvent` (per-player counter removed on logout) and sends the count to the client after each qualifying break (`PacketVeinRhythm`, id 26); the client starts the window when it receives it and applies the same multiplier, so the dig really gets faster. |
 | Studious | Scholar / Magic | Three Scholar-only theorycrafting cards, delivered by a virtual research aid, plus **Steady Focus**: focus cooldowns `Steady Focus Cooldown Reduction` (0.25) shorter. | Cards in `thaumcraft/studious/`. See Studious below. |
 | Hearthkeeper | Homesteader / Building | **Open Hearth**: other players within `Open Hearth Range` (16) of the Homesteader get +`Open Hearth Visitor Bonus` (8) comfort, and the Homesteader gets a diminishing company bonus (6, 4, 3, 2, then 1 each, cap 15). **Home box**: anyone resting in the Homesteader's home gets +`Home Box Score Bonus` (15%) of their cozy score, and **Carry the Warmth** (Rested lasts +50%). | Comfort hooks in `comfort/HearthkeeperHooks.java`. See [comfort.md](comfort.md). |
 
@@ -327,6 +327,7 @@ Effect numbers: `aqtweaks_reskillable.cfg` Starter Combat Perks, Starter Scholar
 - `reskillable/ReskillablePerkRegistry.java`, `AqtweaksTrait.java`, `ReskillablePerkLayout.java`
 - `reskillable/ReskillableModule.java` — events + Mining Expert HarvestCheck
 - `reskillable/RespiteHandler.java` — lethal save
+- `reskillable/StarterClassPerks.java`, `VeinRhythmClient.java`, `network/PacketVeinRhythm.java` (id 26), `reskillable/client/VeinRhythmPacketClient.java` (the packet's client side; the handler passes it only the stack count, so the handler class stays loadable on a dedicated server) — starter class perks; the client copy of the Vein Rhythm stacks
 - `potion/PotionPerkCooldown.java` — Adrenaline / Evasion / Respite CD HUD
 - `stamina/StaminaPerks.java` — spend reductions, Adrenaline, Evasion, Power Attack
 - `reskillable/ReskillableBonuses.java` — levels, classify, EB add
@@ -424,7 +425,8 @@ Exact `@Config.Name` strings and code defaults, so the doc and the cfg cannot dr
 - Stamina `aqtweaks_stamina.cfg` Reskillable perk section and `PerkAccess.has`
 - Duplicate registry if pack CrT still registers Armor Mastery / Mining Efficiency
 - No Reskillable `import` from `StaminaModule` / `StaminaFeathers` / config class body
-- No vanilla `REACH_DISTANCE`; do not mixin EB `getMaxReach`
+- No vanilla `REACH_DISTANCE` beyond the Building block-reach modifier; do not mixin EB `getMaxReach`
+- Mining and Vein Rhythm break speed must run on the client too (a server-only bonus does nothing in 1.12)
 - Attack/Defense not extra-multiplied in `LivingHurtEvent` except Power Attack’s tagged multiplier
 - Comfort still only cancels rest; Gaia bolt retype still runs before this NORMAL hurt
 - Evasion must not call Elenai `ServerDodgeEffects.run` or post `SpendFeatherEvent`

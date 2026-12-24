@@ -60,7 +60,8 @@ public class DynamicModifierInsulation implements ITemperatureDynamicModifier {
     private final Memo serverMemo = new Memo();
 
     private static final class Memo {
-        final Map<Long, Shelter> entries = new HashMap<>();
+        // Per dimension, then per packed position (one flat key would let two dimensions collide).
+        final Map<Integer, Map<Long, Shelter>> entries = new HashMap<>();
         long tick = Long.MIN_VALUE;
     }
 
@@ -124,13 +125,14 @@ public class DynamicModifierInsulation implements ITemperatureDynamicModifier {
             memo.entries.clear();
             memo.tick = tick;
         }
-        long key = pos.toLong() ^ ((long) world.provider.getDimension() * 31L);
-        Shelter cached = memo.entries.get(key);
+        Map<Long, Shelter> inDim = memo.entries.computeIfAbsent(world.provider.getDimension(), d -> new HashMap<>());
+        long key = pos.toLong();
+        Shelter cached = inDim.get(key);
         if (cached != null) return cached;
 
         CeilingType ceiling = checkCeiling(world, pos, cfg);
         Shelter computed = new Shelter(isSheltered(world, pos, cfg, ceiling), ceiling);
-        memo.entries.put(key, computed);
+        inDim.put(key, computed);
         return computed;
     }
 

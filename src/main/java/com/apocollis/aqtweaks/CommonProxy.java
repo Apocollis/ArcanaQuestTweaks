@@ -105,6 +105,9 @@ public class CommonProxy {
         ArcanaQuestTweaks.NETWORK.registerMessage(
                 com.apocollis.aqtweaks.network.PacketOffhandSwing.Handler.class,
                 com.apocollis.aqtweaks.network.PacketOffhandSwing.class, 25, Side.CLIENT);
+        ArcanaQuestTweaks.NETWORK.registerMessage(
+                com.apocollis.aqtweaks.network.PacketVeinRhythm.Handler.class,
+                com.apocollis.aqtweaks.network.PacketVeinRhythm.class, 26, Side.CLIENT);
         com.apocollis.aqtweaks.additions.AdditionsConfigMigration.migrateLegacyWeaponConfig(event.getModConfigurationDirectory());
         ComfortConfigLoader.load(event.getModConfigurationDirectory());
         GaiaDamageConfig.load(event.getModConfigurationDirectory());
@@ -153,6 +156,9 @@ public class CommonProxy {
             MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.stamina.SlipStrike());
         }
         com.apocollis.aqtweaks.stamina.StaminaRegenPace.register();
+        if (net.minecraftforge.fml.common.Loader.isModLoaded("dynamicstealth")) {
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.dynamicstealth.StealthPerf.Events());
+        }
         MinecraftForge.EVENT_BUS.register(new GaiaDamageHandler());
         MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.potion.StunHandler());
 

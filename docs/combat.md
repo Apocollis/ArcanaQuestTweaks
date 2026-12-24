@@ -1,6 +1,6 @@
 # Combat: crits, passive shield and dual wield
 
-Last updated: 2026-12-22. Plans `20261222-1900` (crit rework), `20261222-1730` (passive shield), `20261222-1700` (dual wield). Code: `combat/`, `shield/`, `dualwield/`; configs `aqtweaks_combat.cfg`, `aqtweaks_shield.cfg`, `aqtweaks_dualwield.cfg`.
+Last updated: 2026-12-25. Plans `20261222-1900` (crit rework), `20261222-1730` (passive shield), `20261222-1700` (dual wield). Code: `combat/`, `shield/`, `dualwield/`; configs `aqtweaks_combat.cfg`, `aqtweaks_shield.cfg`, `aqtweaks_dualwield.cfg`.
 
 ## Crit rework (`combat/CritHandler`, `CritMath`)
 
@@ -32,7 +32,7 @@ Right-click with an eligible weapon in the offhand attacks. **Eligibility** (`Du
 
 **Speed** (`DualWieldSpeed`): a transient attack speed modifier (multiply total, fixed UUID) on the main hand while a pair is held; the offhand factor feeds its cooldown. Defaults: light+light 1.0 / 1.0, medium main + light offhand 0.9 / 1.0, light main + medium offhand 1.0 / 0.9, medium+medium 0.8 / 0.8. `DssWeaponBalance.attackPeriodTicks` divides the modifier out unless `Dual Wield Speed Affects Combo Window`. No damage or stamina multipliers: each swing pays its weapon category cost.
 
-**Client** (`DualWieldClient`): `MouseEvent` button 1 at HIGHEST. A plain weapon: the click is cancelled and `PacketOffhandAttack` sent (id -1 when nothing is targeted: the server plays the arm swing only, no damage; a block under the crosshair keeps vanilla's right-click). A throwable or parrying dagger, with or without a target: tap (released before `Offhand Throw Hold Delay Ticks`, 6) swings, held past it starts the use (`PacketOffhandUse` id 24, then `processRightClick` for the offhand). `Offhand Dual Use Swing On Tap` off: the use starts at once through a token. On a block the click stays vanilla's, the timer still decides a hold, and a tap there does not swing. `DualUseGate` cancels `LivingEntityUseItemEvent.Start` for an offhand throwable or parry in a dual wield pair unless the client flag (client) or a token (server, 10 ticks) allows it.
+**Client** (`DualWieldClient`): `MouseEvent` button 1 at HIGHEST. A plain weapon: the click is cancelled and `PacketOffhandAttack` sent (id -1 when nothing is targeted: the server plays the arm swing only, no damage; a block under the crosshair keeps vanilla's right-click). A throwable or parrying dagger, with or without a target: tap (released before `Offhand Throw Hold Delay Ticks`, 6) swings, held past it starts the use (`PacketOffhandUse` id 24, then `processRightClick` for the offhand). `Offhand Dual Use Swing On Tap` off: the use starts at once through a token. On a block the click stays vanilla's, the timer still decides a hold, and a tap there does not swing. **Refusal notice** (`Dual Wield Denied Notice`): when `eligiblePair` is false and the crosshair is not on a block, `DualWield.deniedReason` (from `OffhandRules.denyReason`, the same rule as `pairAllowed`) names why and the client shows one action bar line, at most one per second (`aqtweaks.dualwield.denied.heavy_offhand`, `.main_too_heavy`, `.medium_needs_perk`); the click stays vanilla's and nothing is sent to the server. No line when either hand holds no weapon, the offhand is a throwable or parrying dagger, or its use action is blocked (bow, food). `DualUseGate` cancels `LivingEntityUseItemEvent.Start` for an offhand throwable or parry in a dual wield pair unless the client flag (client) or a token (server, 10 ticks) allows it.
 
 **Helpers:** `DualWieldDssClient` (loaded only with Dynamic Sword Skills) reads the DSS lock-on target for the client; `SpartanBlocking` recognises Spartan Weaponry blocking weapons (parrying daggers) and only touches Spartan types when the mod is loaded.
 
@@ -52,6 +52,7 @@ Right-click with an eligible weapon in the offhand attacks. **Eligibility** (`Du
 | Dual Wield Speed Affects Combo Window | false |
 | Offhand Throw Hold Delay Ticks | 6 |
 | Offhand Dual Use Swing On Tap | true |
+| Dual Wield Denied Notice | true |
 | Enable Parry Stamina Cost / Parry Hit Cost / Parry Drains Remaining Stamina | true / 3 / true |
 
 Tests: `CritMathTest`, `PassiveShieldMathTest`, `OffhandRulesTest`, `PerkLayoutTest`, `LiveSparkChargeMathTest`.
