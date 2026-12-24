@@ -71,11 +71,11 @@ Particles (client `RiftParticles`, up to **2**/tick, each slot spawns with a rat
 | --- | --- |
 | Enable Portal Module | true |
 | Rift Lifespan Ticks (new rifts only) | 1200 |
-| Teleport Cooldown Ticks | 60 |
-| Spawn Offset (`spawnOffset`) | 1.5 |
+| Teleport Cooldown Ticks | 80 |
+| Spawn Offset (`spawnOffset`) | 3.0 |
 | Exit Offset (`exitOffset`) | 1.5 (unused for teleport) |
 | Companion Radius | 16 |
-| Wild Min Distance / Wild Max Distance | 4000 / 6000 |
+| Wild Min Distance / Wild Max Distance | 4000 / 8000 |
 | Wild Search Attempts | 48 |
 
 Existing instance `aqtweaks_portal.cfg` keeps old cooldown / wild distances until edited.

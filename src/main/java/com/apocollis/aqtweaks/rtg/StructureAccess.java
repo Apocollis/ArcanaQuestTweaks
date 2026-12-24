@@ -344,7 +344,7 @@ public final class StructureAccess {
                         Object found = nestedChunkGenerator(value, seen, depth + 1);
                         if (found != null) return found;
                     }
-                } catch (Throwable ignored) {}
+                } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("StructureAccess.nestedChunkGenerator", logged); }
             }
         }
         return null;

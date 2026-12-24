@@ -3,7 +3,6 @@ package com.apocollis.aqtweaks.stamina;
 import com.apocollis.aqtweaks.ArcanaQuestTweaksConfig;
 import com.apocollis.aqtweaks.reskillable.ForagerBlocks;
 import com.apocollis.aqtweaks.reskillable.PerkAccess;
-import com.elenai.elenaidodge2.api.FeathersHelper;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -100,8 +99,7 @@ public final class MiningBilling {
             StaminaFeathers.decreaseFeathers(player, cost);
             return;
         }
-        int usable = FeathersHelper.getFeatherLevel(player) - StaminaFeathers.getWeight(player)
-                + StaminaFeathers.getAbsorptionFeathers(player);
+        int usable = StaminaFeathers.usableStamina(player);
         if (usable > 0) {
             StaminaFeathers.decreaseFeathers(player, usable);
         }
@@ -109,7 +107,6 @@ public final class MiningBilling {
 
     /** Usable stamina of a player in half-feathers (the number the spend code uses). */
     public static int usableStamina(EntityPlayerMP player) {
-        return MiningHold.usable(FeathersHelper.getFeatherLevel(player), StaminaFeathers.getWeight(player),
-                StaminaFeathers.getAbsorptionFeathers(player));
+        return StaminaFeathers.usableStamina(player);
     }
 }

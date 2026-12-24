@@ -60,7 +60,7 @@ public final class PrimerAccess {
         if (primer == null || state == null) return;
         try {
             primer.setBlockState(x, y, z, state);
-        } catch (Throwable t) {}
+        } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("PrimerAccess.setBlockState", logged); }
     }
 
     public static Block getBlock(IBlockState state) {

@@ -17,12 +17,16 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 /**
  * Passive shield (plan 20261222-1730): a shield carried idle in either hand cuts melee and projectile damage, and the
  * shield shares the armor wear as a fifth piece. {@code onHurt} reduces the hit (before armor) and remembers the
- * shield; {@code MixinEntityPlayerArmorWear} calls {@link #onArmorWear} when vanilla wears the armor for that hit.
+ * shield. For a player, {@code damageEntity} runs Forge's {@code ArmorProperties.applyArmor}, which also wears the armor
+ * (never {@code EntityPlayer.damageArmor}), so {@code MixinEntityPlayerArmorPath} calls {@link #beginArmorWear} before it
+ * and {@link #endArmorWear} after, and {@code MixinArmorPropertiesWear} reads {@link #armorWearDivisor}.
  */
 public final class PassiveShield {
 
     private static final boolean RESKILLABLE = Loader.isModLoaded("reskillable");
     private static final ThreadLocal<Pending> PENDING = new ThreadLocal<>();
+    /** Set while Forge wears the armor for a hit the passive shield took; null otherwise. */
+    private static final ThreadLocal<Double> WEAR_DIVISOR = new ThreadLocal<>();
 
     private static final class Pending {
         final EntityPlayer player;
@@ -54,16 +58,31 @@ public final class PassiveShield {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onDamage(LivingDamageEvent event) {
         PENDING.remove();
+        WEAR_DIVISOR.remove();
     }
 
-    /** Called from the armor wear mixin: wears the shield and returns the scaled amount for the armor. */
-    public static float onArmorWear(EntityPlayer player, float damage) {
+    /**
+     * Called just before Forge applies and wears the armor for a hit on a player: wears the shield (the same share an
+     * armor piece will lose) and makes the armor wear divide by the configured divisor instead of 4.
+     */
+    public static void beginArmorWear(EntityPlayer player, float damage) {
         Pending p = PENDING.get();
-        if (p == null || p.player != player) return damage;
+        if (p == null || p.player != player) return;
         PENDING.remove();
-        if (p.shield.isEmpty()) return damage;
+        if (p.shield.isEmpty()) return;
         p.shield.damageItem(PassiveShieldMath.shieldWear(damage, ShieldConfig.armorDivisor), player);
-        return damage * PassiveShieldMath.armorWearScale(ShieldConfig.armorDivisor);
+        WEAR_DIVISOR.set(PassiveShieldMath.wearDivisor(ShieldConfig.armorDivisor));
+    }
+
+    /** Called right after Forge's armor step. */
+    public static void endArmorWear() {
+        WEAR_DIVISOR.remove();
+    }
+
+    /** The divisor of the armor wear for the current hit: {@code vanilla} (4) unless the passive shield took the hit. */
+    public static double armorWearDivisor(double vanilla) {
+        Double d = WEAR_DIVISOR.get();
+        return d == null ? vanilla : d;
     }
 
     /** A hit by an entity (melee, thrown or shot), not fire, explosion or magic. */
@@ -85,18 +104,28 @@ public final class PassiveShield {
         return !(ShieldConfig.needsLockMet && RESKILLABLE) || ItemLockHelper.canUse(player, stack);
     }
 
-    private static Set<String> extra;
-    private static int extraHash;
+    /** The configured extra shield names with the array they were built from; swapped whole, so readers never see a mix. */
+    private static final class ExtraNames {
+        final String[] source;
+        final Set<String> names;
+
+        ExtraNames(String[] source) {
+            this.source = source;
+            this.names = new HashSet<>(java.util.Arrays.asList(source));
+        }
+    }
+
+    private static volatile ExtraNames extra;
 
     public static boolean isShield(EntityPlayer player, ItemStack stack) {
         if (stack.getItem().isShield(stack, player)) return true;
         String[] names = ShieldConfig.extraShieldItems;
         if (names == null || names.length == 0 || stack.getItem().getRegistryName() == null) return false;
-        int h = java.util.Arrays.hashCode(names);
-        if (extra == null || h != extraHash) {
-            extra = new HashSet<>(java.util.Arrays.asList(names));
-            extraHash = h;
+        ExtraNames cached = extra;
+        if (cached == null || !java.util.Arrays.equals(cached.source, names)) {
+            cached = new ExtraNames(names.clone());
+            extra = cached;
         }
-        return extra.contains(stack.getItem().getRegistryName().toString());
+        return cached.names.contains(stack.getItem().getRegistryName().toString());
     }
 }

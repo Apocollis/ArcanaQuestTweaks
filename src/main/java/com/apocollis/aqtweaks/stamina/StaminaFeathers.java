@@ -135,6 +135,12 @@ public final class StaminaFeathers {
         return Math.max(0, weight);
     }
 
+    /** Usable stamina in half-feathers: feathers above the weight, plus absorption (the number the spend code drains). */
+    public static int usableStamina(EntityPlayerMP player) {
+        return MiningHold.usable(com.elenai.elenaidodge2.api.FeathersHelper.getFeatherLevel(player), getWeight(player),
+                getAbsorptionFeathers(player));
+    }
+
     public static boolean hasEnoughStamina(EntityPlayer player, int cost) {
         if (player.capabilities.isCreativeMode) return true;
         int dodges = 0;

@@ -460,6 +460,34 @@ A periodic Crimson Cult party for players who hold `hunted` (`thaumcraft/huntpar
 * **Guaranteed Battlemage.** A player who holds `empowered` and not `encountered_battlemage` (`Battlemage Encounter Stage`) gets one Battlemage ambush once they have stood in the Overworld (dimension 0) outside the prohibited structures for `Guaranteed Battlemage Delay Seconds` (15): the same portal, spot rules, mob cap and retry as a normal party, but a single `Battlemage Entity`, with no interval clock and no chance roll. Any time the player is ineligible (other dimension, inside Home, asleep, creative, an excluded dimension) the delay restarts; a logout also restarts it. The stage is granted when the ambush arrives, when a normal hunt party rolls the Battlemage, and when a player kills a `Battlemage Entity`, so it fires at most once and feeds Better Questing (a Game Stage task). `Enable Cult Hunt` stays the master switch. Plan `20261219-1605`.
 * **Testing.** Set `Interval Minutes` to 1 and `Interval Jitter Minutes` to 0 and grant `hunted` (`/gamestage add <player> hunted`); the handler logs `[CultHunt] N cult members arrive for <player>` to the `AQTweaks-CultHunt` logger. The handler is registered when Thaumcraft, Game Stages and In Control are loaded.
 
+### Home Watch: the cult comes for a taglock (plan `20261223-0930`)
+
+A use for Bewitchment's Voodoo Protection poppet when no other player will curse you. For a player who holds `Home Watch Stage` (`hunted`), has a qualified home (`HomeRegistry.recordOf`, the bed) and is not creative or spectator. `HomeWatchRules` and `HomeWatchState` (pure, `HomeWatchRulesTest` and `HomeWatchStateTest`), `HomeWatchData` (the state in the player's persisted data, key `aqtweaks_homewatch`, no Bewitchment types), `HomeWatchHandler` (events, registered only with Bewitchment, Game Stages and In Control loaded), `MixinRitualCurseCleansing` (`mixins.aqtweaks.bewitchment.json`). The clock is the overworld's `getWorldTime`; a crossing is detected on the clock value, so Somnia's accelerated sleeping crosses midnight and dawn exactly once, and a time set back is ignored.
+
+1. **Presence, at midnight.** When the clock passes `Roll Time Of Day` (18000) each online eligible player rolls `Roll Base Chance` (5%, flat: `Roll Increment` 0) once the `Home Cooldown Days` (14) cooldown has passed (average gap about 37 days). A hit senses "You sense a hostile presence near your home" and opens a window that ends at `Window Ends Time Of Day` (0, dawn). A sleeping player is woken (`Wake Sleeping Player`). If one clock jump passes midnight and dawn together (a time skip) nothing is rolled that night. `Grace Minutes After Stage` (20) after the player is first seen holding the stage, no incident starts.
+2. **Defend.** Coming within `Arrive Radius` (24) of the bed (same dimension) inside the window raises a cult party at the home: `HuntPartyHandler.launchRaid` (the hunt party composition, portal and arrival, 24 to 40 blocks from the bed, no nearby cap), every member tagged `aqtweaks_home_raid:<owner uuid>` and persistent. A player already home when it is sensed gets the party after `Already Home Arrival Delay Seconds` (20). Defeating every member (checked every second; members still dropping out of the portal count as alive) ends it: "The presence fades", no taglock, and the cooldown starts. The raid is lost by going beyond `Leave Radius` (80) or leaving the dimension, by `Raid Timeout Minutes` (10) of game time, or by dying; the members are removed.
+3. **Taglock.** Dawn passing with the owner online and no raid, or a lost raid, gives the cult the taglock: a general warning (`aqtweaks.taglock.marked`, "You have been marked and are now at risk of hostile rituals performed against you", shared so a later player-taglock notice can reuse it) and a ritual delay of `Ritual Delay Min Days` to `Ritual Delay Max Days` (2 to 4) dawns, counted only at dawns the owner is online.
+4. **Ritual, off screen.** At the next midnight after the delay, with the owner online: 40% (`Hex Chance`) a hex, 60% a voodoo stab. A hex is a random curse from `Hex Curses` (Misfortune, Hydrophobia, Overheating, Solar Hatred, Darkness, Palor Pestilence, Paranoia; not one the player already carries) for `Hex Duration Ticks` (6000), `Hex Duration Empowered Ticks` (9000) while the player also holds `empowered`; it is applied directly (`Curse.apply`), so Return To Sender does not reflect it. A stab posts a `VoodooEvent` from a fake player and then deals `Voodoo Damage` (6.0, `Voodoo Damage Empowered` 9.0 at `empowered`) magic damage and `Voodoo Weakness Ticks` (200) of Weakness. The Voodoo Protection poppet absorbs either (`Util.attemptDamagePoppet` for the hex, the cancelled event for the stab) and wears. The ritual ends the incident and starts the cooldown.
+5. **Offline.** Nothing is taken from, or landed on, an offline owner. Logging out (or a restart, handled at the next login) during the presence or the raid cancels it with no taglock and no cooldown and queues it for the next midnight the owner is online (no roll, no cooldown wait; skipped on a time skip night); raid members are removed, and any that load in later with no active raid are cancelled on join. A pending ritual is only postponed.
+6. **Counterplay.** A Voodoo Protection poppet absorbs the ritual; a Curse Cleansing rite (lesser or greater) performed by the marked player while a ritual is pending burns the taglock and cancels it (`Cleansing Cancels Pending Ritual`); winning the home defence prevents all of it.
+
+| Setting (`aqtweaks_cult_hunt.cfg`, category `home watch`) | Default |
+| --- | --- |
+| Enable Home Watch / Home Watch Stage / Enable Home Watch Notice | true / `hunted` / true |
+| Roll Time Of Day / Window Ends Time Of Day | 18000 / 0 |
+| Roll Base Chance / Roll Increment / Roll Max | 5 / 0 / 100 |
+| Home Cooldown Days / Grace Minutes After Stage | 14 / 20 |
+| Wake Sleeping Player | true |
+| Arrive Radius / Leave Radius / Raid Timeout Minutes / Already Home Arrival Delay Seconds | 24 / 80 / 10 / 20 |
+| Ritual Delay Min Days / Ritual Delay Max Days | 2 / 4 |
+| Hex Chance | 0.4 (60% stab) |
+| Hex Curses | the seven above |
+| Hex Duration Ticks / Hex Duration Empowered Ticks | 6000 / 9000 |
+| Voodoo Damage / Voodoo Damage Empowered / Voodoo Weakness Ticks | 6.0 / 9.0 / 200 |
+| Cleansing Cancels Pending Ritual | true |
+
+Testing: grant `hunted` (`/gamestage add <player> hunted`), have a bed home, set `Roll Base Chance` 100, `Grace Minutes After Stage` 0, `Ritual Delay Min Days` and `Ritual Delay Max Days` 1, and `/time set 17900`. The handler logs `[HomeWatch]` lines (presence, raid, defended, marked, ritual).
+
 | Setting (`aqtweaks_cult_hunt.cfg`) | Default | Does |
 | --- | --- | --- |
 | Enable Cult Hunt | true | Turns the hunting parties on or off |

@@ -6,11 +6,8 @@ import com.apocollis.aqtweaks.reskillable.PerkAccess;
 import com.apocollis.aqtweaks.stamina.StaminaModule;
 import com.apocollis.aqtweaks.stamina.StaminaModule.WeaponType;
 import com.google.common.collect.Multimap;
-import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.Locale;
-import java.util.Set;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.player.EntityPlayer;
@@ -29,8 +26,11 @@ public final class DualWield {
 
     private static boolean listed(String[] names, ItemStack stack) {
         if (names == null || names.length == 0 || stack.getItem().getRegistryName() == null) return false;
-        Set<String> set = new HashSet<>(Arrays.asList(names));
-        return set.contains(stack.getItem().getRegistryName().toString());
+        String id = stack.getItem().getRegistryName().toString();
+        for (String n : names) {
+            if (id.equals(n)) return true;
+        }
+        return false;
     }
 
     private static boolean actionBlocked(String[] actions, ItemStack stack) {

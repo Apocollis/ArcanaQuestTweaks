@@ -71,13 +71,15 @@ Each file covers: what Tweaks changes, how the **parent mod** implements the fea
 
 Astral surface shrines, Bewitchment Cambion houses, and Mystical World thatch huts are **not** separate modules. They are post-terrain structure settle/skip under [rtg.md](rtg.md). Ritual warp is [bewitchment.md](bewitchment.md). Cambion **worldgen** is RTG.
 
+Shared helper `util/LogOnce`: the silent fallbacks in RTG village worldgen (`VillageLandHelper`, `VillagePlate`, `VillageRelight`, `VillageRoadStamper`, `StructureAccess`, `StructureVillageOverlap`, `CommandAqVillage`), `depths/PrimerAccess` and `simpledifficulty/DynamicModifierInsulation` keep their fallback but log one WARN (with the stack) the first time each call site fails.
+
 ## How modules load
 
 ### `@Mod` vs real parents
 
 `ArcanaQuestTweaks` declares:
 
-`required-after:elenaidodge2;required-after:charm;after:incontrol;after:grimoireofgaia;after:thaumcraft;after:bewitchment;after:grapplemod;after:dynamicswordskills;after:baubles;after:embers;after:qualitytools;after:reskillable;after:effortlessbuilding;after:stats_keeper;after:randomportals;after:twilightforest;after:da;after:ee;after:aether_legacy;after:metallurgy;after:theaurorian;after:thebetweenlands;after:chisel;after:gamestages;after:recipestages;after:simpletomb;after:chunksteward;after:thaumicaugmentation;after:geckolib3;after:patchouli`
+`required-after:elenaidodge2;required-after:charm;after:incontrol;after:grimoireofgaia;after:thaumcraft;after:bewitchment;after:grapplemod;after:dynamicswordskills;after:baubles;after:embers;after:qualitytools;after:reskillable;after:effortlessbuilding;after:stats_keeper;after:randomportals;after:twilightforest;after:da;after:ee;after:aether_legacy;after:metallurgy;after:theaurorian;after:thebetweenlands;after:chisel;after:gamestages;after:recipestages;after:simpletomb;after:chunksteward;after:thaumicaugmentation;after:geckolib3;after:patchouli;before:ftblib`
 
 That is **not** the full parent list. Soft parents that Tweaks mixins or events against, without `after:` / `required-after:`:
 
@@ -174,7 +176,7 @@ Charm village paste (`mixins.aqtweaks.charm.json`, `required: true`) is on the s
 | `mixins.aqtweaks.grapple.json` | false | Stamina | Skip |
 | `mixins.aqtweaks.dss.json` | false | Stamina (incl. `MixinCombo`, `MixinDSSCombatEvents`, client `MixinDSSClientEvents`) | Skip |
 | `mixins.aqtweaks.elenaidodge.json` | false | Stamina feather colors + armor tooltip weight | Skip |
-| `mixins.aqtweaks.baubles.json` | false | MineMenu + Thaumcraft ring models (client); BaublesEX custom slot type fallback (common) | Skip |
+| `mixins.aqtweaks.baubles.json` | false | MineMenu + Thaumcraft ring models (client); BaublesEX custom slot type fallback (common; `BaubleTypeNames` is the pure name matching for it) | Skip |
 | `mixins.aqtweaks.toughnessbar.json` | false | Client HUD | Skip |
 | `mixins.aqtweaks.astral.json` | false | RTG shrines + Reskillable Astromancer altar + Cave Illuminator below Y 0 ([depths.md](depths.md)) | Skip |
 | `mixins.aqtweaks.bewitchment.json` | false | RTG Cambion + circle/menhir/wickerman; Reskillable Witch drain/Hearth/Stitch | Skip |

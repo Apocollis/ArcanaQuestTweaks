@@ -18,6 +18,8 @@ Universal Tweaks `config/Universal Tweaks - Tweaks.cfg`, section `armor curve`, 
 
 ## Hooks (all early, `mixins.aqtweaks.early.json`)
 - `armor.MixinEntityLivingBaseArmor`: `applyArmorCalculations` and `applyPotionDamageCalculations` HEAD and RETURN. HEAD fills `ArmorContext` (enchant bonus armor, enchant mode) for the hit; RETURN clears it.
+- `armor.MixinEntityPlayerArmorPath`: players do not run `applyArmorCalculations`. `EntityPlayer.damageEntity` calls Forge's `ISpecialArmor.ArmorProperties.applyArmor` (which runs `CombatRules` and wears the armor); the mixin injects before that call (`beginArmorStep`: fills `ArmorContext`, so the Protection bonus armor applies to players, plus the passive shield wear hook) and after it (clears the context). Before 2026-12-24 players got no Protection bonus armor against normal hits.
+- `armor.MixinArmorPropertiesWear`: `@ModifyConstant` on the `4.0` armor wear divisor in Forge's `applyArmor`, used by the passive shield ([combat.md](combat.md)).
 - `armor.MixinCombatRulesArmor`: `getDamageAfterAbsorb` HEAD (cancellable) runs the curve with `totalArmor + bonus`, both clamped; `getDamageAfterMagicAbsorb` HEAD applies the enchant mode.
 - `armor.MixinItemStackArmorDegradation`: `getAttributeModifiers` RETURN scales every attribute modifier of damageable worn gear by `remaining/max` (Universal Tweaks behaviour, cached one second per stack). The gear stat overrides ([gear-stats.md](gear-stats.md)) inject into the same method at priority 900, so they replace the item's armor and toughness first and degradation scales the result.
 

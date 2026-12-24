@@ -18,21 +18,27 @@ import teamroots.embers.api.item.IProjectileWeapon;
  */
 public final class LiveSparkCharge {
 
-    private static final Map<EntityPlayer, int[]> TICKS = new WeakHashMap<>();
+    /**
+     * One map per side: in singleplayer the client and the integrated server run on two threads and both fire this
+     * handler, and a {@code WeakHashMap} is not thread-safe. Each map is then only touched by its own thread.
+     */
+    private static final Map<EntityPlayer, int[]> SERVER_TICKS = new WeakHashMap<>();
+    private static final Map<EntityPlayer, int[]> CLIENT_TICKS = new WeakHashMap<>();
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         EntityPlayer player = event.player;
+        Map<EntityPlayer, int[]> ticks = player.world.isRemote ? CLIENT_TICKS : SERVER_TICKS;
         double speed = ArcanaQuestTweaksConfig.ReskillableModuleConfig.magic.liveSparkChargeSpeed;
         if (speed <= 1.0D || !player.isHandActive()
                 || !(player.getActiveItemStack().getItem() instanceof IProjectileWeapon)
                 || !MagicSchoolPresence.unlocked(player, "aqtweaks:live_spark",
                         ArcanaQuestTweaksConfig.ReskillableModuleConfig.perks.liveSpark.enable)) {
-            TICKS.remove(player);
+            ticks.remove(player);
             return;
         }
-        int[] counter = TICKS.computeIfAbsent(player, p -> new int[1]);
+        int[] counter = ticks.computeIfAbsent(player, p -> new int[1]);
         int extra = LiveSparkChargeMath.extraTicks(counter[0]++, speed);
         if (extra <= 0) return;
         AccessorEntityLivingBaseUse use = (AccessorEntityLivingBaseUse) player;

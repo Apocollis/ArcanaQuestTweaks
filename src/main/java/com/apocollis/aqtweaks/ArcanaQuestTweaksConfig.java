@@ -454,7 +454,7 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Glider Glide Cost")
         @Config.Comment("Stamina cost (in half-feathers) consumed per glide interval")
         @Config.RangeInt(min = 0)
-        public int gliderCost = 1;
+        public int gliderCost = 2;
     }
 
     public static class Shield {
@@ -1092,12 +1092,12 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Max Outdoor Dust Particles")
         @Config.Comment("Maximum simultaneous active outdoor dust particles in clear weather.")
         @Config.RangeInt(min = 20, max = 3000)
-        public int maxOutdoorDustParticles = 250;
+        public int maxOutdoorDustParticles = 45;
 
         @Config.Name("Max Sandstorm Dust Particles")
         @Config.Comment("Maximum simultaneous active outdoor dust particles during Atum sandstorms. Provides dense, vision-obscuring haboob sandstorms.")
         @Config.RangeInt(min = 100, max = 25000)
-        public int maxSandstormDustParticles = 20000;
+        public int maxSandstormDustParticles = 14400;
 
         @Config.Name("Sandstorm Veil Density")
         @Config.Comment("Multiplier on the dense ring of sand kept around the player in a sandstorm (the storm has no fog; this limits visibility). 0 turns the veil off.")
@@ -1918,6 +1918,11 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("LIGHT or MEDIUM: no offhand swing while a heavier weapon is in the main hand (a heavy weapon needs both hands).")
         public static String maxMainHandCategory = "MEDIUM";
 
+        @Config.Name("Daggers Can Be Thrown")
+        @Config.Comment("False: a right-click with a Spartan Weaponry dagger (and addon daggers built on it) starts nothing, like the pack's other daggers. Throwing knives, javelins and axes, and parrying daggers, are unaffected. Restart after change.")
+        @Config.RequiresMcRestart
+        public static boolean daggersCanBeThrown = false;
+
         @Config.Name("Offhand Attack Cooldown Floor Ticks")
         @Config.RangeInt(min = 1, max = 40)
         public static int cooldownFloorTicks = 4;
@@ -1938,27 +1943,33 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment("Registry names never allowed in the offhand.")
         public static String[] blockedItems = new String[0];
 
-        @Config.Name("Speed Main Medium Offhand Light")
+        @Config.Name("Speed Main Medium Offhand Light Main")
+        @Config.Comment("Medium main hand with a light offhand: main hand attack speed factor.")
         @Config.RangeDouble(min = 0.1D, max = 2.0D)
         public static double speedMainMediumOffLightMain = 0.9D;
 
-        @Config.Name("Speed Offhand Medium Main Light Offhand")
+        @Config.Name("Speed Main Medium Offhand Light Offhand")
+        @Config.Comment("Medium main hand with a light offhand: offhand attack speed factor.")
         @Config.RangeDouble(min = 0.1D, max = 2.0D)
         public static double speedMainMediumOffLightOff = 1.0D;
 
         @Config.Name("Speed Main Light Offhand Medium Main")
+        @Config.Comment("Light main hand with a medium offhand: main hand attack speed factor.")
         @Config.RangeDouble(min = 0.1D, max = 2.0D)
         public static double speedMainLightOffMediumMain = 1.0D;
 
         @Config.Name("Speed Main Light Offhand Medium Offhand")
+        @Config.Comment("Light main hand with a medium offhand: offhand attack speed factor.")
         @Config.RangeDouble(min = 0.1D, max = 2.0D)
         public static double speedMainLightOffMediumOff = 0.9D;
 
         @Config.Name("Speed Medium Medium Main")
+        @Config.Comment("Two medium weapons: main hand attack speed factor.")
         @Config.RangeDouble(min = 0.1D, max = 2.0D)
         public static double speedMediumMediumMain = 0.8D;
 
         @Config.Name("Speed Medium Medium Offhand")
+        @Config.Comment("Two medium weapons: offhand attack speed factor.")
         @Config.RangeDouble(min = 0.1D, max = 2.0D)
         public static double speedMediumMediumOff = 0.8D;
 
@@ -2236,7 +2247,7 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Sleep Minimum Hours")
         @Config.Comment("In-game hours a player must have slept (bed to wake, counting Somnia fast-forward time) for the cleanse to apply. 1 hour = 1000 ticks. No morning or full-night requirement. 0 = any sleep that was recorded.")
         @Config.RangeInt(min = 0, max = 24)
-        public static int sleepMinHours = 5;
+        public static int sleepMinHours = 6;
 
         @Config.Name("Sleep Comfort Temporary Warp Clear")
         @Config.Comment("While sleeping, Somnia time-only fast-forward skips the player ticks that Comfort needs to clear temporary warp. When on, the skipped time is credited on waking at the player's current Homestead rate (2 / 3 / 6 progress per 30s scan, 12 progress clears 1 temporary warp). Time already covered by real player ticks is not counted twice.")
@@ -2284,7 +2295,7 @@ public class ArcanaQuestTweaksConfig {
 
         @Config.Name("Dimension Chat Message Text")
         @Config.Comment("The text of the message sent to players when they gain warp from entering a new dimension")
-        public static String dimensionChatMessageText = "\u00a75Entering this strange dimension fills your mind with ancient whispers...\u00a7r";
+        public static String dimensionChatMessageText = "\u00a75Entering this strange new dimension fills your mind with ancient whispers...\u00a7r";
 
         @Config.Name("Dimension Entry Sound")
         @Config.Comment("The sound registry name to play when the player gains warp from entering a new dimension. Leave empty to play no sound.")
@@ -2293,7 +2304,52 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Dimension Entry Sound Volume")
         @Config.Comment("The volume of the sound played when entering a new dimension. Higher values increase sound reach and loudness.")
         @Config.RangeDouble(min = 0.0, max = 10.0)
-        public static float dimensionEntrySoundVolume = 2.0F;
+        public static float dimensionEntrySoundVolume = 3.0F;
+
+        @Config.Name("Enable Villager Kill Warp")
+        @Config.Comment("A player who kills a villager (or another listed victim) gains permanent, sticky and temporary warp. Only the player's own damage counts (melee, arrows, spells they fired); a golem or pet kill does not, and fake players and creative mode are ignored.")
+        public static boolean enableVillagerKillWarp = true;
+
+        @Config.Name("Villager Kill Victim Entities")
+        @Config.Comment("Entity registry names that count as a villager for the kill warp.")
+        public static String[] villagerKillVictims = new String[] {"minecraft:villager", "traders:wandering_trader"};
+
+        @Config.Name("Villager Kill Permanent Warp")
+        @Config.Comment("Permanent warp gained per villager kill (not cleared by sleep or Comfort).")
+        @Config.RangeInt(min = 0, max = 100)
+        public static int villagerKillPermanentWarp = 1;
+
+        @Config.Name("Villager Kill Normal Warp")
+        @Config.Comment("Sticky (normal) warp gained per villager kill (cleared by sleeping).")
+        @Config.RangeInt(min = 0, max = 100)
+        public static int villagerKillNormalWarp = 2;
+
+        @Config.Name("Villager Kill Temporary Warp")
+        @Config.Comment("Temporary warp gained per villager kill.")
+        @Config.RangeInt(min = 0, max = 100)
+        public static int villagerKillTempWarp = 3;
+
+        @Config.Name("Count Baby Villagers")
+        @Config.Comment("Whether killing a baby villager gives the warp.")
+        public static boolean villagerKillCountBabies = true;
+
+        @Config.Name("Villager Kill Message Cooldown Seconds")
+        @Config.Comment("The sound and chat line play at most once per player in this many seconds. The warp itself is never skipped, so every kill counts.")
+        @Config.RangeInt(min = 0, max = 3600)
+        public static int villagerKillMessageCooldownSeconds = 30;
+
+        @Config.Name("Villager Kill Sound")
+        @Config.Comment("The sound registry name to play on a villager kill. Leave empty for no sound.")
+        public static String villagerKillSound = "thaumcraft:whispers";
+
+        @Config.Name("Villager Kill Sound Volume")
+        @Config.Comment("The volume of the villager kill sound.")
+        @Config.RangeDouble(min = 0.0, max = 10.0)
+        public static float villagerKillSoundVolume = 2.0F;
+
+        @Config.Name("Villager Kill Chat Message Text")
+        @Config.Comment("The chat line sent to the killer. Leave empty for none.")
+        public static String villagerKillChatMessageText = "§5Spilled blood is not forgotten. Something in the dark turns its attention toward you...§r";
 
         @Config.Name("Enable Mana Repair")
         @Config.Comment("Mana-Weave infusion (Thaumcraft + Botania): the recipe, and tagged items repairing from the carrier's Botania mana at one point per tick. Needs a restart to add or remove the recipe. Items keep their tag.")
@@ -2752,7 +2808,7 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Village Water Retry Distance")
         @Config.Comment("How far (blocks) to walk inland when retrying a water village piece (street, then toward the well). 0 = skip only, no retry.")
         @Config.RangeInt(min = 0, max = 48)
-        public int villageWaterRetryDistance = 20;
+        public int villageWaterRetryDistance = 32;
 
         @Config.Name("Village Min Building Count")
         @Config.Comment("Minimum number of buildings a village attempts to layout. If vanilla layout finishes with fewer buildings and there is dry land available within the 112-block radius, roads and paths are expanded from open ends to layout more buildings. 0 disables expansion.")
@@ -2810,7 +2866,7 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Village Box Height")
         @Config.Comment("Blocks above the pad surface that still count as Village. Floor is the well shaft (about 11-14 below the plate). Existing cfg with 32 stays 32 until changed.")
         @Config.RangeInt(min = 0, max = 256)
-        public int villageBoxHeight = 30;
+        public int villageBoxHeight = 32;
 
         @Config.Name("Enable Village Relight")
         @Config.Comment("After village pieces paste in a chunk, re-check block light at torches and other sources so lamps actually light the plate. Does not change blocks.")
@@ -3023,14 +3079,14 @@ public class ArcanaQuestTweaksConfig {
         public int lifespanTicks = 1200;
 
         @Config.Name("Teleport Cooldown Ticks")
-        @Config.Comment("Vanilla-style timeUntilPortal after open and after a trip so entities do not bounce. 60 = 3 seconds.")
+        @Config.Comment("Vanilla-style timeUntilPortal after open and after a trip so entities do not bounce. 80 = 4 seconds.")
         @Config.RangeInt(min = 1, max = 400)
-        public int cooldownTicks = 60;
+        public int cooldownTicks = 80;
 
         @Config.Name("Spawn Offset")
         @Config.Comment("Blocks along look direction to place the source rift in front of the player.")
         @Config.RangeDouble(min = 0.5, max = 4.0)
-        public double spawnOffset = 1.5;
+        public double spawnOffset = 3.0;
 
         @Config.Name("Exit Offset")
         @Config.Comment("Unused for teleport (arrival is dest rift XYZ). Kept so existing cfg files still load.")
@@ -3050,7 +3106,7 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Wild Max Distance")
         @Config.Comment("Maximum blocks from the player for an unstable tear landing.")
         @Config.RangeInt(min = 32, max = 16000)
-        public int wildMaxDistance = 6000;
+        public int wildMaxDistance = 8000;
 
         @Config.Name("Wild Search Attempts")
         @Config.Comment("Random land columns to try before giving up.")
@@ -3468,20 +3524,20 @@ public class ArcanaQuestTweaksConfig {
         public int wearCheckIntervalTicks = 40;
 
         @Config.Name("Common Rune")
-        @Config.Comment("sccraftingrunes Common Rune (itemcommonmat). Place the tool first, then this rune. red→white, white→yellow, yellow reroll. common_mat is accepted as an alias.")
-        public String commonRune = "sccraftingrunes:itemcommonmat";
+        @Config.Comment("sccraftingrunes Common Rune (common_mat). Place the tool first, then this rune. red→white, white→yellow, yellow reroll. itemcommonmat is accepted as an alias.")
+        public String commonRune = "sccraftingrunes:common_mat";
 
         @Config.Name("Uncommon Rune")
-        @Config.Comment("yellow→green, then green reroll. uncommon_mat is accepted as an alias.")
-        public String uncommonRune = "sccraftingrunes:itemuncommonmat";
+        @Config.Comment("yellow→green, then green reroll. itemuncommonmat is accepted as an alias.")
+        public String uncommonRune = "sccraftingrunes:uncommon_mat";
 
         @Config.Name("Rare Rune")
-        @Config.Comment("green→dark_aqua (blue), then dark_aqua (blue) reroll. rare_mat is accepted as an alias.")
-        public String rareRune = "sccraftingrunes:itemraremat";
+        @Config.Comment("green→dark_aqua (blue), then dark_aqua (blue) reroll. itemraremat is accepted as an alias.")
+        public String rareRune = "sccraftingrunes:rare_mat";
 
         @Config.Name("Legendary Rune")
-        @Config.Comment("dark_aqua (blue)→gold, then gold reroll. legendary_mat is accepted as an alias.")
-        public String legendaryRune = "sccraftingrunes:itemlegendarymat";
+        @Config.Comment("dark_aqua (blue)→gold, then gold reroll. itemlegendarymat is accepted as an alias.")
+        public String legendaryRune = "sccraftingrunes:legendary_mat";
     }
 
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_statskeeper", category = "")
@@ -3918,6 +3974,132 @@ public class ArcanaQuestTweaksConfig {
 
         @Config.Name("Skip Creative And Spectator")
         public static boolean skipCreative = true;
+
+        @Config.Name("Home Watch")
+        public static final HomeWatch homeWatch = new HomeWatch();
+
+        /** Home Watch (plan 20261223-0930, docs/cultist-battlemage.md): the cult comes for a taglock, then works a ritual. */
+        public static class HomeWatch {
+            @Config.Name("Enable Home Watch")
+            @Config.Comment("At midnight a hunted player with a home may sense a hostile presence near it. If they do not defend the home before dawn, the cult takes a taglock and a ritual (a hex or a voodoo stab) lands some days later. Needs Bewitchment, Game Stages and In Control.")
+            public boolean enable = true;
+
+            @Config.Name("Home Watch Stage")
+            @Config.Comment("The game stage a player must hold to be watched (the hunting stage).")
+            public String stage = "hunted";
+
+            @Config.Name("Roll Time Of Day")
+            @Config.Comment("Time of day (0 to 23999, 18000 = midnight) at which each home rolls. Detected on the world clock, so Somnia sleeping still crosses it once.")
+            @Config.RangeInt(min = 0, max = 23999)
+            public int rollTimeOfDay = 18000;
+
+            @Config.Name("Window Ends Time Of Day")
+            @Config.Comment("Time of day at which the window closes (0 = dawn). The player has from the roll until then to reach the home.")
+            @Config.RangeInt(min = 0, max = 23999)
+            public int windowEndsTimeOfDay = 0;
+
+            @Config.Name("Roll Base Chance")
+            @Config.Comment("Percent chance per night (once the cooldown has passed) that a hunted player with a home senses a presence.")
+            @Config.RangeInt(min = 0, max = 100)
+            public int rollBaseChance = 5;
+
+            @Config.Name("Roll Increment")
+            @Config.Comment("Percent added to the chance after each night that did not roll an incident (0 = a flat chance).")
+            @Config.RangeInt(min = 0, max = 100)
+            public int rollIncrement = 0;
+
+            @Config.Name("Roll Max")
+            @Config.Comment("The chance never rises above this percent.")
+            @Config.RangeInt(min = 1, max = 100)
+            public int rollMax = 100;
+
+            @Config.Name("Home Cooldown Days")
+            @Config.Comment("World days after an incident ends (the ritual lands, is absorbed or is cancelled, or the home is defended) before another can roll.")
+            @Config.RangeInt(min = 0, max = 365)
+            public int cooldownDays = 14;
+
+            @Config.Name("Wake Sleeping Player")
+            @Config.Comment("Wake a player who is in bed when the presence is sensed, so they can react before dawn.")
+            public boolean wakeSleepingPlayer = true;
+
+            @Config.Name("Arrive Radius")
+            @Config.Comment("Blocks from the home bed (same dimension) within which the player counts as having come to defend it.")
+            @Config.RangeInt(min = 4, max = 128)
+            public int arriveRadius = 24;
+
+            @Config.Name("Leave Radius")
+            @Config.Comment("During the raid, going farther than this from the home bed (or to another dimension) loses it.")
+            @Config.RangeInt(min = 8, max = 512)
+            public int leaveRadius = 80;
+
+            @Config.Name("Raid Timeout Minutes")
+            @Config.Comment("Minutes of game time (1200 ticks each) after the party arrives before an undefended home is lost.")
+            @Config.RangeInt(min = 1, max = 120)
+            public int raidTimeoutMinutes = 10;
+
+            @Config.Name("Already Home Arrival Delay Seconds")
+            @Config.Comment("When the player is already home as the presence is sensed, the party arrives after this many seconds.")
+            @Config.RangeInt(min = 0, max = 600)
+            public int alreadyHomeDelaySeconds = 20;
+
+            @Config.Name("Enable Home Watch Notice")
+            @Config.Comment("Chat lines for the presence, the fade, and the taglock warning.")
+            public boolean enableNotice = true;
+
+            @Config.Name("Ritual Delay Min Days")
+            @Config.Comment("The ritual lands this many to Ritual Delay Max Days dawns (counted only while the owner is online) after the taglock, at the next midnight.")
+            @Config.RangeInt(min = 1, max = 30)
+            public int ritualDelayMinDays = 2;
+
+            @Config.Name("Ritual Delay Max Days")
+            @Config.RangeInt(min = 1, max = 30)
+            public int ritualDelayMaxDays = 4;
+
+            @Config.Name("Hex Chance")
+            @Config.Comment("Chance the ritual is a hex (a Bewitchment curse); otherwise it is a voodoo stab. 0.4 = 40% hex, 60% stab.")
+            @Config.RangeDouble(min = 0.0D, max = 1.0D)
+            public double hexChance = 0.4D;
+
+            @Config.Name("Hex Curses")
+            @Config.Comment("Curse registry ids the hex picks from (a curse the player already carries is skipped).")
+            public String[] hexCurses = {"bewitchment:misfortune", "bewitchment:hydrophobia", "bewitchment:overheating",
+                    "bewitchment:solar_hatred", "bewitchment:darkness", "bewitchment:palor_pestilence",
+                    "bewitchment:paranoia"};
+
+            @Config.Name("Hex Duration Ticks")
+            @Config.Comment("How long a hex lasts (6000 = 5 minutes).")
+            @Config.RangeInt(min = 20, max = 1728000)
+            public int hexDurationTicks = 6000;
+
+            @Config.Name("Hex Duration Empowered Ticks")
+            @Config.Comment("How long a hex lasts for a player who also holds the empowered stage.")
+            @Config.RangeInt(min = 20, max = 1728000)
+            public int hexDurationEmpoweredTicks = 9000;
+
+            @Config.Name("Voodoo Damage")
+            @Config.Comment("Magic damage of the voodoo stab (half hearts).")
+            @Config.RangeDouble(min = 0.0D, max = 100.0D)
+            public double voodooDamage = 6.0D;
+
+            @Config.Name("Voodoo Damage Empowered")
+            @Config.Comment("Magic damage of the voodoo stab for a player who also holds the empowered stage.")
+            @Config.RangeDouble(min = 0.0D, max = 100.0D)
+            public double voodooDamageEmpowered = 9.0D;
+
+            @Config.Name("Voodoo Weakness Ticks")
+            @Config.Comment("Weakness applied by the stab (200 = 10 seconds).")
+            @Config.RangeInt(min = 0, max = 12000)
+            public int voodooWeaknessTicks = 200;
+
+            @Config.Name("Cleansing Cancels Pending Ritual")
+            @Config.Comment("A Bewitchment Curse Cleansing rite performed while a ritual is pending burns the taglock and cancels it.")
+            public boolean cleansingCancels = true;
+
+            @Config.Name("Grace Minutes After Stage")
+            @Config.Comment("Minutes after the player is first seen holding the stage before any incident can start.")
+            @Config.RangeInt(min = 0, max = 600)
+            public int graceMinutes = 20;
+        }
     }
 
     @Config(modid = ArcanaQuestTweaks.MODID, name = "arcanaquesttweaks/aqtweaks_harvest", category = "")
@@ -4060,7 +4242,7 @@ public class ArcanaQuestTweaksConfig {
                 "one lookup per spawn-list query. In Control's potentialspawn.json is then not read for spawning (see the next option).",
                 "Run /aqspawntable verify first: it compares the table with In Control's file for every dimension, biome and creature type.",
                 "If the files cannot be read, In Control's rules are used."})
-        public boolean usePotentialSpawnTable = false;
+        public boolean usePotentialSpawnTable = true;
 
         @Config.Name("Shadow Spawn Conditions")
         @Config.Comment({"Runs spawn_conditions.json, spawn_modifiers.json and spawn_gear.json (pack folder) beside In Control at every spawn check and join,",
@@ -4078,7 +4260,7 @@ public class ArcanaQuestTweaksConfig {
         @Config.Comment({"With the spawn trace on, every other mob is also covered: each spawn check and join is counted per mob and written as a tally with each summary.",
                 "A mob that is not in Spawn Trace Mobs is only logged line by line after the shadow comparison finds a mismatch for it (up to 50 mobs per session);",
                 "from then on it is watched in full. Mobs in Spawn Trace Mobs get a line for every event."})
-        public boolean spawnTraceAllMobs = true;
+        public boolean spawnTraceAllMobs = false;
 
         @Config.Name("Spawn Trace Mobs")
         @Config.Comment("Mob ids that get a line for every spawn check, join and potential-spawn offer. Use * for every mob (a lot of output).")
@@ -4096,7 +4278,7 @@ public class ArcanaQuestTweaksConfig {
                 "conditions at the spawn check and join, then each mob that joins gets its modifiers and gear once.",
                 "Needs all three files to load cleanly (see /aqspawntable check); if any does not, In Control keeps deciding.",
                 "Takes effect at once. Run with Shadow Spawn Conditions first: the comparison is not available while this is on."})
-        public boolean spawnRulesDecide = false;
+        public boolean spawnRulesDecide = true;
 
         @Config.Name("Potential Spawn Table Directory")
         @Config.Comment("Pack folder under the Forge config directory that holds the files the table is built from.")
@@ -4186,7 +4368,7 @@ public class ArcanaQuestTweaksConfig {
         @Config.Name("Hostile Mob Cap")
         @Config.Comment("EnumCreatureType.MONSTER max used by findChunksForSpawning. Vanilla is 70. Does not affect animals, water, ambient, cage spawners, or TC portals.")
         @Config.RangeInt(min = 1, max = 1000)
-        public int hostileMobCap = 200;
+        public int hostileMobCap = 140;
 
         @Config.Name("Cage Fail Recheck Delay")
         @Config.Comment("Ticks to wait after a failed cage spawn attempt. Does not change successful spawn delay (vanilla 200-800). 1 is the minimum to avoid every-tick retry.")
@@ -4944,7 +5126,7 @@ public class ArcanaQuestTweaksConfig {
 
         @Config.Name("Log Damage Classify")
         @Config.Comment("INFO-log unique damageType / isMagicDamage / source classes for player-involved hits (cap 48). Use to lock allow prefixes after a gauntlet shot.")
-        public boolean logClassify = true;
+        public boolean logClassify = false;
 
         @Config.Name("Allow Type Prefixes")
         @Config.Comment("If isMagicDamage is false, still treat damageType (lowercase prefix) as spell-like. Default fireball = ghast/blaze/Lich. TC foci use the Thaumcraft mixin, not this list. Do not add thrown (snowballs). Instance files keep an empty list until edited.")

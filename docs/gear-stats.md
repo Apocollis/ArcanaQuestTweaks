@@ -37,6 +37,7 @@ Harvest level is not here: it stays with `MixinItemHarvestLevel` and `aqtweaks_h
 | --- | --- |
 | `gear/GearMath.java`, `gear/GearStatMap.java` | Pure: armor split, piece durability, scale factor, target sum; config line parser (`GearMathTest`) |
 | `gear/GearStats.java` | Minecraft side: per-item resolve (item id, then tool or armor material) with a cache, the three hooks |
+| `gear/ArmorMaterialNames.java` | The armor material's name on both sides: `ArmorMaterial.getName()` is client-only and missing on a dedicated server (NoSuchMethodError), so the private name field is read instead (used by `GearStats` and `HarvestAudit`) |
 | `mixin/gear/MixinItemStackGearStats.java`, `mixin/gear/AccessorItemTool.java` | The `ItemStack` injects and the `ItemTool` efficiency accessor (early json) |
 | `harvest/HarvestAudit.java` | Effective-value dump |
 

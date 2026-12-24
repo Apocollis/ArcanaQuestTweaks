@@ -1,6 +1,6 @@
 # Spawning rollout: testing and enabling, step by step
 
-In Control stays installed and keeps making every spawn decision throughout. Each stage has its own switch, off by default, and each can be turned off again without a restart (config screen) to fall back to In Control. Do the stages in order, one per play session, so a problem points at one stage.
+In Control stays installed and keeps making every spawn decision throughout. Each stage has its own switch (the shipped config has the potential spawn table and `Spawn Rules Decide` on), and each can be turned off again without a restart (config screen) to fall back to In Control. Do the stages in order, one per play session, so a problem points at one stage.
 
 Switches (`config/arcanaquesttweaks/aqtweaks_spawning.cfg`, section General): `Use Potential Spawn Table`, `Shadow Spawn Conditions`, `Spawn Rules Decide`, `Potential Spawn Table Keeps In Control Rules`, `Potential Spawn Table Directory` (default `arcanaquest`, where the pack files and the rule files are read from).
 
@@ -60,7 +60,7 @@ Pass: several sessions with no differences, or only differences we have agreed t
 
 ## Stage 6: Tweaks takes over everything in one step (built; initial in-game session logged — see [spawning-handoff.md](spawning-handoff.md))
 
-Conditions, modifiers and gear switch over together with one switch, `Spawn Rules Decide` (off by default, applies at once, no restart).
+Conditions, modifiers and gear switch over together with one switch, `Spawn Rules Decide` (on in the shipped config, applies at once, no restart).
 
 What it does when on:
 - At the spawn check the conditions table sets the result, as In Control did.

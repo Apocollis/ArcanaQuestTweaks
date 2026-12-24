@@ -622,7 +622,7 @@ Exact `@Config.Name` strings and code defaults, so the doc and the cfg cannot dr
 | Grapple Hold Tick Interval | `20` | Grapple | Ticks between feather consumption while hanging still (20 ticks = 1 second) |
 | Grapple Hold Cost | `1` | Grapple | Stamina cost (in half-feathers) per hold interval. |
 | Glider Glide Tick Interval | `20` | Glider | Ticks between feather consumption while gliding (20 ticks = 1 second) |
-| Glider Glide Cost | `1` | Glider | Stamina cost (in half-feathers) consumed per glide interval |
+| Glider Glide Cost | `2` | Glider | Stamina cost (in half-feathers) consumed per glide interval |
 | Shield Hold Tick Interval | `20` | Shield | Ticks between feather consumption while holding a shield raised (20 ticks = 1 second) |
 | Shield Hold Cost | `1` | Shield | Stamina cost (in half-feathers) consumed per hold interval |
 | Gathering Efficiency Interval Ticks | `20` | Reskillable | Billing interval for forage blocks with Gathering Efficiency (base 15; 25% less) |

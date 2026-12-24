@@ -14,6 +14,7 @@ Comfort homestead drain is a **different** NBT key and module ([comfort.md](comf
 | Source | Periodic exposure | `ThaumcraftModule` + `ExposureRules` (every `30 s`) | Picks highest-`G` match among `underDeep`, `dungeon`, `under`, `dim:<id>`; adds `30 s` (`15 s` underground with `Spelunker` perk) to `WarpExposureBySource`; grants `G` temp warp at `300 s`. |
 | Source | Bewitchment rituals | `WarpRitualWrapper` ([bewitchment.md](bewitchment.md)) | Awards configured `normal` / `temporary` / `permanent` warp on qualifying ritual execution. |
 | Source | Twilight Forest Ley-Rupture | `LeyRuptureHandler` (`WarpMeter`) & `LeyOverchannel` ([twilightforest.md](twilightforest.md)) | Unsheltered surface exposure fills `WarpMeter` (`1` temp warp per 4 cycles, `1` sticky per 40; decays 1 per sheltered cycle); overchanneling casts/Aegis grants temp warp. |
+| Source | Killing a villager | `VillagerKillWarp` (`LivingDeathEvent`) | The killing player's own damage on a villager or wandering trader grants `1` permanent + `2` sticky + `3` temporary warp, every kill (the sound and chat line repeat at most every `30 s`). Golem, pet, fake-player and creative kills give nothing. |
 | Freeze / Mitigation | Warp Ward & Quiet Mind | `PotionWarpWard`; `MixinWarpEvents` (`ThaumcraftPerkHooks.quietMindSeverity`) | Warp Ward freezes all exposure banks without decay. Quiet Mind subtracts `round(0.35 × incident bound)` from Thaumcraft warp event severity after visor (`<= 0` cancels event). |
 | Sink | Sleep sticky cleanse | `ThaumcraftModule.onPlayerWakeUp` | Sleeping `>= 5` in-game hours (`5000` ticks) clears `1` sticky (`NORMAL`) warp on wake. |
 | Sink | Comfort Homestead & Somnia temp cleanse | `ComfortSystemHandler` (`onPlayerTick` + `applyAcceleratedWarpCleanse`, [comfort.md](comfort.md)) | Score bands 1/2/3+ add `2`/`3`/`6` progress per `30 s` (`12` clears `1` temp warp); on wake, `Sleep Comfort Temporary Warp Clear` credits skipped Somnia Case B sleep ticks (`worldSlept - playerTicks`) at the same rate. |
@@ -32,7 +33,7 @@ Thaumcraft 6 stores warp on capability `IPlayerWarp`:
 | --- | --- | --- |
 | `NORMAL` | 0 | Sticky |
 | `TEMPORARY` | 1 | Decays; most Tweaks grants |
-| `PERMANENT` | 2 | Research/eldritch; this module does not grant it (ritual wrapper can) |
+| `PERMANENT` | 2 | Research/eldritch; this module grants it only for killing a villager (`VillagerKillWarp`, 1 per kill); the ritual wrapper can too |
 
 API (compile-hard `ThaumcraftHelper`, no reflection):
 
@@ -74,7 +75,7 @@ After the 2s delay, abort if the player is dead, world is null, or the player is
 
 ### Sleep cleanse
 
-Not a nap: the player must have slept **at least `Sleep Minimum Hours`** (default **5**; 1 hour = 1000 ticks). The clock is `World.getWorldTime()`, so Somnia fast-forward counts, and it does not matter whether the player wakes at morning, at night, or by leaving the bed. The start is recorded by the first `PlayerTickEvent` that sees `isPlayerSleeping()` and cleared on wake, logout and dimension change; a sleep with no record (restart mid-sleep) does not qualify. Sticky reduce `normalWarpReduction` if `clearNormalWarp`.
+Not a nap: the player must have slept **at least `Sleep Minimum Hours`** (default **6**; 1 hour = 1000 ticks). The clock is `World.getWorldTime()`, so Somnia fast-forward counts, and it does not matter whether the player wakes at morning, at night, or by leaving the bed. The start is recorded by the first `PlayerTickEvent` that sees `isPlayerSleeping()` and cleared on wake, logout and dimension change; a sleep with no record (restart mid-sleep) does not qualify. Sticky reduce `normalWarpReduction` if `clearNormalWarp`.
 
 Temporary warp: the flat `clearTempWarp` extra stays **false**. Instead `sleepComfortTempClear` (default on) credits Homestead cleansing for the time the player's own ticks missed: `uncovered = (world time slept) - (player ticks while asleep)`. Somnia's Case B skips player ticks, so Comfort's 30s scan never ran for that time; Case A ticks the player too, so `uncovered` is about 0 and nothing is counted twice. `ComfortSystemHandler.applyAcceleratedWarpCleanse` converts it at the player's band (granted band if resting, else a fresh evaluation that needs furniture): `uncovered * (2 / 3 / 6) / 600` progress added to the same `WarpCleansingProgress` counter, each 12 clears 1 temporary warp (capped at the temp warp the player has; remainder carries over, or resets to `0` if capped below `due`). Chat only if something was actually cleared and `enableChatMessage`.
 
@@ -289,7 +290,7 @@ Biome groups are skipped in `Biome Group Excluded Dimensions` (the Aether by def
 | Name | Default | Live? | Meaning |
 | --- | --- | --- | --- |
 | Enable Sleep Warp Cleansing | true | yes | Master sleep sink |
-| Sleep Minimum Hours | 5 | yes | In-game hours slept (world clock, 1000 ticks each) before any sleep cleanse applies. 0 = any recorded sleep |
+| Sleep Minimum Hours | 6 | yes | In-game hours slept (world clock, 1000 ticks each) before any sleep cleanse applies. 0 = any recorded sleep |
 | Sleep Comfort Temporary Warp Clear | true | yes | Credit Homestead temp-warp cleansing for sleep time the player ticks missed (see Sleep cleanse) |
 | Clear Normal Warp | true | yes | Reduce sticky on sleep |
 | Normal Warp Reduction | 1 | yes | Per successful sleep |
@@ -302,7 +303,17 @@ Biome groups are skipped in `Biome Group Excluded Dimensions` (the Aether by def
 | Dimension Entry Temporary Warp | 5 | yes | |
 | Dimension Chat Message Text | (purple “ancient whispers”) | yes | |
 | Dimension Entry Sound | `thaumcraft:whispers` | yes | Empty = no sound |
-| Dimension Entry Sound Volume | 2.0 | yes | |
+| Dimension Entry Sound Volume | 3.0 | yes | |
+| Enable Villager Kill Warp | true | yes | Master switch for the villager kill source |
+| Villager Kill Victim Entities | `minecraft:villager`, `traders:wandering_trader` | yes | Registry names that count |
+| Villager Kill Permanent Warp | 1 | yes | Per kill, never cleared by sleep or Comfort |
+| Villager Kill Normal Warp | 2 | yes | Sticky, per kill |
+| Villager Kill Temporary Warp | 3 | yes | Per kill |
+| Count Baby Villagers | true | yes | |
+| Villager Kill Message Cooldown Seconds | 30 | yes | Sound and chat only; the warp is never skipped |
+| Villager Kill Sound | `thaumcraft:whispers` | yes | Empty = no sound |
+| Villager Kill Sound Volume | 2.0 | yes | |
+| Villager Kill Chat Message Text | (purple “spilled blood is not forgotten”) | yes | |
 | Enable Warp Exposure | true | yes | Master tick source |
 | Exposure Tick Seconds | 30 | yes | Pass cadence |
 | Exposure Grant Seconds | 300 | yes | Bank to grant |
@@ -343,6 +354,7 @@ Biome groups are skipped in `Biome Group Excluded Dimensions` (the Aether by def
 ## Files
 
 - `thaumcraft/ThaumcraftModule.java`
+- `thaumcraft/VillagerKillWarp.java` — `LivingDeathEvent`: a real survival player whose own damage (true source, so a golem or pet kill does not count) kills a listed victim gets permanent 1, sticky 2 and temporary 3 warp (all configurable), then sync, sound and chat line (message cooldown only; the warp is never skipped). `VillagerKillWarpRules` holds the pure rules (victim list, babies, message cooldown); `VillagerKillWarpRulesTest`.
 - `thaumcraft/ThaumcraftHelper.java` — compile-hard warp wrapper, type index 0/1/2 (NORMAL / TEMPORARY / PERMANENT), `sync` only if `EntityPlayerMP`. A failing call logs once and returns 0; it no longer disables warp for the session. No generics on class literals (see below).
 - `thaumcraft/ThaumcraftFocusHooks.java` — `markMagic`, heal-focus window (`beginHeal` / `endHeal`), `LivingHealEvent` scale (direct `ReskillableBonuses.scaleOutgoingHeal` behind `isModLoaded("reskillable")`)
 - `thaumcraft/ThaumcraftPerkHooks.java` — Vis Thrift / Quiet Mind / Full Font stamp (`PerkAccess.has`, guarded direct `ReskillableBonuses.stampFullFont`)
@@ -363,7 +375,7 @@ Biome groups are skipped in `Biome Group Excluded Dimensions` (the Aether by def
 - New flags are lower-case `m_aq_*` so the research page draws the map icon; keep them lower-case.
 - Always `syncWarp` after add/reduce on the server.
 - Dimension warp is **first visit only** (persisted array). Login must seed the current dim.
-- Sleep qualifies by hours slept (`Sleep Minimum Hours`, default 5), never by time of day or `wakeImmediately`. Default flat sleep sink is **sticky only**; temporary warp comes from the Comfort-rate credit, not a flat amount.
+- Sleep qualifies by hours slept (`Sleep Minimum Hours`, default 6), never by time of day or `wakeImmediately`. Default flat sleep sink is **sticky only**; temporary warp comes from the Comfort-rate credit, not a flat amount.
 - The 2s dimension-warp delay is a server-tick queue, not a thread; do not reintroduce `new Thread`.
 - Exposure banks **pause** when unmatched or Warp Ward; do not −seconds. Do not fill two banks in one pass.
 - Old cfg `dimId=seconds` / interval keys are dead; grants are amounts.
@@ -380,6 +392,6 @@ Biome groups are skipped in `Biome Group Excluded Dimensions` (the Aether by def
 ## Out of scope unless asked
 
 - Rift placement below Y 0 (Thaumcraft still uses its surface height)
-- Permanent warp from dimensions/sleep/exposure
+- Permanent warp from dimensions/sleep/exposure (permanent warp is granted only by killing a villager, see Villager kill warp)
 - Mixin into Roguelike structure lookup
 - Wiring `villageMinWellHeight` or village detection into dungeon warp

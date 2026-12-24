@@ -103,6 +103,7 @@ MoreTweaker already covers oven / distillery / cauldron / ritual. It does **not*
 - `thaumcraft/BewitchmentRegistryHandler.java` (package is historical)
 - `thaumcraft/WarpRitualWrapper.java`
 - `thaumcraft/ThaumcraftHelper.java` — add/sync
+- Home Watch (a hunted player's taglock and ritual, which uses the Voodoo Protection poppet, `Curse.apply`, `VoodooEvent` and a Curse Cleansing hook): `thaumcraft/huntparty/HomeWatch*.java` and `mixin/bewitchment/MixinRitualCurseCleansing.java`, documented in [cultist-battlemage.md](cultist-battlemage.md) (Cultist Hunt, Home Watch)
 - `compat/crafttweaker/CTBewitchmentSpinningWheel.java` — `mods.bewitchment.SpinningWheel`
 - Cambion worldgen: `mixin/bewitchment/MixinWorldGenCambionHome.java`, `MixinWorldGenCambionHomeMedium.java` — documented in [rtg.md](rtg.md)
 

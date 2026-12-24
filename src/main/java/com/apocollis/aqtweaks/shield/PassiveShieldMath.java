@@ -14,15 +14,13 @@ public final class PassiveShieldMath {
         return (float) (amount * (1.0D - r));
     }
 
-    /** Factor applied to the incoming amount of vanilla's armor wear so each piece loses damage / divisor. */
-    public static float armorWearScale(double divisor) {
-        double d = Math.max(VANILLA_DIVISOR, divisor);
-        return (float) (VANILLA_DIVISOR / d);
+    /** Divisor of the armor wear while the passive shield took the hit: never below vanilla's, so wear never rises. */
+    public static double wearDivisor(double divisor) {
+        return Math.max(VANILLA_DIVISOR, divisor);
     }
 
     /** Durability the shield loses: the same per-piece amount armor loses, at least 1. */
     public static int shieldWear(float damage, double divisor) {
-        double d = Math.max(VANILLA_DIVISOR, divisor);
-        return Math.max(1, (int) Math.floor(damage / d));
+        return Math.max(1, (int) Math.floor(damage / wearDivisor(divisor)));
     }
 }

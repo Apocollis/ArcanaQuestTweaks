@@ -394,6 +394,13 @@ got.m_aq_deeper=You have journeyed into the core of the world and marveled at it
 
 # Wandering traders
 aqtweaks.trader.arrived=A wandering trader has arrived at your home.
+aqtweaks.homewatch.sense=§5You sense a hostile presence near your home...
+aqtweaks.homewatch.fade=The presence fades. Whatever lurked here is gone.
+aqtweaks.homewatch.poppet=Your poppet shudders and crumbles a little: a ritual meant for you was turned aside.
+aqtweaks.homewatch.hex=§5A hex settles on you: %s.
+aqtweaks.homewatch.stab=§5Something pricks you, far away.
+aqtweaks.homewatch.cleansed=The cleansing burns away what the cult held of you. The ritual is undone.
+aqtweaks.taglock.marked=§5You have been marked and are now at risk of hostile rituals performed against you.
 aqtweaks.task.gamestage.name=Game Stage
 aqtweaks.task.gamestage.reach=Reach stage: %s
 aqtweaks.task.gamestage.field=Stage name (lowercase)

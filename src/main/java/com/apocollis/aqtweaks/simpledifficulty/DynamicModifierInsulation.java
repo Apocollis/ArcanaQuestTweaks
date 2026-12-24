@@ -101,7 +101,7 @@ public class DynamicModifierInsulation implements ITemperatureDynamicModifier {
             if (modifier == null) continue;
             try {
                 envOffset += modifier.getWorldInfluence(world, pos);
-            } catch (Throwable ignored) {}
+            } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("DynamicModifierInsulation.worldInfluence", logged); }
         }
 
         float pull = (envOffset - targetOffset) * (float) cfg.indoorInsulationFactor;
@@ -191,7 +191,7 @@ public class DynamicModifierInsulation implements ITemperatureDynamicModifier {
             // isPassable, not isOpaqueCube: BlockLeaves.isOpaqueCube tracks the client fancy/fast setting.
             try {
                 if (!state.getBlock().isPassable(world, checkCeil)) return CeilingType.OPAQUE;
-            } catch (Throwable ignored) {}
+            } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("DynamicModifierInsulation.ceilingPassable", logged); }
         }
         return CeilingType.NONE;
     }
@@ -230,7 +230,7 @@ public class DynamicModifierInsulation implements ITemperatureDynamicModifier {
                         if (block != null && block != Blocks.AIR) resolved = block;
                     }
                 }
-            } catch (Throwable ignored) {}
+            } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("DynamicModifierInsulation.resolveBlock", logged); }
             // Value before flag, so a concurrent reader never sees resolved == true with a null block.
             greenhouseGlass = resolved;
             greenhouseResolved = true;

@@ -4,6 +4,9 @@
   "refmap": "mixins.aqtweaks.refmap.json",
   "target": "@env(DEFAULT)",
   "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "MixinItemSwordBaseDaggerThrow"
+  ],
   "client": [
     "MixinHudQuiverAmmo"
   ],

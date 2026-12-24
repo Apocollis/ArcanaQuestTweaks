@@ -44,6 +44,9 @@ import thaumcraft.common.lib.SoundsTC;
 public class HuntPartyHandler {
     private static final Logger LOG = LogManager.getLogger("AQTweaks-CultHunt");
     private static final String TAG = "aqtweaks_hunt_remaining";
+    /** Prefix of the entity tag stamped on the members of a Home Watch raid; the rest is the owner's UUID (plan 20261223-0930). */
+    public static final String RAID_TAG = "aqtweaks_home_raid:";
+    private static HuntPartyHandler instance;
     private static final int CHECK_INTERVAL = 20;
     private static final int SPOT_TRIES = 8;
     private static final int MEMBER_STAGGER_EXTRA = 15;
@@ -56,21 +59,46 @@ public class HuntPartyHandler {
         final double z;
         final List<String> ids;
         final UUID playerId;
+        /** The owner UUID text stamped on each member as {@link #RAID_TAG} plus the UUID, or null for a normal hunt. */
+        final String raidTag;
         int elapsed;
         int spawned;
 
-        Arrival(int dimension, double x, double y, double z, List<String> ids, UUID playerId) {
+        Arrival(int dimension, double x, double y, double z, List<String> ids, UUID playerId, String raidTag) {
             this.dimension = dimension;
             this.x = x;
             this.y = y;
             this.z = z;
             this.ids = ids;
             this.playerId = playerId;
+            this.raidTag = raidTag;
         }
     }
 
     private final List<Arrival> arrivals = new ArrayList<>();
     private final Random rnd = new Random();
+
+    public HuntPartyHandler() {
+        instance = this;
+    }
+
+    /** The registered handler, or null when the hunt module is not running (Home Watch needs it to launch a raid). */
+    public static HuntPartyHandler instance() {
+        return instance;
+    }
+
+    /** True while the members of the raid with this tag are still dropping out of their portal. */
+    public boolean hasPendingArrival(String raidTag) {
+        for (Arrival a : arrivals) {
+            if (raidTag.equals(a.raidTag)) return true;
+        }
+        return false;
+    }
+
+    /** Forgets a raid's queued members (the raid ended or was cancelled before they all arrived). */
+    public void cancelArrivals(String raidTag) {
+        arrivals.removeIf(a -> raidTag.equals(a.raidTag));
+    }
     /** Ticks of eligible Overworld time left before the guaranteed Battlemage; not saved (a relog just restarts it). */
     private final Map<UUID, Integer> guaranteedWait = new HashMap<>();
 
@@ -217,14 +245,30 @@ public class HuntPartyHandler {
 
     /** Opens a portal and queues the party. False when it could not (no spot, cap reached, nothing to send): retry soon. */
     private boolean tryParty(EntityPlayerMP player, List<String> forced) {
-        World world = player.world;
-        if (!(world instanceof WorldServer)) {
+        if (!(player.world instanceof WorldServer)) {
             return false;
         }
         int near = countNearby(player);
         if (HuntPicker.capReached(near, CultHuntConfig.nearbyCap)) {
             return false;
         }
+        return launch(player, player.posX, player.posY, player.posZ, forced, null);
+    }
+
+    /**
+     * Home Watch: opens a portal 24 to 40 blocks from {@code anchor} (the home bed) and queues a party for {@code target};
+     * every member is stamped with {@code raidTag}. No nearby cap (a raid is guaranteed). False when it could not.
+     */
+    public boolean launchRaid(EntityPlayerMP target, BlockPos anchor, String raidTag) {
+        if (!(target.world instanceof WorldServer)) {
+            return false;
+        }
+        return launch(target, anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D, null, raidTag);
+    }
+
+    /** The shared launcher: the party for {@code player} around ({@code cx},{@code cy},{@code cz}); false when it could not. */
+    private boolean launch(EntityPlayerMP player, double cx, double cy, double cz, List<String> forced, String raidTag) {
+        World world = player.world;
         boolean empowered = AqGameStages.hasStage(player, "empowered");
         List<String> ids = forced != null ? new ArrayList<>(forced)
                 : HuntPicker.party(rnd, empowered, HuntPicker.expand(CultHuntConfig.huntedParty),
@@ -235,7 +279,7 @@ public class HuntPartyHandler {
             LOG.warn("[CultHunt] no registered party member to send; check Hunted Party / Empowered Party");
             return false;
         }
-        double[] spot = findSpot(player);
+        double[] spot = findSpot(world, cx, cy, cz);
         if (spot == null) {
             return false;
         }
@@ -247,12 +291,12 @@ public class HuntPartyHandler {
             return false;
         }
         world.playSound(null, spot[0], spot[1], spot[2], SoundsTC.evilportal, SoundCategory.HOSTILE, 1.5F, 1.0F);
-        arrivals.add(new Arrival(player.dimension, spot[0], spot[1], spot[2], ids, player.getUniqueID()));
+        arrivals.add(new Arrival(player.dimension, spot[0], spot[1], spot[2], ids, player.getUniqueID(), raidTag));
         if (ids.contains(CultHuntConfig.battlemageEntity)) {
             grantEncounter(player);
         }
-        LOG.info("[CultHunt] {} cult members arrive for {} at {} {} {}", ids.size(), player.getName(),
-                (int) spot[0], (int) spot[1], (int) spot[2]);
+        LOG.info("[CultHunt] {} cult members arrive for {} at {} {} {}{}", ids.size(), player.getName(),
+                (int) spot[0], (int) spot[1], (int) spot[2], raidTag == null ? "" : " (home raid)");
         return true;
     }
 
@@ -272,18 +316,17 @@ public class HuntPartyHandler {
         return n;
     }
 
-    /** A floor spot 24 to 40 blocks from the player: solid ground, 3 free blocks above, no liquid, loaded, not prohibited. */
-    private double[] findSpot(EntityPlayerMP player) {
-        World world = player.world;
+    /** A floor spot 24 to 40 blocks from the centre point (the player, or a home bed for a raid): solid ground, 3 free blocks above, no liquid, loaded, not prohibited. */
+    private double[] findSpot(World world, double cx, double cy, double cz) {
         for (int i = 0; i < SPOT_TRIES; i++) {
             double angle = rnd.nextDouble() * 2.0D * Math.PI;
             double dist = HuntPicker.distance(rnd, CultHuntConfig.minDistance, CultHuntConfig.maxDistance);
-            int x = (int) Math.floor(player.posX + Math.cos(angle) * dist);
-            int z = (int) Math.floor(player.posZ + Math.sin(angle) * dist);
-            if (!world.isBlockLoaded(new BlockPos(x, (int) player.posY, z))) {
+            int x = (int) Math.floor(cx + Math.cos(angle) * dist);
+            int z = (int) Math.floor(cz + Math.sin(angle) * dist);
+            if (!world.isBlockLoaded(new BlockPos(x, (int) cy, z))) {
                 continue;
             }
-            int top = (int) Math.floor(player.posY) + 8;
+            int top = (int) Math.floor(cy) + 8;
             for (int y = top; y >= top - 24; y--) {
                 BlockPos feet = new BlockPos(x, y, z);
                 BlockPos below = feet.down();
@@ -317,6 +360,10 @@ public class HuntPartyHandler {
         EntityLiving member = (EntityLiving) created;
         member.setLocationAndAngles(a.x + (rnd.nextDouble() - 0.5D), a.y, a.z + (rnd.nextDouble() - 0.5D), rnd.nextFloat() * 360.0F, 0.0F);
         member.onInitialSpawn(world.getDifficultyForLocation(new BlockPos(member)), null);
+        if (a.raidTag != null) {
+            member.addTag(RAID_TAG + a.raidTag);
+            member.enablePersistence();
+        }
         if (!world.spawnEntity(member)) {
             return;
         }

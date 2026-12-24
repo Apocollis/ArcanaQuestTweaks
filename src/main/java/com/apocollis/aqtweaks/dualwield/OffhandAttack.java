@@ -75,10 +75,8 @@ public final class OffhandAttack {
             swapped = true;
             // The offhand has its own cooldown (checked above); the swing counts as fully charged for vanilla's scaling.
             swing.aqtweaks$setTicksSinceLastSwing(1000);
-            DualUseState.inOffhandSwing = true;
             player.attackTargetEntityWithCurrentItem(target);
         } finally {
-            DualUseState.inOffhandSwing = false;
             if (swapped) {
                 ItemStack nowMain = inv.mainInventory.get(slot); // the offhand weapon, possibly damaged or broken
                 player.getAttributeMap().removeAttributeModifiers(offMods);

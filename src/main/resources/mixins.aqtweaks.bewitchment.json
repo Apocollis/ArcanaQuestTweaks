@@ -13,6 +13,7 @@
     "MixinWorldGenWickerman",
     "MixinMagicPower",
     "MixinTileEntityWitchesAltar",
-    "MixinUtilPoppet"
+    "MixinUtilPoppet",
+    "MixinRitualCurseCleansing"
   ]
 }

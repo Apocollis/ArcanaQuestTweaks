@@ -9,8 +9,8 @@ Last updated: 2026-12-22. Plans `20261222-1900` (crit rework), `20261222-1730` (
 | Setting (`aqtweaks_combat.cfg`) | Default | Notes |
 | --- | --- | --- |
 | Enable Crit Rework | true | |
-| Crit Chance Light / Medium / Heavy / Unarmed | 0.15 / 0.10 / 0.05 / 0.05 | Unarmed also covers items that are not weapons |
-| Crit Multiplier Light / Medium / Heavy / Unarmed | 1.5 / 2.0 / 3.0 / 1.5 | Average gain per swing: light +7.5%, medium and heavy +10% |
+| `Crit Chance Light`, `Crit Chance Medium`, `Crit Chance Heavy`, `Crit Chance Unarmed` | 0.15 / 0.10 / 0.05 / 0.05 | Unarmed also covers items that are not weapons |
+| `Crit Multiplier Light`, `Crit Multiplier Medium`, `Crit Multiplier Heavy`, `Crit Multiplier Unarmed` | 1.5 / 2.0 / 3.0 / 1.5 | Average gain per swing: light +7.5%, medium and heavy +10% |
 | Crit Chance Cap | 0.60 | On the total chance |
 | Crit Blocked While Sprinting | true | As vanilla |
 | Crit Needs Full Cooldown | true | Uses `Attack Ready Threshold` of `aqtweaks_dss.cfg` |
@@ -18,11 +18,11 @@ Last updated: 2026-12-22. Plans `20261222-1900` (crit rework), `20261222-1730` (
 | Keen Edge Chance Per Attack Level | 0.0025 | Chance added by the Keen Edge perk per Attack level |
 | Keen Edge Bonus Multiplier | 0.0 | Added to the multiplier by the perk |
 
-## Passive shield (`shield/PassiveShield`, `mixin/armor/MixinEntityPlayerArmorWear`, `shield/client/PassiveShieldHandRender`)
+## Passive shield (`shield/PassiveShield`, `mixin/armor/MixinEntityPlayerArmorPath`, `mixin/armor/MixinArmorPropertiesWear`, `shield/client/PassiveShieldHandRender`)
 
 A shield (`Item.isShield`, plus `Shield Item Names`) in either hand and not raised cuts a hit by `Passive Shield Reduction` (0.20) at `LivingHurtEvent` HIGH, before armor. Counted: damage from an entity (melee, thrown, shot) that is not fire, explosion or magic; unblockable and absolute damage never; `Passive Shield All Damage` widens it to damage without an attacker. A shield the player may not use (Reskillable item lock, `ItemLockHelper`) gives nothing. A raised shield keeps vanilla blocking only.
 
-Wear: while the reduction applied to the hit, `EntityPlayer.damageArmor` (the mixin `@ModifyVariable`) scales the incoming amount by `4 / Passive Shield Armor Divisor` so each armor piece loses `damage / divisor` instead of `damage / 4` (at least 1), and the shield loses `max(1, floor(damage / divisor))` through `damageItem`: it counts as a fifth armor piece at divisor 5. A player with no armor still wears the shield. First person: the offhand shield is not drawn unless it is raised (`RenderSpecificHandEvent`, `Hide Idle Offhand Shield`). Settings in `aqtweaks_shield.cfg`: Enable Passive Shield, Passive Shield Reduction, Passive Shield All Damage, Passive Shield Needs Skill Lock Met, Passive Shield Armor Divisor, Hide Idle Offhand Shield, Shield Item Names.
+Wear: a player's damage runs Forge's `ISpecialArmor.ArmorProperties.applyArmor`, which also wears the armor (`EntityPlayer.damageArmor` is never called for a player). While the reduction applied to the hit, `MixinEntityPlayerArmorPath` (`damageEntity`, around that call) wears the shield by `max(1, floor(damage / divisor))` through `damageItem` and `MixinArmorPropertiesWear` (`@ModifyConstant` on the `4.0` in `applyArmor`) makes each `ItemArmor` piece lose `damage / Passive Shield Armor Divisor` instead of `damage / 4` (at least 1): the shield counts as a fifth armor piece at divisor 5. Armor that implements `ISpecialArmor` keeps its own wear rules. A player with no armor still wears the shield. First person: the offhand shield is not drawn unless it is raised (`RenderSpecificHandEvent`, `Hide Idle Offhand Shield`). Settings in `aqtweaks_shield.cfg`: Enable Passive Shield, Passive Shield Reduction, Passive Shield All Damage, Passive Shield Needs Skill Lock Met, Passive Shield Armor Divisor, Hide Idle Offhand Shield, Shield Item Names.
 
 ## Dual wield (`dualwield/`)
 
@@ -34,6 +34,8 @@ Right-click with an eligible weapon in the offhand attacks. **Eligibility** (`Du
 
 **Client** (`DualWieldClient`): `MouseEvent` button 1 at HIGHEST. A plain weapon: the click is cancelled and `PacketOffhandAttack` sent (id -1 when nothing is targeted: the server plays the arm swing only, no damage; a block under the crosshair keeps vanilla's right-click). A throwable or parrying dagger, with or without a target: tap (released before `Offhand Throw Hold Delay Ticks`, 6) swings, held past it starts the use (`PacketOffhandUse` id 24, then `processRightClick` for the offhand). `Offhand Dual Use Swing On Tap` off: the use starts at once through a token. On a block the click stays vanilla's, the timer still decides a hold, and a tap there does not swing. `DualUseGate` cancels `LivingEntityUseItemEvent.Start` for an offhand throwable or parry in a dual wield pair unless the client flag (client) or a token (server, 10 ticks) allows it.
 
+**Helpers:** `DualWieldDssClient` (loaded only with Dynamic Sword Skills) reads the DSS lock-on target for the client; `SpartanBlocking` recognises Spartan Weaponry blocking weapons (parrying daggers) and only touches Spartan types when the mod is loaded.
+
 **Parry** (`ParryStamina`, Spartan Weaponry): holding is free; every parried attack (an attacker, not fire, magic, explosion, projectile or unblockable, and one that registers outside the invulnerability half window) costs `Parry Hit Cost` (3) half-feathers at `LivingAttackEvent` HIGHEST, before Spartan's handler. If it cannot be paid the guard drops (`resetActiveHand`), the remaining usable stamina is drained (`Parry Drains Remaining Stamina`) and the hit lands. Parrying daggers are no longer classed as throwing weapons by the stamina module (that billing used to drop the parry when stamina ran low).
 
 | Setting (`aqtweaks_dualwield.cfg`) | Default |
@@ -44,7 +46,9 @@ Right-click with an eligible weapon in the offhand attacks. **Eligibility** (`Du
 | Offhand Attack Cooldown Floor Ticks | 4 |
 | Offhand Blocked Use Actions / Blocked Main Hand Use Actions | BLOCK, BOW, EAT, DRINK |
 | Eligible Item Names / Blocked Item Names | empty |
-| Speed ... (six keys, see above) | 0.9 / 1.0 / 1.0 / 0.9 / 0.8 / 0.8 |
+| `Speed Main Medium Offhand Light Main`, `Speed Main Medium Offhand Light Offhand` | 0.9 / 1.0 (medium main + light offhand) |
+| `Speed Main Light Offhand Medium Main`, `Speed Main Light Offhand Medium Offhand` | 1.0 / 0.9 (light main + medium offhand) |
+| `Speed Medium Medium Main`, `Speed Medium Medium Offhand` | 0.8 / 0.8 (medium + medium) |
 | Dual Wield Speed Affects Combo Window | false |
 | Offhand Throw Hold Delay Ticks | 6 |
 | Offhand Dual Use Swing On Tap | true |
@@ -55,3 +59,7 @@ Tests: `CritMathTest`, `PassiveShieldMathTest`, `OffhandRulesTest`, `PerkLayoutT
 ## Offhand swing animation (`dualwield/client`, `mixin/client/MixinModelBipedOffhandSwing`, `PacketOffhandSwing` id 25)
 
 Vanilla has one swing slot (`swingProgress` plus `swingingHand`), and the server's `swingArm` only informs the players tracking you, so an offhand attack that skips the local click showed no animation and could never overlap the main hand. The offhand now has its own timer, `OffhandSwingState` (entity id to ticks and duration, 6 ticks like a vanilla swing, shorter with Haste, longer with Mining Fatigue). The local client starts it when it sends an offhand attack or a miss swing; the server no longer calls `swingArm(OFF_HAND)` and instead sends `PacketOffhandSwing` to the players tracking the attacker (not to the attacker). First person: `OffhandSwingRender` cancels the offhand `RenderSpecificHandEvent` while the timer runs and draws it through `ItemRenderer.renderItemInFirstPerson` with our own progress (a flag guards the event it posts again), so the offhand arm swings with the mirrored vanilla arc. Third person: `MixinModelBipedOffhandSwing` (client list of the early json) applies vanilla's swing formula to the offhand arm and a mirrored body twist at the end of `ModelBiped.setRotationAngles` (`func_78087_a`), so sleeves and armor models follow. Both hands swing independently.
+
+## Daggers do not throw (`mixin/spartanweaponry/MixinItemSwordBaseDaggerThrow`)
+
+Spartan Weaponry daggers (`ItemDagger`, with the Arcana and Arcana Ex addon daggers that extend it) carry the THROWABLE property, so a right-click started a throw charge and was released as a throw, which happened by accident often; the pack's other daggers never throw. With `Daggers Can Be Thrown` false (default, `aqtweaks_dualwield.cfg`, restart) the mixin returns PASS at the head of `ItemSwordBase.func_77659_a` for any `ItemDagger`, so the click starts nothing. Parrying daggers (`ItemParryingDagger`), throwing knives, javelins, throwing axes and boomerangs are unaffected. `StaminaModule.classifyThrowing` stops counting daggers as throwing weapons (no throw-hold or release bill) unless the option is true, and a dagger in the offhand is no longer a THROW kind for dual wield, so a click attacks at once without the tap or hold delay.

@@ -195,7 +195,7 @@ public final class VillageRoadStamper {
         if (meta >= 0) {
             try {
                 return bopPath.getStateFromMeta(meta);
-            } catch (Throwable ignored) {}
+            } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("VillageRoadStamper.bopPathMeta", logged); }
         }
         for (IBlockState state : bopPath.getBlockState().getValidStates()) {
             String v = getVariantName(state);

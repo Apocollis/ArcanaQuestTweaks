@@ -158,10 +158,15 @@ public class CommonProxy {
 
         if (net.minecraftforge.fml.common.Loader.isModLoaded("thaumcraft")) {
             MinecraftForge.EVENT_BUS.register(new ThaumcraftModule());
+            MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.thaumcraft.VillagerKillWarp());
             ThaumcraftModule.enableVisBatterySubtypes();
             com.apocollis.aqtweaks.thaumcraft.studious.StudiousModule.init();
             if (net.minecraftforge.fml.common.Loader.isModLoaded("gamestages") && net.minecraftforge.fml.common.Loader.isModLoaded("incontrol")) {
                 MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.thaumcraft.huntparty.HuntPartyHandler());
+                if (net.minecraftforge.fml.common.Loader.isModLoaded("bewitchment")) {
+                    // Home Watch: the cult takes a taglock and works a ritual (plan 20261223-0930). Imports Bewitchment types.
+                    MinecraftForge.EVENT_BUS.register(new com.apocollis.aqtweaks.thaumcraft.huntparty.HomeWatchHandler());
+                }
             }
             MinecraftForge.EVENT_BUS.register(com.apocollis.aqtweaks.thaumcraft.ThaumcraftFocusHooks.class);
             com.apocollis.aqtweaks.thaumcraft.ThaumcraftFocusHooks.warnNerfedHealFocus();

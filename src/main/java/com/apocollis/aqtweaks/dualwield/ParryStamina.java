@@ -2,7 +2,6 @@ package com.apocollis.aqtweaks.dualwield;
 
 import com.apocollis.aqtweaks.ArcanaQuestTweaksConfig.DualWieldConfig;
 import com.apocollis.aqtweaks.stamina.StaminaFeathers;
-import com.elenai.elenaidodge2.api.FeathersHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -38,8 +37,7 @@ public final class ParryStamina {
             return;
         }
         if (DualWieldConfig.parryDrainsRemaining) {
-            int usable = (FeathersHelper.getFeatherLevel(player) - StaminaFeathers.getWeight(player))
-                    + StaminaFeathers.getAbsorptionFeathers(player);
+            int usable = StaminaFeathers.usableStamina(player);
             if (usable > 0) StaminaFeathers.decreaseFeathers(player, usable);
         }
         player.resetActiveHand();

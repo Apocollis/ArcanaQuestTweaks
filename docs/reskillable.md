@@ -392,7 +392,7 @@ Exact `@Config.Name` strings and code defaults, so the doc and the cfg cannot dr
 | Extra Drop Chance Per Level | `0.00625` | ReskillableFarming | Chance of +1 on a mature crop harvest. |
 | Rancher Range | `16.0` | ReskillableFarming | Blocks from a Rancher player to extra-tick tended Animania animals. |
 | Hurt Multiply Per Level | `0.0125` | ReskillableMagic | Spell-like LivingHurtEvent multiply, capped at 40%. |
-| Log Damage Classify | `true` | ReskillableMagic | INFO-log unique damageType / isMagicDamage / source classes for player-involved hits (cap 48). |
+| Log Damage Classify | `false` | ReskillableMagic | INFO-log unique damageType / isMagicDamage / source classes for player-involved hits (cap 48). |
 | Allow Type Prefixes | `{fireball}` | ReskillableMagic | If isMagicDamage is false, still treat damageType (lowercase prefix) as spell-like. |
 | Deny Types | `{wither, onFire, lava, hotFloor}` | ReskillableMagic | Exact damageType strings that never count as spell-like. |
 | Vis Thrift Add | `0.30` | ReskillableMagic | Added to CasterManager.getTotalVisDiscount when Vis Thrift is unlocked. |

@@ -38,7 +38,7 @@ Last commits on `experimental` (newest first): `6ae8d25` trace registered after 
 ## Decisions made with the user
 
 - Conditions, modifiers and gear match **independently** (two separate lookups on each mob; a gear match never stops the modifier search and vice versa). Conditions: first matching row wins; modifiers: each stat from the first matching row that sets it, potions from all, `stop` ends the search; gear: first matching row gives the whole loadout.
-- Stage 6 is **one step**, not one file at a time, behind one switch, `Spawn Rules Decide` (off by default, applies without restart, falls back to In Control if any of the three files did not load). Shadow is not available while it is on.
+- Stage 6 is **one step**, not one file at a time, behind one switch, `Spawn Rules Decide` (on in the shipped config and the code default since 2026-12-24, applies without restart, falls back to In Control if any of the three files did not load). Shadow is not available while it is on.
 - **Animania's denial of vanilla animals stays**: In Control's late tier rules (`dimension 0`, `maxheight` 55 / 15 / -15, `result: default`, stats, no `mob`) reset another mod's DENY, the converter drops `result` from stat rules, so Tweaks keeps the DENY. The 14 "In Control DEFAULT, Tweaks DENY (no row)" animal differences in shadow are expected.
 - **Goblin hunting party** was just the pack size (3 to 5); nothing to change. The only entry in `mob_spawnparties.json` is the Crimson cult party led by the cultist cleric.
 - **Vindicators:** the user disabled the roofed-forest spawning in Quark / Charm config. No cap row was added. The Mineshaft potential-spawn rule (5 per player) is the only limit.

@@ -159,20 +159,22 @@ public class StaminaModule {
     private static boolean classifyThrowing(Item item) {
         // A parrying dagger blocks, it is not thrown: billing it as a throw dropped the parry when stamina ran low.
         if (com.apocollis.aqtweaks.dualwield.SpartanBlocking.parries(item)) return false;
-        // Class name check (covers all Spartan Weaponry throwing weapons & daggers)
+        // Class name check (covers all Spartan Weaponry throwing weapons)
         String className = item.getClass().getName().toLowerCase(java.util.Locale.ROOT);
         if (className.contains("throwingweapon") || className.contains("itemjavelin") ||
-            className.contains("throwingknife") || className.contains("throwingaxe") ||
-            className.contains("itemdagger")) {
+            className.contains("throwingknife") || className.contains("throwingaxe")) {
             return true;
         }
+        // Daggers do not throw unless Daggers Can Be Thrown (a Spartan dagger right-click starts nothing then).
+        boolean daggers = ArcanaQuestTweaksConfig.DualWieldConfig.daggersCanBeThrown;
+        if (daggers && className.contains("itemdagger")) return true;
 
         // Registry name keyword check
         if (item.getRegistryName() != null) {
             String path = item.getRegistryName().getPath().toLowerCase(java.util.Locale.ROOT);
             if (path.contains("javelin") || path.contains("throwing_knife") ||
                 path.contains("throwing_axe") || path.contains("throwing_dagger") ||
-                path.contains("dagger")) {
+                (daggers && path.contains("dagger"))) {
                 return true;
             }
         }

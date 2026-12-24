@@ -87,11 +87,11 @@ public final class CommandAqVillage extends CommandBase {
             Object provider = null;
             try {
                 provider = world.getChunkProvider();
-            } catch (Throwable ignored) {}
+            } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("CommandAqVillage.chunkProvider", logged); }
             int dim = 0;
             try {
                 dim = world.provider.getDimension();
-            } catch (Throwable ignored) {}
+            } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("CommandAqVillage.dimension", logged); }
             LOGGER.info("[aqvillage] missing MapGenVillage dim={} stashVillage={} provider={} generator={}",
                     dim,
                     VillageLandHelper.stashedVillage(world) != null,

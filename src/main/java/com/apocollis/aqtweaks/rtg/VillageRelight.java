@@ -83,10 +83,10 @@ public final class VillageRelight {
     private static int lightValue(IBlockState state, World world, BlockPos pos) {
         try {
             return state.getLightValue(world, pos);
-        } catch (Throwable ignored) {}
+        } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("VillageRelight.lightValueWorld", logged); }
         try {
             return state.getLightValue();
-        } catch (Throwable ignored) {}
+        } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("VillageRelight.lightValue", logged); }
         return 0;
     }
 }

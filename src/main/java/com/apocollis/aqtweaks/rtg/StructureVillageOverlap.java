@@ -233,7 +233,7 @@ public final class StructureVillageOverlap {
                     field.setAccessible(true);
                     Object value = field.get(chunkGen);
                     if (value instanceof MapGenVillage) return value;
-                } catch (Throwable ignored) {}
+                } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("StructureVillageOverlap.villageField", logged); }
             }
         }
         return null;
@@ -266,7 +266,7 @@ public final class StructureVillageOverlap {
                     field.setAccessible(true);
                     Object value = field.get(node);
                     addUnwrapChild(out, node, value);
-                } catch (Throwable ignored) {}
+                } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("StructureVillageOverlap.unwrapChild", logged); }
             }
         }
         return out;

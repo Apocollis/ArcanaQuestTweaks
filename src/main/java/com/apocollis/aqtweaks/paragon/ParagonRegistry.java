@@ -3,7 +3,6 @@ package com.apocollis.aqtweaks.paragon;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +29,8 @@ public final class ParagonRegistry {
     private static final Map<String, ParagonTrait> TRAITS = new LinkedHashMap<>();
     private static final List<ParagonTrait> WEARER_TRAITS = new ArrayList<>();
     /** Item to kind; a missing key is "not looked up yet", {@link #NOT_TARTARITE} marks a checked plain item. */
-    private static final Map<Item, Object> KIND_CACHE = new IdentityHashMap<>();
+    /** Concurrent: the client tooltip and the server events both call {@link #kindOf}. {@code Item} is identity-compared. */
+    private static final Map<Item, Object> KIND_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Object NOT_TARTARITE = new Object();
 
     private static String[] disabledSource;
@@ -72,13 +72,11 @@ public final class ParagonRegistry {
     public static TartariteKind kindOf(ItemStack stack) {
         if (stack.isEmpty()) return null;
         Item item = stack.getItem();
-        Object cached = KIND_CACHE.get(item);
-        if (cached == null) {
-            ResourceLocation name = item.getRegistryName();
+        Object cached = KIND_CACHE.computeIfAbsent(item, i -> {
+            ResourceLocation name = i.getRegistryName();
             TartariteKind kind = name == null ? null : TartariteKind.fromPath(name.getNamespace(), name.getPath());
-            cached = kind == null ? NOT_TARTARITE : kind;
-            KIND_CACHE.put(item, cached);
-        }
+            return kind == null ? NOT_TARTARITE : kind;
+        });
         return cached == NOT_TARTARITE ? null : (TartariteKind) cached;
     }
 

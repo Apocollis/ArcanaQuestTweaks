@@ -150,6 +150,7 @@ Flatten looks up `VillagePlate` records by **land-box overlap** first, via a per
 | `world/NonRtgLightFixTrigger.java`, `mixin/lighting/MixinChunkPopulateLight.java` (early json), `RtgLightFixQueue.request` | Gives non-RTG dimensions (default Atum, 17) RTG's light fix: RTG's own triggers only fire for `BiomeProviderRTG`. Requests a chunk on `ChunkEvent.Load` and, at the end of `Chunk.populate`, the chunk and its four diagonal neighbours (as RTG's `fixLightingAround` does); the queue merges repeats, waits for the four diagonal neighbours, tiers by visibility and paces with the Chunk Steward slice. The fix itself is RTG's `fixLighting(World, ChunkPos)` (no biome-provider check inside) with the same direct repair. Same caveats as RTG: scan Y 255 to 49 only, in-chunk neighbours only. Direct mode sends the repaired chunk once to players who already have it |
 | `world/CommandAqLight.java` | `/aqlight` (OP): reports server-side light at the block you look at, `scan [radius]` runs RTG's column test and counts what it would repair (also what it misses: below Y 49, across chunk edges), `fix [direct\|wool] [radius] [all]` repairs on the spot. Server values only: a cell that reads right here but looks black on your client is client-stale |
 | `mixin/rtg/MixinRtgFixLightingDefer.java`, `world/RtgLightFixQueue.java` | Defer and dedupe RTG's `fixLighting(World, ChunkPos)` and `fixLightingOnLoad`. Adaptive drain orders chunks by the player's view and spends spare headroom on unseen chunks. See RTG light fix queue below |
+| `world/ChunkResendFilters.java` | Pure section filters (no Minecraft types) for the light resend: which chunk sections are sent in the two non-full `SPacketChunkData` packets so the client never builds a second chunk |
 | `mixin/rtg/MixinRtgFixLightingRepair.java` | When `RTG Light Hack Fix` is true (default), redirects the wool place-and-remove inside `fixLighting(Chunk, int, int)` to one `World.checkLightFor(EnumSkyBlock.SKY, pos)`. False leaves the wool place-and-remove. Also records `rtg.woolRelight`. A chunk with at least one direct repair is resent once by `RtgLightFixQueue.finishColumnRepair` |
 | `mixin/rtg/MixinRtgFixLightingProbe.java` | Diagnostic: times `fixLightingAround` (`rtg.fixLightingAround`) into `StageTimer`. No behaviour change |
 | `perf/StageTimer.java` | Step 0 worldgen stage timer (`[AQ-PERF]` 5s summaries when `Performance Stage Timers` is on) |
@@ -317,13 +318,13 @@ Teleport is **on the generated ground** at that column (`world.getHeight`, skip 
 | Village River Bridges | true | yes | Keep river-crossing paths with dry ends; stone brick deck at plate Y, cobble wall rails, piers. False = omit |
 | Village Bridge Max Span | 16 | yes | Longest water run a bridge path may cross |
 | Village Bridge Require Both Ends | true | yes | A wet road stays only as a bridge joining two village plates that each hold a structure and are reachable from the well (see Bridge rule). Others are dropped with pieces joined only through them |
-| Village Water Retry Distance | 20 | yes | How far a building walks inland, and how far a path may slide along its line |
+| Village Water Retry Distance | 32 | yes | How far a building walks inland, and how far a path may slide along its line |
 | Reject Coastal Village Starts | true | yes | Well veto: never-raise with no dry slot; ocean coast buffer. Walk river/ocean wells inland |
 | Village Min Well Height | 64 | yes | Dry well / lake plate floor. Live DEVBOX cfg already 64 |
 | Village Coast Buffer | 16 | yes | Chebyshev; veto dry well if ocean-like closer than this. Nearby river does not cancel. `0` = well column only |
 | Enable Village Bounding Box Detection | true | yes | Flatten 12-pad (yards + kept paths) as Village |
 | Village Box XZ Pad | 8 | yes | Flatten swamp dock-approach only. Not detection |
-| Village Box Height | 30 | yes | Detection Y above plate. Floor is the well shaft (~11–14 below plate). Live cfg may still be **32** |
+| Village Box Height | 32 | yes | Detection Y above plate. Floor is the well shaft (~11–14 below plate) |
 | Enable Village Relight | true | yes | After populate paste, `checkLight` at torches/lamps in each placing piece ∩ clip |
 | Village Flatten Debug | false | yes | `logs/villagepatch.log`. Live DEVBOX must be edited off; old true is kept until changed |
 | Skip Structures On Village | true | yes | Master village-AABB skip via `StructureVillageOverlap.enabled()`. Lakes, Dungeon Additions structures (cancel, no retry), MW barrows, and Bewitchment circle/menhir/wickerman skip/retry on this flag alone. Astral shrines, Cambion houses, and MW huts also need the matching `Enable * Settle` flag |

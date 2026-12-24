@@ -30,7 +30,7 @@ Charm Salvage (`charm:salvage`) listens to `PlayerDestroyItemEvent` after destro
 
 Vanilla `TileEntityLockableLoot.fillWithLoot` materializes loot on first access (player or hopper).
 
-Upgrade runes are SeriousCreeper Crafting Runes (`sccraftingrunes:itemcommonmat` / `itemuncommonmat` / `itemraremat` / `itemlegendarymat`). Cfg still accepts the old `*_mat` paths as aliases.
+Upgrade runes are SeriousCreeper Crafting Runes (`sccraftingrunes:common_mat` / `uncommon_mat` / `rare_mat` / `legendary_mat`, the shipped values). Cfg also accepts the `item*mat` paths as aliases.
 
 ## Algorithms
 
@@ -54,14 +54,14 @@ If untagged and `isQualityItem`: `generateQualityTag(stack, false)`. Then pre-da
 
 | Rune | ID | From (exact kept) | To |
 | --- | --- | --- | --- |
-| Common | `sccraftingrunes:itemcommonmat` | `red` | strip Quality, clear QualityBase |
+| Common | `sccraftingrunes:common_mat` | `red` | strip Quality, clear QualityBase |
 | Common | same | `normal` | `yellow` + QualityBase |
 | Common | same | `yellow` | reroll `yellow` + QualityBase |
-| Uncommon | `sccraftingrunes:itemuncommonmat` | `yellow` | `green` + QualityBase |
+| Uncommon | `sccraftingrunes:uncommon_mat` | `yellow` | `green` + QualityBase |
 | Uncommon | same | `green` | reroll `green` + QualityBase |
-| Rare | `sccraftingrunes:itemraremat` | `green` | `dark_aqua` (`blue`) + QualityBase |
+| Rare | `sccraftingrunes:rare_mat` | `green` | `dark_aqua` (`blue`) + QualityBase |
 | Rare | same | `dark_aqua` / `blue` | reroll `dark_aqua` (`blue`) + QualityBase |
-| Legendary | `sccraftingrunes:itemlegendarymat` | `dark_aqua` / `blue` | `gold` + QualityBase |
+| Legendary | `sccraftingrunes:legendary_mat` | `dark_aqua` / `blue` | `gold` + QualityBase |
 | Legendary | same | `gold` | reroll `gold` + QualityBase |
 
 Rune apply is **unweighted**. Same-color reroll skips the live quality Name when another entry of that color exists. Step-up (e.g. green→dark_aqua) uses the full next-color pool (`QualityNbt.colorMatches` treats `dark_aqua` and `blue` interchangeably for backwards compatibility). `gray` / `dark_gray` refuse every rune except Common when QualityBase is `red` (gray overlay still counts as red→white). Failed match (quality gear in slot 0 + configured rune in slot 1, `matches` false): action bar `chat.aqtweaks.quality.rune_mismatch`, 40-tick cooldown, rune not consumed. No message for stock repair, empty slots, Unwritten Rune, rune-first placement, or auto-hammers with no nearby player.
@@ -108,10 +108,10 @@ Vanilla durability/loot mixins FQCN into `QualityStamp` / `QualityDurability` (c
 | `general` / `Wear Durability Ref` | int | 250 | Hardness term: ref / (max/2). Vanilla iron tool max |
 | `general` / `Wear Check Interval Ticks` | int | 40 | Minimum ticks between wear rolls on one stack |
 | `general` / `Trace Wear` | bool | false | Info-logs one `quality-wear ...` line per durability check (`latest.log` spam; debug only) |
-| `general` / `Common Rune` | string | `sccraftingrunes:itemcommonmat` | red→white, white→yellow, yellow reroll; `common_mat` alias |
-| `general` / `Uncommon Rune` | string | `sccraftingrunes:itemuncommonmat` | yellow→green, green reroll; `uncommon_mat` alias |
-| `general` / `Rare Rune` | string | `sccraftingrunes:itemraremat` | green→dark_aqua (blue), dark_aqua (blue) reroll; `rare_mat` alias |
-| `general` / `Legendary Rune` | string | `sccraftingrunes:itemlegendarymat` | dark_aqua (blue)→gold, gold reroll; `legendary_mat` alias |
+| `general` / `Common Rune` | string | `sccraftingrunes:common_mat` | red→white, white→yellow, yellow reroll; `itemcommonmat` alias |
+| `general` / `Uncommon Rune` | string | `sccraftingrunes:uncommon_mat` | yellow→green, green reroll; `itemuncommonmat` alias |
+| `general` / `Rare Rune` | string | `sccraftingrunes:rare_mat` | green→dark_aqua (blue), dark_aqua (blue) reroll; `itemraremat` alias |
+| `general` / `Legendary Rune` | string | `sccraftingrunes:legendary_mat` | dark_aqua (blue)→gold, gold reroll; `itemlegendarymat` alias |
 
 ## Pack instance (not this repo)
 

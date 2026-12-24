@@ -269,7 +269,7 @@ public final class VillageLandHelper {
                         loamyGrass = grass.getStateFromMeta(2);
                     }
                 }
-            } catch (Throwable ignored) {}
+            } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.loamyGrass", logged); }
         }
         return loamyGrass;
     }
@@ -644,7 +644,7 @@ public final class VillageLandHelper {
         if (chunkExists(world, x >> 4, z >> 4)) {
             try {
                 if (isOceanBiome(world.getBiome(new BlockPos(x, 64, z)))) return true;
-            } catch (Throwable ignored) {}
+            } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.oceanBiome", logged); }
         }
         return false;
     }
@@ -657,7 +657,7 @@ public final class VillageLandHelper {
         if (chunkExists(world, x >> 4, z >> 4)) {
             try {
                 if (isNeverRaiseBiome(world.getBiome(new BlockPos(x, 64, z)))) return true;
-            } catch (Throwable ignored) {}
+            } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("VillageLandHelper.neverRaiseBiome", logged); }
         }
         return false;
     }

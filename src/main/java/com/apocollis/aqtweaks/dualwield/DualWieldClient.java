@@ -108,7 +108,7 @@ public final class DualWieldClient {
             pendingTarget = target;
             return;
         }
-        // No target (or tap-to-swing is off): vanilla starts the use, which the gate allows through a token.
+        // Tap-to-swing is off: vanilla starts the use at once, which the gate allows through a token.
         ArcanaQuestTweaks.NETWORK.sendToServer(new PacketOffhandUse());
         DualUseGate.clientAllow = true;
     }

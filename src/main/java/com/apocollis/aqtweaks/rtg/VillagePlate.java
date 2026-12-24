@@ -746,14 +746,14 @@ public final class VillagePlate {
                     put(seed, rec, (float) minWell);
                     return minWell;
                 }
-            } catch (Throwable ignored) {}
+            } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("VillagePlate.minWell", logged); }
             try {
                 int y = world.getHeight(rec.wellX, rec.wellZ);
                 if (y > 0) {
                     put(seed, rec, (float) y);
                     return y;
                 }
-            } catch (Throwable ignored) {}
+            } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("VillagePlate.surfaceY", logged); }
             return Float.NaN;
         }
         float target = Math.max(wellHeight, minWell);
@@ -985,7 +985,7 @@ public final class VillagePlate {
         try {
             int y = world.getHeight(x, z);
             if (y > 0) return y;
-        } catch (Throwable ignored) {}
+        } catch (Throwable logged) { com.apocollis.aqtweaks.util.LogOnce.warn("VillagePlate.getHeight", logged); }
         return Float.NaN;
     }
 }

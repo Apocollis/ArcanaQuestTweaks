@@ -14,10 +14,10 @@ class PassiveShieldMathTest {
     }
 
     @Test
-    void armorScaleMakesEachPieceLoseDamageOverTheDivisor() {
-        assertEquals(0.8F, PassiveShieldMath.armorWearScale(5.0D), 1e-4F);
-        assertEquals(1.0F, PassiveShieldMath.armorWearScale(4.0D), 1e-4F);
-        assertEquals(1.0F, PassiveShieldMath.armorWearScale(2.0D), 1e-4F);
+    void wearDivisorNeverDropsBelowVanillas() {
+        assertEquals(5.0D, PassiveShieldMath.wearDivisor(5.0D), 1e-9D);
+        assertEquals(4.0D, PassiveShieldMath.wearDivisor(4.0D), 1e-9D);
+        assertEquals(4.0D, PassiveShieldMath.wearDivisor(2.0D), 1e-9D);
     }
 
     @Test

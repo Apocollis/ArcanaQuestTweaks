@@ -12,7 +12,7 @@ InControl `potentialspawn.json` keeps one biome pool for surface and cave hostil
 
 After same-species fill, the first matching **spawn party** in pack JSON may place other species nearby. Cage spawners and TC portal summons never enter this path.
 
-Vanilla hostile cap is `EnumCreatureType.MONSTER` **70**, scaled by loaded chunks (`70 * chunks / 289`). Tweaks uses cfg **Hostile Mob Cap** (default **200**) for that getter inside `findChunksForSpawning` only.
+Vanilla hostile cap is `EnumCreatureType.MONSTER` **70**, scaled by loaded chunks (`70 * chunks / 289`). Tweaks uses cfg **Hostile Mob Cap** (default **140**) for that getter inside `findChunksForSpawning` only.
 
 Do **not** put `seesky` / height on `potentialspawn.json`. Do **not** copy layer ids into Tweaks cfg. Do **not** treat ids in **both** JSON arrays as exclusive. Do **not** `@Overwrite` `findChunksForSpawning` or Depths’ `getRandomChunkPosition`. Do **not** hook `performWorldGenSpawning`. Do **not** mixin `World` / `WorldServer` for spawn capture. Do **not** `@Overwrite` `StructureCache.parseStructureData`.
 
@@ -79,7 +79,7 @@ Ids missing from `mob_tier.json` keep the picked entry (vanilla 4–4 possible).
 
 ## Potential spawn table (`spawning/PotentialSpawnTable`, `spawning/table/`)
 
-Replaces In Control's `potentialspawn.json` rule loop with the same rows built in memory from the pack files, so the pack scripts' classification files are the single source. **Off by default** (`Use Potential Spawn Table`); In Control stays loaded and is the fallback.
+Replaces In Control's `potentialspawn.json` rule loop with the same rows built in memory from the pack files, so the pack scripts' classification files are the single source. **On by default** (`Use Potential Spawn Table`, the shipped value); In Control stays loaded and is the fallback when it is off.
 
 **What is built.** `SpawnTableBuilder` reproduces `regenerate_potentialspawn.py` exactly when `mob_heighttiers.json` is absent (a unit test builds the pack's files and requires equality with the script's 159-rule output): one Overworld row per mob (sorted by id) with its sorted biome list from `mob_biometypes.json` + `biome_mappings.json`, minus `disabled_mobs.json`, `mob_extraspawns.json`, nether/end/dark mobs (dark exceptions beholder, shade, darkling kept); weight, group min/max and per-player limit from `mob_tier.json` + `mob_spawnrules.cfg` (unlisted mobs are common; underground-only mobs get weight +10); `mob_types.json` `watercreature` mobs become `WATER_CREATURE` rows that need `minecraft:water` under the spawn position; Nether (-1), End (1), Beneath (10) and dimension-wide Overworld rows; `mob_structurespawns.json` rows (dimension 0 + structure); the `mob_depthsspawns.json` pool (`maxheight`, default -30); and the row that removes vanilla mobs from dimension 10. Files are read from `config/<Potential Spawn Table Directory>/` (`ArcanaQuest` is tried when `arcanaquest` is missing) with the script's lenient JSON (comments, trailing commas). Required: `disabled_mobs`, `mob_tier`, `mob_biometypes`, `mob_extraspawns`, `biome_mappings`, `mob_types`, `mob_overworldspawntype`. Optional: `mob_spawnrules.cfg` (script defaults), `mob_structurespawns`, `mob_depthsspawns`, `biome_dimensions.json`, `mob_heighttiers.json`. Unreadable files: the table is not built and In Control's rules run.
 
@@ -109,12 +109,12 @@ Tweaks replaces In Control's `spawn.json` with three rule files under the pack d
 | Enable Spawning Module | true | yes |
 | Index In Control Potential Spawn Rules | true | yes |
 | Shadow Spawn Conditions | false | yes (rows reload with `/aqspawntable reload`) |
-| Spawn Rules Decide | `false` | yes (requires all three rule files valid) |
+| Spawn Rules Decide | `true` | yes (requires all three rule files valid) |
 | Spawn Trace | `false` | yes (or `/aqspawntable trace on` until restart) |
-| Spawn Trace All Mobs | `true` | yes |
+| Spawn Trace All Mobs | `false` | yes |
 | Spawn Trace Mobs | `(default: minecraft:squid, minecraft:vindication_illager, grimoireofgaia:goblin_feral, thaumcraft:cultistknight, thaumcraft:cultistcleric, crimsonrevelations:cultist_archer)` | yes |
 | Spawn Trace Summary Seconds | `60` | yes (`0` disables summaries) |
-| Use Potential Spawn Table | false | yes (rows reload on Tweaks cfg change or `/aqspawntable reload`) |
+| Use Potential Spawn Table | true | yes (rows reload on Tweaks cfg change or `/aqspawntable reload`) |
 | Potential Spawn Table Directory | `arcanaquest` | reload |
 | Potential Spawn Table Keeps In Control Rules | false | yes |
 | Filter Potential Spawns | true | yes |
@@ -122,7 +122,7 @@ Tweaks replaces In Control's `spawn.json` with three rule files under the pack d
 | Spawn Structure File | `arcanaquest/mob_structurespawns.json` | reload on Tweaks cfg change |
 | Cave Max Y | 60 | yes |
 | Max Cave Sky Light | 0 | yes |
-| Layer Filter Dimensions | `0` | yes (dimension ids where the cave/surface filter and the mixed-group layer skip run; add an id to opt a dimension in) |
+| Layer Filter Dimensions | `0` | yes (dimension ids where the cave/surface filter and the mixed-group layer skip run; add an id to opt a dimension in; `LayerFilterDimensions` parses the list, no Minecraft types) |
 | Monster Only | true | yes |
 | Fill Pack Size | true | yes (pack size and mixed groups apply in every dimension; only monsters when `Monster Only`) |
 | Max Extra Attempts | 24 | yes |
@@ -134,7 +134,7 @@ Tweaks replaces In Control's `spawn.json` with three rule files under the pack d
 | Spawn Rules File | `arcanaquest/mob_spawnrules.cfg` | reload on Tweaks cfg change |
 | Enable Mixed Groups | true | yes |
 | Spawn Parties File | `arcanaquest/mob_spawnparties.json` | reload on Tweaks cfg change |
-| Hostile Mob Cap | 200 | yes |
+| Hostile Mob Cap | 140 | yes |
 | Cage Fail Recheck Delay | 20 | yes |
 | Dry World Spawn Radius | 64 | yes (0 = off; moves a wet vanilla player spawn to the nearest dry ground, see [server.md](server.md#dry-world-spawn)) |
 

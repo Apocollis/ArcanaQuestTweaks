@@ -121,8 +121,8 @@ Light reaches the client only inside chunk data, or when the client runs its own
 | Sandstorm Veil Density | 1.0 | Category "Atum Fog". Multiplier on the dense grain ring around the player in a storm (0 to 4; 0 off) |
 | Sandstorm Veil Radius | 10 | Category "Atum Fog". Blocks from the player where the veil is densest |
 | Enable Outdoor Dust Particles | true | Category "Atum Fog". Spawns volumetric 3D drifting sand particles in open outdoor air |
-| Max Outdoor Dust Particles | 250 | Category "Atum Fog". Baseline cap on active simultaneous outdoor dust particles in clear weather |
-| Max Sandstorm Dust Particles | 20000 | Category "Atum Fog". Cap during a sandstorm. Range 100..25000. A saved cfg value overrides this default |
+| Max Outdoor Dust Particles | 45 | Category "Atum Fog". Baseline cap on active simultaneous outdoor dust particles in clear weather |
+| Max Sandstorm Dust Particles | 14400 | Category "Atum Fog". Cap during a sandstorm. Range 100..25000. A saved cfg value overrides this default |
 | Enable Sandstorm Wind Sound | true | Category "Atum Fog". Continuous looping howling wind audio during Atum sandstorms |
 | Sandstorm Wind Sound Event | "aqtweaks:sandstorm.wind" | Category "Atum Fog". Registry name of sound event for sandstorm gale audio |
 | Sandstorm Wind Sound Volume | 1.0 | Category "Atum Fog". Volume multiplier (0.0 to 2.0) |
